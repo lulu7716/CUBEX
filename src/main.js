@@ -151,16 +151,16 @@ function playerBlockedAt(x,z){
 const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);targetEl.textContent=targetScore+' / 6';document.querySelector('#buildCount').textContent=blockCount+' blocs · '+rampCount+' rampes';};
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tous les cubes récupérés ! Drones touchés : '+targetScore+'/6.':'Cubes : '+score+'/15 · Drones touchés : '+targetScore+'/6. Retente ta chance !';end.classList.remove('hidden');}
 function reset(){
- score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;blockCount=5;rampCount=3;
+ score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;lastShot=0;lastBuild=0;keys.clear();touchKeys.clear();player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;blockCount=5;rampCount=3;
  pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;
  built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
 document.querySelector('#start').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
 document.querySelector('#restart').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
-function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused)document.exitPointerLock?.();}
+function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
 document.querySelector('#resume').addEventListener('click',()=>{setPause(false);renderer.domElement.requestPointerLock?.();});
-document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;pauseOverlay.classList.add('hidden');end.classList.add('hidden');intro.classList.remove('hidden');});
+document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;keys.clear();touchKeys.clear();pauseOverlay.classList.add('hidden');end.classList.add('hidden');intro.classList.remove('hidden');});
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&started&&!ended){setPause(!paused);return;}
  keys.add(e.code);
@@ -171,10 +171,10 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>keys.delete(e.code));
 renderer.domElement.addEventListener('click',()=>{if(started&&!ended&&!paused){renderer.domElement.requestPointerLock?.();if(document.pointerLockElement===renderer.domElement)fire();}});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0018,-.25,.65);}});
-document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();touchKeys.add(k);});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>touchKeys.delete(k)));});
-const jumpBtn=document.querySelector('#jump');jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();touchKeys.add('Space');});['pointerup','pointercancel','pointerleave'].forEach(ev=>jumpBtn.addEventListener(ev,()=>touchKeys.delete('Space')));
+document.querySelectorAll('[data-key]').forEach(btn=>{const k=btn.dataset.key;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);touchKeys.add(k);});['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>touchKeys.delete(k)));});
+const jumpBtn=document.querySelector('#jump');jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();jumpBtn.setPointerCapture?.(e.pointerId);touchKeys.add('Space');});['pointerup','pointercancel','pointerleave'].forEach(ev=>jumpBtn.addEventListener(ev,()=>touchKeys.delete('Space')));
 const touchLook=document.querySelector('#touchLook');let lookPointer=null,lastTouchX=0,lastTouchY=0;
-touchLook.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;touchLook.setPointerCapture(e.pointerId);});
+touchLook.addEventListener('pointerdown',e=>{e.preventDefault();lookPointer=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;touchLook.setPointerCapture(e.pointerId);});
 touchLook.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastTouchX)*.006;pitch=clamp(pitch-(e.clientY-lastTouchY)*.004,-.25,.65);lastTouchX=e.clientX;lastTouchY=e.clientY;});
 ['pointerup','pointercancel'].forEach(ev=>touchLook.addEventListener(ev,()=>lookPointer=null));
 
