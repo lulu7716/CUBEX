@@ -307,7 +307,7 @@ function animate(now){
   pickups.forEach(p=>{if(p.mesh.visible&&player.position.distanceTo(p.mesh.position)<1.35){p.mesh.visible=false;score++;if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('cubex-best',String(best));}catch{}}updateHud();if(score===15)finish(true);}});
   if(keys.has('KeyB')&&now-lastBuild>240){buildPiece('block');lastBuild=now;}if(keys.has('KeyV')&&now-lastBuild>240){buildPiece('ramp');lastBuild=now;}
   updateHud();updateProjectiles(dt);
- }else{updateProjectiles(dt);}
+ }
  const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7+pitch*3,Math.cos(yaw)*8);
  camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);
  camera.lookAt(player.position.x-Math.sin(yaw)*14,player.position.y+1.25,player.position.z-Math.cos(yaw)*14);
