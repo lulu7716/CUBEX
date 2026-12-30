@@ -203,7 +203,8 @@ function animate(now){
   const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
-  if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,dt*7);player.rotation.y=Math.atan2(dir.x,-dir.z);}
+  isMoving=dir.lengthSq()>0;
+  if(isMoving){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,dt*7);player.rotation.y=Math.atan2(dir.x,-dir.z);}
   if((keys.has('Space')||touchKeys.has('Space'))&&grounded){velocityY=7.2;grounded=false;}
   velocityY-=18*dt;player.position.y+=velocityY*dt;
   let supportY=0;
