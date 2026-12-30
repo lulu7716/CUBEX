@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['effets visuels distincts des grenades', /g\.type===1\?\[\.68,1\]:\[1\]/.test(js) && /g\.type===2/.test(js) && /effect\.geometry\.dispose\(\);effect\.material\.dispose\(\)/.test(js)],
  ['blaster CHARGE plus puissant et visuellement distinct', /\{cooldown:760,speed:23,damage:3\}/.test(js) && /SphereGeometry\(weapon===2\?\.22:weapon===1\?\.18:\.12/.test(js)],
  ['couleur du skin restaurée après un choc', /setTimeout\(\(\)=>body\.material\.color\.setHex\(skinPalettes\[selectedSkin\]\.shirt\),220\)/.test(js)],
   ['système de tir', /function fire\(/.test(js)],
