@@ -1,4 +1,4 @@
-name: Vérifications CUBEX
+name: Équipe de bots CUBEX
 
 on:
   push:
@@ -10,16 +10,67 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cubex-checks-\${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  checks:
-    name: Vérifier le jeu
+  structure:
+    name: Bot 1 — Structure du jeu
     runs-on: ubuntu-latest
     steps:
-      - name: Récupérer le dépôt
-        uses: actions/checkout@v4
-      - name: Installer Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Vérifier le projet
+      - name: Vérifier HTML, éléments et fonctionnalités
         run: node scripts/check-project.mjs
+
+  syntax:
+    name: Bot 2 — Syntaxe JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Analyser les fichiers JavaScript
+        run: |
+          node --check src/main.js
+          node --check scripts/check-project.mjs
+          node --check scripts/check-security.mjs
+          node --check scripts/check-mobile.mjs
+          node --check scripts/check-performance.mjs
+
+  security:
+    name: Bot 3 — Sécurité statique
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rechercher des motifs risqués
+        run: node scripts/check-security.mjs
+
+  mobile:
+    name: Bot 4 — Interface mobile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier les commandes tactiles
+        run: node scripts/check-mobile.mjs
+
+  performance:
+    name: Bot 5 — Garde-fous de performance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier les limites de rendu
+        run: node scripts/check-performance.mjs
