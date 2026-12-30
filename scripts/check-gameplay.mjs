@@ -22,7 +22,7 @@ const checks = [
   ['collisions du joueur', /function playerBlockedAt\(x,z\)/.test(js)],
   ['obstacles mobiles inclus dans les collisions', /\.\.\.hazards\.map\(h=>\(\{x:h\.mesh\.position\.x,z:h\.mesh\.position\.z,halfX:1\.05,halfZ:1\.05,topY:1\.0\}\)\)/.test(js)],
   ['collision des hazards limitée au joueur au sol', /if\(player\.position\.y>=1\.1\)return;/.test(js) && /distanceSq>=PLAYER_RADIUS\*PLAYER_RADIUS/.test(js)],
-  ['repoussement hors des obstacles mobiles', /const push=\(PLAYER_RADIUS-distance\)\/distance/.test(js) && /player\.position\.x\+=dx\*push;player\.position\.z\+=dz\*push;/.test(js) && /player\.position\.x=hx\+half\+PLAYER_RADIUS/.test(js)],
+  ['repoussement hors des obstacles mobiles', /push=\(PLAYER_RADIUS-distance\)\/distance/.test(js) && /player\.position\.x\+=dx\*push;player\.position\.z\+=dz\*push;/.test(js) && /player\.position\.x=hx\+half\+PLAYER_RADIUS/.test(js)],
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
   ['cibles mobiles', /const targets=\[\]/.test(js)],
   ['redémarrage de partie', /function reset\(/.test(js)],
