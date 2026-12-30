@@ -12,6 +12,8 @@ const checks = [
   ['cibles mobiles', /const targets=\[\]/.test(js)],
   ['redémarrage de partie', /function reset\(/.test(js)],
   ['réinitialisation du délai de tir', /lastShot=0/.test(js)],
+  ['réinitialisation des états du joueur', /invuln=0;isMoving=false;walkClock=0/.test(js)],
+  ['clavier inactif hors partie', /if\(!started\|\|paused\|\|ended\)\{keys\.clear\(\);return;\}/.test(js)],
   ['nettoyage des touches en pause', /function setPause\(v\)[\s\S]*keys\.clear\(\);touchKeys\.clear\(\)/.test(js)],
   ['capture des commandes tactiles', /setPointerCapture\?\.\(e\.pointerId\)/.test(js)],
   ['collision réelle des projectiles', /distanceToSegment\(target\.group\.position,previous,p\.mesh\.position\)/.test(js)],
