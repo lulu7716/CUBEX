@@ -109,7 +109,7 @@ function finish(won){ended=true;document.exitPointerLock?.();document.querySelec
 function reset(){
  score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;blockCount=5;rampCount=3;
  pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;
- built.forEach(o=>scene.remove(o));built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
+ built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
 document.querySelector('#start').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
 document.querySelector('#restart').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
