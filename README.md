@@ -33,3 +33,14 @@ CUBEX est un jeu d'arène 3D coloré conçu pour fonctionner directement dans un
 - Une version adaptée pourra ensuite être proposée à Poki, sous réserve de leurs tests et de leur validation.
 
 Le multijoueur, les comptes et les classements en ligne ne sont pas encore implémentés. Une publication sur Poki et d'éventuels revenus ne sont jamais garantis.
+
+## Vérifications automatiques
+À chaque modification envoyée sur la branche principale, GitHub Actions vérifie la syntaxe JavaScript et contrôle que les principaux éléments de l'interface sont présents. Ces vérifications détectent certaines erreurs de code, mais ne remplacent pas un vrai essai dans un navigateur.
+
+## Préparer une prévisualisation Vercel
+1. Dans Vercel, importe le dépôt GitHub `lulu7716/CUBEX`.
+2. Choisis le préréglage **Other** si Vercel le demande.
+3. Laisse la commande de build vide : le jeu est servi directement depuis les fichiers HTML, CSS et JavaScript.
+4. Déploie, puis ouvre l'adresse fournie par Vercel pour vérifier le chargement du jeu.
+
+La prévisualisation Vercel sert à tester le jeu. Elle ne constitue pas une publication sur Poki.
