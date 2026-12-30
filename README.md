@@ -44,3 +44,4 @@ Le multijoueur, les comptes et les classements en ligne ne sont pas encore impl�
 4. Déploie, puis ouvre l'adresse fournie par Vercel pour vérifier le chargement du jeu.
 
 La prévisualisation Vercel sert à tester le jeu. Elle ne constitue pas une publication sur Poki.
+- Le robot dispose maintenant d'une animation de marche et de détails d'armure lumineux.
