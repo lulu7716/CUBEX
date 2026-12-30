@@ -30,7 +30,7 @@ for(let i=0;i<16;i++){
  const p=box(x,.35,z,2.2,.7,2.2,[0x315b89,0x3e9b9b,0x7355a6,0x9a5c85][i%4]);
  const cap=new THREE.Mesh(new THREE.BoxGeometry(2.24,.08,2.24),new THREE.MeshBasicMaterial({color:[0x48e8d1,0x70a7ff,0xc58cff,0xffa66d][i%4]}));cap.position.set(x,.75,z);scene.add(cap);
 }
-box(0,.35,0,7,.7,7,0x344e80);
+const centerPlatform=box(0,.35,0,7,.7,7,0x344e80);
 const beacon=new THREE.Mesh(new THREE.TorusGeometry(2.8,.1,12,72),new THREE.MeshStandardMaterial({color:0x50f0d4,emissive:0x18a995,emissiveIntensity:1.6}));
 beacon.rotation.x=Math.PI/2;beacon.position.y=.76;scene.add(beacon);
 const pillars=[];
@@ -104,6 +104,50 @@ let best=0;try{best=Number(localStorage.getItem('cubex-best')||0)||0;}catch{}
 const scoreEl=document.querySelector('#score'),timerEl=document.querySelector('#timer'),bestEl=document.querySelector('#best'),targetEl=document.querySelector('#targets');bestEl.textContent=best;
 const pauseOverlay=document.querySelector('#pauseOverlay'),intro=document.querySelector('#intro'),end=document.querySelector('#end');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PLAYER_RADIUS=.48;
+function rectsOverlap(a,b,padding=.12){
+ return Math.abs(a.x-b.x)<a.halfX+b.halfX+padding&&Math.abs(a.z-b.z)<a.halfZ+b.halfZ+padding;
+}
+function rampFootprint(ramp){
+ const c=Math.cos(ramp.group.rotation.y),s=Math.sin(ramp.group.rotation.y);
+ return {x:ramp.group.position.x,z:ramp.group.position.z,
+  halfX:Math.abs(c)*ramp.halfWidth+Math.abs(s)*ramp.halfLength,
+  halfZ:Math.abs(s)*ramp.halfWidth+Math.abs(c)*ramp.halfLength};
+}
+function occupiedBuildRects(){
+ return [
+  ...pillars.map(p=>({x:p.position.x,z:p.position.z,halfX:1.1,halfZ:1.1})),
+  {x:centerPlatform.position.x,z:centerPlatform.position.z,halfX:3.5,halfZ:3.5},
+  {x:platform.position.x,z:platform.position.z,halfX:4.5,halfZ:2.5},
+  ...ramps.map(rampFootprint),
+  ...hazards.map(h=>({x:h.mesh.position.x,z:h.mesh.position.z,halfX:1.05,halfZ:1.05})),
+  ...built.filter(o=>o.userData.solid).map(o=>({x:o.position.x,z:o.position.z,halfX:o.userData.solid.halfX,halfZ:o.userData.solid.halfZ}))
+ ];
+}
+function canPlacePiece(x,z,halfX,halfZ){
+ const candidate={x,z,halfX,halfZ};
+ if(Math.abs(x)+halfX>21.5||Math.abs(z)+halfZ>21.5)return false;
+ const dx=Math.max(0,Math.abs(player.position.x-x)-halfX);
+ const dz=Math.max(0,Math.abs(player.position.z-z)-halfZ);
+ if(dx*dx+dz*dz<(PLAYER_RADIUS+.3)*(PLAYER_RADIUS+.3))return false;
+ return !occupiedBuildRects().some(rect=>rectsOverlap(candidate,rect,.18));
+}
+function playerBlockedAt(x,z){
+ const solids=[
+  ...pillars.map(p=>({x:p.position.x,z:p.position.z,halfX:1.1,halfZ:1.1,topY:3.2})),
+  {x:centerPlatform.position.x,z:centerPlatform.position.z,halfX:3.5,halfZ:3.5,topY:.7},
+  {x:platform.position.x,z:platform.position.z,halfX:4.5,halfZ:2.5,topY:3.3},
+  ...built.filter(o=>o.userData.solid).map(o=>({x:o.position.x,z:o.position.z,halfX:o.userData.solid.halfX,halfZ:o.userData.solid.halfZ,topY:o.userData.solid.topY}))
+ ];
+ for(const solid of solids){
+  if(player.position.y>=solid.topY-.05)continue;
+  const closestX=clamp(x,solid.x-solid.halfX,solid.x+solid.halfX);
+  const closestZ=clamp(z,solid.z-solid.halfZ,solid.z+solid.halfZ);
+  const dx=x-closestX,dz=z-closestZ;
+  if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return true;
+ }
+ return false;
+}
 const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);targetEl.textContent=targetScore+' / 6';document.querySelector('#buildCount').textContent=blockCount+' blocs · '+rampCount+' rampes';};
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tous les cubes récupérés ! Drones touchés : '+targetScore+'/6.':'Cubes : '+score+'/15 · Drones touchés : '+targetScore+'/6. Retente ta chance !';end.classList.remove('hidden');}
 function reset(){
@@ -141,10 +185,15 @@ function buildPiece(type){
  if(type==='block'&&blockCount<=0||type==='ramp'&&rampCount<=0)return;
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const pos=player.position.clone().addScaledVector(forward,3.4);pos.y=type==='block'?.95:.2;
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const halfX=type==='block'?1.2:Math.abs(c)*1.6+Math.abs(s)*2.2;
+ const halfZ=type==='block'?1.2:Math.abs(s)*1.6+Math.abs(c)*2.2;
+ if(!canPlacePiece(pos.x,pos.z,halfX,halfZ))return;
  let obj;
  if(type==='block'){
   obj=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.9,2.4),new THREE.MeshStandardMaterial({color:0x48bdb2,roughness:.42,metalness:.18,emissive:0x123e42,emissiveIntensity:.45}));
-  obj.position.copy(pos);obj.castShadow=true;obj.receiveShadow=true;blockCount--;
+  obj.position.copy(pos);obj.castShadow=true;obj.receiveShadow=true;
+  obj.userData.solid={halfX:1.2,halfZ:1.2,topY:1.9};blockCount--;
  }else{
   obj=new THREE.Group();
   const deck=new THREE.Mesh(new THREE.BoxGeometry(3.2,.25,4.4),new THREE.MeshStandardMaterial({color:0x6b8fff,roughness:.42,metalness:.2,emissive:0x192c75,emissiveIntensity:.4}));
@@ -204,7 +253,15 @@ function animate(now){
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
   isMoving=dir.lengthSq()>0;
-  if(isMoving){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,dt*7);player.rotation.y=Math.atan2(dir.x,-dir.z);}
+  if(isMoving){
+   dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+   const step=dt*7;
+   const nextX=clamp(player.position.x+dir.x*step,-21.5,21.5);
+   if(!playerBlockedAt(nextX,player.position.z))player.position.x=nextX;
+   const nextZ=clamp(player.position.z+dir.z*step,-21.5,21.5);
+   if(!playerBlockedAt(player.position.x,nextZ))player.position.z=nextZ;
+   player.rotation.y=Math.atan2(dir.x,-dir.z);
+  }
   if((keys.has('Space')||touchKeys.has('Space'))&&grounded){velocityY=7.2;grounded=false;}
   velocityY-=18*dt;player.position.y+=velocityY*dt;
   let supportY=0;
@@ -218,8 +275,14 @@ function animate(now){
     if(player.position.y<=top+.38&&player.position.y>=top-1.25)supportY=Math.max(supportY,top);
    }
   }
-  // The raised central platform can also be landed on.
+  // The central platform, raised platform and built blocks can be landed on.
+  if(Math.abs(player.position.x)<=3.5&&Math.abs(player.position.z)<=3.5&&player.position.y<=.72&&player.position.y>=-.15)supportY=Math.max(supportY,.7);
   if(Math.abs(player.position.x)<=4.5&&Math.abs(player.position.z+17)<=2.5&&player.position.y<=3.32&&player.position.y>=2.05)supportY=Math.max(supportY,3.3);
+  built.forEach(o=>{
+   if(o.userData.solid&&Math.abs(player.position.x-o.position.x)<=o.userData.solid.halfX&&Math.abs(player.position.z-o.position.z)<=o.userData.solid.halfZ&&player.position.y<=o.userData.solid.topY+.38&&player.position.y>=o.userData.solid.topY-1.25){
+    supportY=Math.max(supportY,o.userData.solid.topY);
+   }
+  });
   if(player.position.y<=supportY){player.position.y=supportY;velocityY=0;grounded=true;}
   else if(player.position.y<0){player.position.y=0;velocityY=0;grounded=true;}
   else grounded=false;
