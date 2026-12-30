@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['placement des rampes avec rectangles orientés', /function rectsOverlap\(a,b,padding=\.12\)[\s\S]*const axes=\[[\s\S]*function rampFootprint\(ramp\)[\s\S]*angle:ramp\.group\.rotation\.y/.test(js) && /canPlacePiece\(pos\.x,pos\.z,halfX,halfZ,type==='ramp'\?yaw:0\)/.test(js)],
  ['collision précise des coins des obstacles mobiles', /const closestX=clamp\(player\.position\.x,hx-half,hx\+half\)/.test(js) && /distanceSq>=PLAYER_RADIUS\*PLAYER_RADIUS/.test(js) && /const nearest=Math\.min\(toLeft,toRight,toBack,toFront\)/.test(js)],
  ['rails des rampes bloquants', /for\(const ramp of ramps\)/.test(js) && /Math\.abs\(Math\.abs\(lx\)-1\.55\)<\.08\+PLAYER_RADIUS/.test(js)],
  ['déplacement diagonal avec glissement sur obstacle', /if\(!playerBlockedAt\(nextX,nextZ\)\)/.test(js) && /if\(Math\.abs\(dir\.x\)>=Math\.abs\(dir\.z\)\)\{tryX\(\);tryZ\(\);\}else\{tryZ\(\);tryX\(\);\}/.test(js)],
