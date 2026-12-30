@@ -74,3 +74,14 @@ jobs:
           node-version: 22
       - name: Vérifier les limites de rendu
         run: node scripts/check-performance.mjs
+
+  gameplay:
+    name: Bot 6 — Systèmes de gameplay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier les systèmes principaux du jeu
+        run: node scripts/check-gameplay.mjs
