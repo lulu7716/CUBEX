@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['collision précise des coins des obstacles mobiles', /const closestX=clamp\(player\.position\.x,hx-half,hx\+half\)/.test(js) && /distanceSq>=PLAYER_RADIUS\*PLAYER_RADIUS/.test(js) && /const nearest=Math\.min\(toLeft,toRight,toBack,toFront\)/.test(js)],
  ['rails des rampes bloquants', /for\(const ramp of ramps\)/.test(js) && /Math\.abs\(Math\.abs\(lx\)-1\.55\)<\.08\+PLAYER_RADIUS/.test(js)],
  ['déplacement diagonal avec glissement sur obstacle', /if\(!playerBlockedAt\(nextX,nextZ\)\)/.test(js) && /if\(Math\.abs\(dir\.x\)>=Math\.abs\(dir\.z\)\)\{tryX\(\);tryZ\(\);\}else\{tryZ\(\);tryX\(\);\}/.test(js)],
  ['atterrissage uniquement en descente', /velocityY<=0&&player\.position\.y<=top\+\.38/.test(js) && /velocityY<=0&&Math\.abs\(player\.position\.x\)<=3\.5/.test(js) && /velocityY<=0&&Math\.abs\(player\.position\.x\)<=4\.5/.test(js) && /velocityY<=0&&o\.userData\.solid/.test(js)],
