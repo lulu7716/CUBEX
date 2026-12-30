@@ -319,9 +319,15 @@ function animate(now){
    dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
    const step=dt*7*bonusSpeed;
    const nextX=clamp(player.position.x+dir.x*step,-21.5,21.5);
-   if(!playerBlockedAt(nextX,player.position.z))player.position.x=nextX;
    const nextZ=clamp(player.position.z+dir.z*step,-21.5,21.5);
-   if(!playerBlockedAt(player.position.x,nextZ))player.position.z=nextZ;
+   if(!playerBlockedAt(nextX,nextZ)){
+    player.position.x=nextX;player.position.z=nextZ;
+   }else{
+    // Resolve the strongest movement axis first, then slide along the free axis.
+    const tryX=()=>{if(!playerBlockedAt(nextX,player.position.z))player.position.x=nextX;};
+    const tryZ=()=>{if(!playerBlockedAt(player.position.x,nextZ))player.position.z=nextZ;};
+    if(Math.abs(dir.x)>=Math.abs(dir.z)){tryX();tryZ();}else{tryZ();tryX();}
+   }
    player.rotation.y=Math.atan2(dir.x,-dir.z);
   }
   if((keys.has('Space')||touchKeys.has('Space'))&&grounded){velocityY=7.2;grounded=false;}
