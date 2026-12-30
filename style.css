@@ -34,3 +34,23 @@
 .lobby-modal button small{display:block;margin-top:5px;font-size:9px;letter-spacing:.5px;font-weight:600;opacity:.8}
 .lobby-skin-options button.active{border:2px solid #65ead6;background:#254e5c}
 @media(max-width:850px){#game.lobby-active #touchLook{display:block!important;bottom:18%;}}
+
+/* Accueil CUBEX : boutique et personnalisation en construction, sans accès aux parties. */
+.play-button:disabled{opacity:.55;filter:saturate(.55);cursor:not-allowed;box-shadow:none}
+.play-button:disabled span{font-size:10px;letter-spacing:1px}
+.shop-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.shop-item{min-width:0;padding:12px 8px;border:1px solid #ffffff24;border-radius:14px;background:linear-gradient(155deg,#1b3154,#111d38);display:flex;flex-direction:column;align-items:center;gap:7px}
+.shop-item b{font-size:10px;letter-spacing:.7px}.shop-item small{min-height:24px;color:#a8bddb;font-size:8px;line-height:1.4}.shop-item>span{padding:5px 8px;border-radius:20px;background:#ffffff12;color:#7cebd9;font-size:8px;font-weight:900;letter-spacing:1px}
+.shop-art{width:64px;height:64px;display:grid;place-items:center;border-radius:17px;font-size:34px;font-weight:900;margin-bottom:4px}
+.shop-art-cube{color:#7df7e0;background:radial-gradient(circle,#316f83,#172b55);text-shadow:0 0 16px #72ffe9}
+.shop-art-trail{color:#d8b7ff;background:radial-gradient(circle,#754bb2,#25204c);text-shadow:0 0 15px #d5a5ff}
+.shop-art-emote{color:#ffe49a;background:radial-gradient(circle,#986c3b,#322648)}
+.skin-showcase{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:14px;margin:18px 0}
+.skin-preview{height:142px;border:1px solid #ffffff25;border-radius:16px;background:radial-gradient(circle at 50% 40%,#315d80,#101c36 72%);display:grid;place-items:center;position:relative;overflow:hidden}
+.skin-preview:before{content:"";position:absolute;width:52px;height:75px;border-radius:14px 14px 9px 9px;background:linear-gradient(#66b9ff 0 35%,#263d6d 35%);box-shadow:0 0 28px #5adcc977}
+.skin-preview:after{content:"";position:absolute;width:40px;height:40px;top:24px;border-radius:9px;background:#e8bd98;box-shadow:inset 0 8px #34415d}
+.skin-preview span{position:absolute;z-index:2;bottom:8px;color:#8ef6e6;font-size:17px;text-shadow:0 0 12px #63e9dc}
+.lobby-skin-options{display:grid;gap:8px}
+.lobby-skin-options button{margin:0;text-align:left;padding:12px}
+.lobby-skin-options button small{display:block;color:#a9c1df;font-size:9px;margin-top:3px}
+@media(max-width:520px){.shop-showcase{gap:6px}.shop-item{padding:9px 5px}.shop-art{width:48px;height:48px;font-size:27px}.shop-item b{font-size:8px}.skin-showcase{grid-template-columns:1fr}.skin-preview{height:100px}}
