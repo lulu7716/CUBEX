@@ -1,39 +1,44 @@
 # CUBEX
 
-CUBEX is an original, colorful 3D multiplayer arena shooter prototype inspired by the pace of competitive arena games. It is not a copy of Fortnite or Roblox Rivals.
+CUBEX is an original, colorful 3D arena game designed first for the browser, with a possible future Android/PC build. The first public target is a browser version that can be submitted to Poki for review.
 
 ## Creative direction
-- Stylized, polished 3D worlds with a bright and playful science-fiction look.
-- No blood or graphic violence. A player who is eliminated breaks into harmless glowing cubes and is collected by a small helper robot.
-- Friendly-looking fictional blasters, readable colorful effects, and playful sound design.
-- Hidden pickups, secret routes, and small map challenges to reward exploration.
+- Bright, polished, playful science-fiction arenas.
+- No blood or graphic imagery. Characters that are tagged out dissolve into harmless glowing cubes, collected by a small helper robot.
+- Clearly fictional, toy-like energy effects; no realistic weapon details or sounds.
+- Hidden pickups, secret routes, speed boosts, shields, and small map challenges.
 
 ## First playable milestone
-The first milestone is deliberately focused:
-1. One polished test arena.
-2. First-person movement and camera.
-3. One fictional blaster with clear visual feedback.
-4. Simple match rules and harmless cube-style elimination.
+1. One compact, polished test arena.
+2. Third-person or first-person controls chosen after an early browser performance test.
+3. One fictional energy-tag mechanic with readable visual feedback.
+4. Simple round rules, score, and cube-style respawn/tag-out effect.
 5. A few hidden pickups with temporary effects.
-6. Local testing and performance checks.
+6. A complete match loop and browser build that can be tested locally.
 
 ## Later milestones
 - Additional maps with distinct themes.
-- Online matchmaking and team modes, after the core gameplay is stable.
-- Character customization, progression, cosmetics, and leaderboards.
+- Online multiplayer only after the single-player core is stable and browser networking has been tested.
+- Character customization, progression, cosmetics, and leaderboards only after the core is reliable.
 - Accessibility, moderation, privacy, and security review before public online release.
 
 ## Development approach
-The target is a small, playable prototype in roughly 2–3 months, depending on available time, hardware, learning curve, and online-service setup. This is a target, not a guarantee of a complete commercial-scale game.
+The target is a strong, small browser prototype by March 2027, assuming regular work and a working Unity setup. A complete commercial-scale multiplayer game and acceptance by Poki are not guaranteed by that date.
 
-Unreal Engine 5 is the proposed engine. The actual Unreal project and its assets must be created and tested in Unreal Editor on the development PC; this repository stores project source, documentation, and configuration.
+## Technology
+- Unity 6, using the Universal 3D/URP template as a starting point.
+- Unity Web Build Support for browser exports.
+- C# scripts and GitHub for version history and collaboration.
+- Poki SDK only when the game is ready for Poki testing and its current integration requirements have been checked.
 
 ## Suggested repository layout
-- `Docs/` — design notes, milestones, controls, and testing notes.
-- `Config/` — project configuration once the Unreal project is created.
-- `Content/` — Unreal assets (maps, materials, meshes, sounds, animations).
-- `Source/` — C++ gameplay code if the project uses C++.
-- `Plugins/` — only required, reviewed plugins.
+- `Assets/` — scenes, scripts, materials, prefabs, audio, and other Unity assets.
+- `Packages/` — Unity package manifest and lock file.
+- `ProjectSettings/` — project settings.
+- `docs/` — design notes, milestones, controls, and testing notes.
 
-## Important
-Do not commit generated Unreal folders such as `Binaries/`, `DerivedDataCache/`, `Intermediate/`, or `Saved/`. Do not commit passwords, private keys, service credentials, or player personal data.
+## Git hygiene and security
+- Keep the Unity project files needed to rebuild the game.
+- Do not commit generated folders such as `Library/`, `Temp/`, `Obj/`, `Build/`, or `Logs/`.
+- Never commit passwords, private keys, service credentials, or player personal data.
+- Use small commits and test locally before merging larger changes.
