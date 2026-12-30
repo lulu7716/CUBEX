@@ -244,8 +244,12 @@ function updateProjectiles(dt){
   }
   if(hit){scene.remove(p.mesh);projectiles.splice(i,1);continue;}
   if(p.weapon===2&&p.bounces>0){
-   if(Math.abs(p.mesh.position.x)>22){p.dir.x*=-1;p.mesh.position.x=clamp(p.mesh.position.x,-22,22);p.bounces--;}
-   if(Math.abs(p.mesh.position.z)>22){p.dir.z*=-1;p.mesh.position.z=clamp(p.mesh.position.z,-22,22);p.bounces--;}
+   const hitX=Math.abs(p.mesh.position.x)>22,hitZ=Math.abs(p.mesh.position.z)>22;
+   if(hitX||hitZ){
+    if(hitX){p.dir.x*=-1;p.mesh.position.x=clamp(p.mesh.position.x,-22,22);}
+    if(hitZ){p.dir.z*=-1;p.mesh.position.z=clamp(p.mesh.position.z,-22,22);}
+    p.bounces--;
+   }
   }
   if(p.life<=0||Math.abs(p.mesh.position.x)>24||Math.abs(p.mesh.position.z)>24){scene.remove(p.mesh);projectiles.splice(i,1);}
  }
