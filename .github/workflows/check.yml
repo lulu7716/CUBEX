@@ -41,6 +41,10 @@ jobs:
           node --check scripts/check-security.mjs
           node --check scripts/check-mobile.mjs
           node --check scripts/check-performance.mjs
+          node --check scripts/check-gameplay.mjs
+          node --check scripts/check-assets.mjs
+          node --check scripts/check-accessibility.mjs
+          node --check scripts/check-html-integrity.mjs
 
   security:
     name: Bot 3 — Sécurité statique
@@ -85,3 +89,33 @@ jobs:
           node-version: 22
       - name: Vérifier les systèmes principaux du jeu
         run: node scripts/check-gameplay.mjs
+
+  assets:
+    name: Bot 7 — Ressources et fichiers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-assets.mjs
+
+  accessibility:
+    name: Bot 8 — Accessibilité de base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-accessibility.mjs
+
+  html:
+    name: Bot 9 — Intégrité HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-html-integrity.mjs
