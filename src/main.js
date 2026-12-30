@@ -334,14 +334,14 @@ function animate(now){
    const lx=c*dx-sn*dz,lz=sn*dx+c*dz;
    if(Math.abs(lx)<=ramp.halfWidth&&Math.abs(lz)<=ramp.halfLength){
     const top=ramp.centerY+Math.sin(ramp.slope)*lz;
-    if(player.position.y<=top+.38&&player.position.y>=top-1.25)supportY=Math.max(supportY,top);
+    if(velocityY<=0&&player.position.y<=top+.38&&player.position.y>=top-1.25)supportY=Math.max(supportY,top);
    }
   }
   // The central platform, raised platform and built blocks can be landed on.
-  if(Math.abs(player.position.x)<=3.5&&Math.abs(player.position.z)<=3.5&&player.position.y<=.72&&player.position.y>=-.15)supportY=Math.max(supportY,.7);
-  if(Math.abs(player.position.x)<=4.5&&Math.abs(player.position.z+17)<=2.5&&player.position.y<=3.32&&player.position.y>=2.05)supportY=Math.max(supportY,3.3);
+  if(velocityY<=0&&Math.abs(player.position.x)<=3.5&&Math.abs(player.position.z)<=3.5&&player.position.y<=.72&&player.position.y>=-.15)supportY=Math.max(supportY,.7);
+  if(velocityY<=0&&Math.abs(player.position.x)<=4.5&&Math.abs(player.position.z+17)<=2.5&&player.position.y<=3.32&&player.position.y>=2.05)supportY=Math.max(supportY,3.3);
   built.forEach(o=>{
-   if(o.userData.solid&&Math.abs(player.position.x-o.position.x)<=o.userData.solid.halfX&&Math.abs(player.position.z-o.position.z)<=o.userData.solid.halfZ&&player.position.y<=o.userData.solid.topY+.38&&player.position.y>=o.userData.solid.topY-1.25){
+   if(velocityY<=0&&o.userData.solid&&Math.abs(player.position.x-o.position.x)<=o.userData.solid.halfX&&Math.abs(player.position.z-o.position.z)<=o.userData.solid.halfZ&&player.position.y<=o.userData.solid.topY+.38&&player.position.y>=o.userData.solid.topY-1.25){
     supportY=Math.max(supportY,o.userData.solid.topY);
    }
   });
