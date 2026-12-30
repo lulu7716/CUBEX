@@ -11,6 +11,11 @@ const checks = [
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
   ['cibles mobiles', /const targets=\[\]/.test(js)],
   ['redémarrage de partie', /function reset\(/.test(js)],
+  ['réinitialisation du délai de tir', /lastShot=0/.test(js)],
+  ['nettoyage des touches en pause', /function setPause\(v\)[\s\S]*keys\.clear\(\);touchKeys\.clear\(\)/.test(js)],
+  ['capture des commandes tactiles', /setPointerCapture\?\.\(e\.pointerId\)/.test(js)],
+  ['collision réelle des projectiles', /distanceToSegment\(target\.group\.position,previous,p\.mesh\.position\)/.test(js)],
+  ['rebond du blaster BOUNCE', /p\.weapon===2&&p\.bounces>0/.test(js)],
   ['boutons tactiles de tir et construction', /id="fireTouch"/.test(html) && /id="blockTouch"/.test(html) && /id="rampTouch"/.test(html)]
 ];
 
