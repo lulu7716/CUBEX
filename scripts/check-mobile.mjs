@@ -8,9 +8,9 @@ const checks = [
   ['commandes tactiles', /id=["']mobileControls["']/.test(html)],
   ['zone de regard tactile', /id=["']touchLook["']/.test(html)],
   ['boutons de déplacement', /data-key=["']Key[WASD]["']/.test(html)],
-  ['règles CSS mobile', /@media\\s*\\(\\s*max-width\\s*:\\s*850px\\s*\\)/i.test(css)],
-  ['commandes tactiles visibles sur mobile', /#mobileControls\\s*\\{[^}]*display\\s*:\\s*flex/i.test(css)],
-  ['zone de jeu adaptée au tactile', /canvas\\s*\\{[^}]*touch-action\\s*:\\s*none/i.test(css)]
+  ['règles CSS mobile', /@media\s*\(\s*max-width\s*:\s*850px\s*\)/i.test(css)],
+  ['commandes tactiles visibles sur mobile', /#mobileControls\s*\{[^}]*display\s*:\s*flex/i.test(css)],
+  ['zone de jeu adaptée au tactile', /canvas\s*\{[^}]*touch-action\s*:\s*none/i.test(css)]
 ];
 
 const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
