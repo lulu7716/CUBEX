@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['déplacement diagonal avec glissement sur obstacle', /if\(!playerBlockedAt\(nextX,nextZ\)\)/.test(js) && /if\(Math\.abs\(dir\.x\)>=Math\.abs\(dir\.z\)\)\{tryX\(\);tryZ\(\);\}else\{tryZ\(\);tryX\(\);\}/.test(js)],
  ['atterrissage uniquement en descente', /velocityY<=0&&player\.position\.y<=top\+\.38/.test(js) && /velocityY<=0&&Math\.abs\(player\.position\.x\)<=3\.5/.test(js) && /velocityY<=0&&Math\.abs\(player\.position\.x\)<=4\.5/.test(js) && /velocityY<=0&&o\.userData\.solid/.test(js)],
  ['libération des ressources des projectiles', /function removeProjectile\(projectile\)[\s\S]*projectile\.mesh\.geometry\.dispose\(\)/.test(js) && /if\(hit\)\{removeProjectile\(p\)/.test(js)],
  ['libération des ressources des grenades', /function removeGrenade\(grenade\)[\s\S]*grenade\.mesh\.material\.dispose\(\)/.test(js) && /removeGrenade\(g\);grenadeProjectiles\.splice/.test(js)],
