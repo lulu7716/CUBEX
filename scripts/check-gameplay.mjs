@@ -16,6 +16,7 @@ const checks = [
   ['cibles mobiles', /const targets=\[\]/.test(js)],
   ['redémarrage de partie', /function reset\(/.test(js)],
   ['équipement conservé au redémarrage', /function beginGame\(\)[\s\S]*setWeapon\(selectedWeapon\)[\s\S]*addEventListener\('click',beginGame\)[\s\S]*addEventListener\('click',beginGame\)/.test(js)],
+  ['sélection et application des skins', /function applySkin\(index\)[\s\S]*skin\.color\.setHex\(palette\.skin\)[\s\S]*shirt\.color\.setHex\(palette\.shirt\)[\s\S]*playerRing\.material\.color\.setHex\(palette\.ring\)/.test(js) && /data-pick-skin/.test(js) && /data-pick-skin="2"/.test(html)],
   ['réinitialisation du délai de tir', /lastShot=0/.test(js)],
   ['réinitialisation des états du joueur', /invuln=0;isMoving=false;walkClock=0/.test(js)],
   ['clavier inactif hors partie', /if\(!started\|\|paused\|\|ended\)\{keys\.clear\(\);return;\}/.test(js)],
