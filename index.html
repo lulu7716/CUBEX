@@ -12,9 +12,11 @@
   <main id="game">
     <div id="hud">
       <div class="brand">CUBEX<span>◆</span></div>
+      <button id="pause" class="pause-button" aria-label="Mettre en pause">Ⅱ</button>
       <div class="stats">
         <div class="stat"><small>CUBES</small><strong id="score">0 / 15</strong></div>
         <div class="stat"><small>TEMPS</small><strong id="timer">90</strong></div>
+        <div class="stat best"><small>RECORD</small><strong id="best">0</strong></div>
       </div>
     </div>
     <section id="intro" class="overlay">
@@ -25,6 +27,9 @@
         <button id="start">JOUER</button>
         <p class="controls">ZQSD / WASD pour bouger · ESPACE pour sauter · Souris pour regarder</p>
       </div>
+    </section>
+    <section id="pauseOverlay" class="overlay hidden">
+      <div class="panel"><p class="eyebrow">PAUSE</p><h2>Petite pause ?</h2><p>La partie est arrêtée.</p><button id="resume">REPRENDRE</button><button id="quit" class="secondary">QUITTER LA PARTIE</button></div>
     </section>
     <section id="end" class="overlay hidden">
       <div class="panel">
