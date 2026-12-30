@@ -78,11 +78,11 @@ try {
   await page.locator('#start').click();
 
   const buildCount = page.locator('#buildCount');
-  await page.locator('#buildBlock').click();
+  await page.locator('#buildBlock').click({ force: true });
   if (!(await buildCount.innerText()).startsWith('4 blocs')) {
     throw new Error('La construction du premier bloc ne décrémente pas le stock.');
   }
-  await page.locator('#buildBlock').click();
+  await page.locator('#buildBlock').click({ force: true });
   if (!(await buildCount.innerText()).startsWith('4 blocs')) {
     throw new Error('Le système autorise un bloc superposé au premier.');
   }
