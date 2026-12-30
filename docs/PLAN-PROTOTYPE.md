@@ -1,38 +1,41 @@
-# CUBEX — Plan du premier prototype
+# CUBEX — Plan du premier prototype Unity Web
 
 ## Objectif
-Obtenir une petite arène jouable en solo pour valider les déplacements, les tirs fictifs, les bonus et le rythme d'une manche. Le multijoueur viendra après validation du cœur du jeu.
+Obtenir une petite arène jouable dans un navigateur pour valider les déplacements, la collecte d'objets, les zones à activer, les obstacles mobiles et le rythme d'une manche. Le multijoueur en ligne viendra seulement après validation du cœur du jeu et d'un test technique réseau.
 
 ## Direction artistique
 - Univers 3D coloré, lisible et dynamique.
-- Aucun sang ni détail graphique.
-- Lorsqu'un joueur est éliminé, son avatar se transforme en petits cubes lumineux qui sont ramassés par un robot.
-- Effets sonores légers et amusants, sans sons réalistes de blessure.
+- Aucun sang, aucune arme et aucun détail graphique.
+- Les joueurs se disputent des cubes lumineux, activent des zones et évitent des obstacles.
+- Un petit robot décoratif ramasse les cubes collectés.
+- Effets sonores légers et amusants.
 
 ## Prototype 0.1 — ordre de réalisation
-1. Créer le projet Unreal Engine 5 en First Person, avec Blueprint.
-2. Construire une seule petite arène grise (sol, murs, plateformes et couvertures).
-3. Ajouter le déplacement, le saut et la caméra.
-4. Ajouter un blaster fictif avec projectile lumineux et impacts non graphiques.
-5. Ajouter les points de vie, l'élimination en cubes et le robot ramasseur.
-6. Ajouter trois bonus simples : vitesse, bouclier et recharge.
-7. Ajouter une manche chronométrée, un score et un écran de fin.
-8. Tester et corriger avant d'ajouter du contenu.
+1. Installer Unity 6 avec le module Web Build Support.
+2. Créer un projet Universal 3D (URP) nommé CUBEX.
+3. Créer une scène simple : sol, murs, plateformes, rampes et couvertures.
+4. Ajouter les déplacements, le saut et la caméra.
+5. Ajouter des cubes à collecter, un compteur et des zones à activer.
+6. Ajouter des obstacles mobiles et des règles de retour au point de départ sans élimination graphique.
+7. Ajouter trois bonus simples : vitesse, bouclier temporaire et aimant à cubes.
+8. Ajouter une manche chronométrée, un score et un écran de fin.
+9. Construire une version Web et tester dans plusieurs navigateurs.
+10. Corriger les problèmes de commandes, de chargement et de performances.
 
 ## Hors périmètre du premier prototype
 - Matchmaking public et serveurs en ligne.
 - Boutique avec paiements.
 - Classement mondial.
-- Plusieurs dizaines de cartes ou d'armes.
+- Plusieurs dizaines de cartes ou d'équipements.
 
 Ces éléments ne seront envisagés qu'après un prototype stable.
 
 ## Critères de réussite
-- Le jeu démarre sans erreur.
-- Les commandes sont compréhensibles.
+- Le jeu démarre sans erreur dans un navigateur pris en charge.
+- Les commandes clavier/souris sont compréhensibles.
 - Une manche complète peut être jouée et terminée.
 - Les bonus fonctionnent et sont clairement visibles.
-- Les éliminations restent non graphiques.
+- Les mécaniques sont non violentes et adaptées à un jeu familial.
 - Le jeu est testable sans compte ni paiement.
 
 ## Sécurité et qualité
