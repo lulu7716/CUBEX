@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['couleur du skin restaurée après un choc', /setTimeout\(\(\)=>body\.material\.color\.setHex\(skinPalettes\[selectedSkin\]\.shirt\),220\)/.test(js)],
   ['système de tir', /function fire\(/.test(js)],
   ['gestion des projectiles', /function updateProjectiles\(/.test(js)],
   ['projectiles gelés hors partie active', /if\(started&&!ended&&!paused\)\{[\s\S]*updateProjectiles\(dt\);[\s\S]*updateGrenades\(dt\);\s*\}\s*const behind=/.test(js)],
