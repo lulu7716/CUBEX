@@ -94,21 +94,35 @@ const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x79b77
 for(let i=0;i<34;i++){const a=i*2.399,rad=18+(i%5)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.75+(i%3)*.13);}
 for(let i=0;i<16;i++){const a=i*Math.PI/8,flower=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*9.2,.24,Math.sin(a)*9.2);lobbyGroup.add(flower);}
 const cabin=new THREE.Group();cabin.position.set(-14,0,-13);lobbyGroup.add(cabin);
-const cabinBase=new THREE.Mesh(new THREE.BoxGeometry(9,4.2,7),lobbyMaterial(0x9a6947));cabinBase.position.y=2.1;cabinBase.castShadow=true;cabin.add(cabinBase);
+const cabinWood=lobbyMaterial(0x9a6947);
+const cabinWalls=[
+ new THREE.Mesh(new THREE.BoxGeometry(9,4.2,.22),cabinWood),
+ new THREE.Mesh(new THREE.BoxGeometry(9,4.2,.22),cabinWood),
+ new THREE.Mesh(new THREE.BoxGeometry(.22,4.2,7),cabinWood),
+ new THREE.Mesh(new THREE.BoxGeometry(.22,4.2,2.6),cabinWood),
+ new THREE.Mesh(new THREE.BoxGeometry(.22,4.2,2.6),cabinWood)
+];
+cabinWalls[0].position.set(0,2.1,3.39);cabinWalls[1].position.set(0,2.1,-3.39);cabinWalls[2].position.set(4.39,2.1,0);cabinWalls[3].position.set(-4.39,2.1,2.2);cabinWalls[4].position.set(-4.39,2.1,-2.2);
+cabinWalls.forEach(w=>{w.castShadow=true;w.receiveShadow=true;cabin.add(w);});
+const secretDoorPivot=new THREE.Group();secretDoorPivot.position.set(-4.48,0,-.9);cabin.add(secretDoorPivot);
+const secretDoor=new THREE.Mesh(new THREE.BoxGeometry(.14,2.45,1.65),lobbyMaterial(0x8e6245));secretDoor.position.set(0,1.23,.82);secretDoor.castShadow=true;secretDoorPivot.add(secretDoor);
+const secretDoorHandle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),lobbyMaterial(0xd8b66d));secretDoorHandle.position.set(-.1,1.2,1.38);secretDoorPivot.add(secretDoorHandle);
+let secretDoorOpen=false;
 const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),lobbyMaterial(0x684b43));cabinRoof.rotation.y=Math.PI/4;cabinRoof.position.y=5.8;cabinRoof.castShadow=true;cabin.add(cabinRoof);
 const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),lobbyMaterial(0x49332b));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
 const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
-/* Petit passage dissimulé derrière la cabane du salon. */
-const secretPassage=new THREE.Group();secretPassage.position.set(-14,0,-17.1);lobbyGroup.add(secretPassage);
+/* Passage physique derrière la petite porte camouflée sur le côté de la cabane. */
+const secretPassage=new THREE.Group();secretPassage.position.set(-18.55,0,-13);lobbyGroup.add(secretPassage);
 const passageMat=lobbyMaterial(0x454451),passageStone=lobbyMaterial(0x66606c);
-const passageFloor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,12),passageMat);passageFloor.position.set(0,.02,-5.7);secretPassage.add(passageFloor);
-for(const x of [-1.55,1.55]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.28,2.8,12),passageStone);wall.position.set(x,1.35,-5.7);wall.castShadow=true;secretPassage.add(wall);}
-const passageRoof=new THREE.Mesh(new THREE.BoxGeometry(3.2,.28,12),passageMat);passageRoof.position.set(0,2.75,-5.7);secretPassage.add(passageRoof);
-const secretRoom=new THREE.Mesh(new THREE.BoxGeometry(5.2,.2,4.5),lobbyMaterial(0x514b63));secretRoom.position.set(0,.03,-13.6);secretPassage.add(secretRoom);
-for(const x of [-2.5,2.5]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.2,3,4.5),passageStone);wall.position.set(x,1.5,-13.6);secretPassage.add(wall);}
-const secretGlow=new THREE.PointLight(0xb78aff,5,8);secretGlow.position.set(0,2.1,-13.2);secretPassage.add(secretGlow);
-const plush=new THREE.Group();plush.position.set(0,.18,-13.6);secretPassage.add(plush);
+const passageFloor=new THREE.Mesh(new THREE.BoxGeometry(12,.18,3.2),passageMat);passageFloor.position.set(-6,.02,0);secretPassage.add(passageFloor);
+for(const z of [-1.55,1.55]){const wall=new THREE.Mesh(new THREE.BoxGeometry(12,2.8,.28),passageStone);wall.position.set(-6,1.35,z);wall.castShadow=true;secretPassage.add(wall);}
+const passageRoof=new THREE.Mesh(new THREE.BoxGeometry(12,.28,3.2),passageMat);passageRoof.position.set(-6,2.75,0);secretPassage.add(passageRoof);
+const secretRoom=new THREE.Mesh(new THREE.BoxGeometry(5.2,.2,5.2),lobbyMaterial(0x514b63));secretRoom.position.set(-13.6,.03,0);secretPassage.add(secretRoom);
+for(const z of [-2.5,2.5]){const wall=new THREE.Mesh(new THREE.BoxGeometry(4.5,3,.2),passageStone);wall.position.set(-13.6,1.5,z);secretPassage.add(wall);}
+const secretBack=new THREE.Mesh(new THREE.BoxGeometry(.2,3,5.2),passageStone);secretBack.position.set(-16.1,1.5,0);secretPassage.add(secretBack);
+const secretGlow=new THREE.PointLight(0xb78aff,5,8);secretGlow.position.set(-13.2,2.1,0);secretPassage.add(secretGlow);
+const plush=new THREE.Group();plush.position.set(-13.6,.18,0);secretPassage.add(plush);
 const plushBody=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),lobbyMaterial(0xc58a63));plushBody.scale.set(.9,1.05,.72);plushBody.position.y=.55;plush.add(plushBody);
 const plushHead=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),lobbyMaterial(0xd39a70));plushHead.position.y=1.28;plush.add(plushHead);
 for(const x of [-.29,.29]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),lobbyMaterial(0xb97b59));ear.position.set(x,1.58,0);plush.add(ear);}
@@ -290,17 +304,27 @@ document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('c
 document.querySelectorAll('[data-pick-grenade]').forEach(b=>b.addEventListener('click',()=>{selectedGrenade=Number(b.dataset.pickGrenade);document.querySelectorAll('[data-pick-grenade]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('click',()=>{selectedBonus=b.dataset.pickBonus;document.querySelectorAll('[data-pick-bonus]').forEach(x=>x.classList.toggle('active',x===b));}));
 
-function collectSecretPlush(){
- const px=secretPassage.position.x+plush.position.x,pz=secretPassage.position.z+plush.position.z;
- if(!lobbyMode||Math.hypot(player.position.x-px,player.position.z-pz)>3.1||secretSkinUnlocked)return;
- secretSkinUnlocked=true;try{localStorage.setItem(secretSkinKey,'yes');}catch{}
- const notice=document.querySelector('#secretNotice');notice?.classList.remove('hidden');
- if(notice)notice.textContent='✨ SECRET DÉCOUVERT ! Le skin GARDIEN DE LA PELUCHE est débloqué.';
- refreshSecretSkin();applySkin(9);document.querySelector('#lobbySkinName').textContent=skinPalettes[9].name;
- document.querySelectorAll('[data-lobby-skin]').forEach(b=>b.classList.toggle('active',Number(b.dataset.lobbySkin)===9));
- document.querySelector('#secretInteract')?.classList.add('hidden');
+function interactSecret(){
+ if(!lobbyMode)return;
+ const entranceX=cabin.position.x-4.9,entranceZ=cabin.position.z-.9;
+ const plushX=secretPassage.position.x+plush.position.x,plushZ=secretPassage.position.z+plush.position.z;
+ const nearDoor=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.8;
+ const nearPlush=Math.hypot(player.position.x-plushX,player.position.z-plushZ)<2.8;
+ if(nearDoor&&!secretDoorOpen){
+  secretDoorOpen=true;secretDoorPivot.rotation.y=Math.PI/2;
+  const notice=document.querySelector('#secretNotice');notice?.classList.remove('hidden');
+  if(notice)notice.textContent='La porte secrète s’ouvre… Le passage était bien caché !';
+  return;
+ }
+ if(nearPlush&&secretDoorOpen&&!secretSkinUnlocked){
+  secretSkinUnlocked=true;try{localStorage.setItem(secretSkinKey,'yes');}catch{}
+  const notice=document.querySelector('#secretNotice');notice?.classList.remove('hidden');
+  if(notice)notice.textContent='✨ SECRET DÉCOUVERT ! Tu as trouvé la peluche et débloqué le skin GARDIEN DE LA PELUCHE.';
+  refreshSecretSkin();applySkin(9);document.querySelector('#lobbySkinName').textContent=skinPalettes[9].name;
+  document.querySelectorAll('[data-lobby-skin]').forEach(b=>b.classList.toggle('active',Number(b.dataset.lobbySkin)===9));
+ }
 }
-document.querySelector('#secretInteract')?.addEventListener('click',collectSecretPlush);
+document.querySelector('#secretInteract')?.addEventListener('click',interactSecret);
 const landing=document.querySelector('#landing');
 const modePanel=document.querySelector('#modePanel');
 const wheelPanel=document.querySelector('#wheelPanel');
@@ -379,7 +403,7 @@ document.querySelector('#quit').addEventListener('click',()=>{started=false;paus
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&lobbyMode){document.exitPointerLock?.();return;}
  if(e.code==='Escape'&&started&&!ended){setPause(!paused);return;}
- if(lobbyMode){if(e.code==='KeyE'&&!e.repeat)collectSecretPlush();keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return;}
+ if(lobbyMode){if(e.code==='KeyE'&&!e.repeat)interactSecret();keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return;}
  if(!started||paused||ended){keys.clear();return;}
  keys.add(e.code);
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -502,8 +526,14 @@ function animate(now){
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
  walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
- if(lobbyMode){\n  const plushDistance=Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z));\n  document.querySelector('#secretInteract')?.classList.toggle('hidden',plushDistance>3.1||secretSkinUnlocked);
-  const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
+ if(lobbyMode){
+  const entranceX=cabin.position.x-4.9,entranceZ=cabin.position.z-.9;
+  const plushX=secretPassage.position.x+plush.position.x,plushZ=secretPassage.position.z+plush.position.z;
+  const nearDoor=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.8;
+  const nearPlush=Math.hypot(player.position.x-plushX,player.position.z-plushZ)<2.8;
+  const prompt=document.querySelector('#secretInteract');
+  if(prompt){prompt.classList.toggle('hidden',secretSkinUnlocked||(!nearPlush&&!(nearDoor&&!secretDoorOpen)));prompt.textContent=nearDoor&&!secretDoorOpen?'🔎 OUVRIR LE PASSAGE · E':'🧸 INTERAGIR · E';}
+ const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
   isMoving=dir.lengthSq()>0;
