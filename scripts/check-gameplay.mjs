@@ -15,6 +15,7 @@ const checks = [
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
   ['cibles mobiles', /const targets=\[\]/.test(js)],
   ['redémarrage de partie', /function reset\(/.test(js)],
+  ['équipement conservé au redémarrage', /function beginGame\(\)[\s\S]*setWeapon\(selectedWeapon\)[\s\S]*addEventListener\('click',beginGame\)[\s\S]*addEventListener\('click',beginGame\)/.test(js)],
   ['réinitialisation du délai de tir', /lastShot=0/.test(js)],
   ['réinitialisation des états du joueur', /invuln=0;isMoving=false;walkClock=0/.test(js)],
   ['clavier inactif hors partie', /if\(!started\|\|paused\|\|ended\)\{keys\.clear\(\);return;\}/.test(js)],
