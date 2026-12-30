@@ -176,3 +176,21 @@ jobs:
           node-version: 22
       - name: Vérifier les fichiers suivis et les artefacts
         run: node scripts/check-repository-hygiene.mjs
+
+  browser:
+    name: Bot 12 — Tests navigateur réels
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer Playwright
+        run: npm install --no-save playwright
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Tester les parcours dans un vrai navigateur
+        run: node scripts/check-browser.mjs
