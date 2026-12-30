@@ -309,6 +309,7 @@ function beginGame(){
 }
 document.querySelector('#start').addEventListener('click',beginGame);
 document.querySelector('#restart').addEventListener('click',beginGame);
+document.querySelector('#endToLobby').addEventListener('click',()=>document.querySelector('#quit').click());
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
 document.querySelector('#resume').addEventListener('click',()=>{setPause(false);renderer.domElement.requestPointerLock?.();});
@@ -404,7 +405,7 @@ function fire(){
  const start=camera.position.clone().addScaledVector(dir,1.15);
  const orb=new THREE.Mesh(new THREE.SphereGeometry(weapon===2?.22:weapon===1?.18:.12,12,10),projectileMat[weapon]);orb.position.copy(start);arenaGroup.add(orb);
  projectiles.push({mesh:orb,dir:dir.clone(),speed:stats.speed,life:1.25,damage:stats.damage,weapon});
- const flash=new THREE.PointLight([0x57f5dd,0x83aaff,0xffb66b][weapon],3,4);flash.position.copy(start);arenaGroup.add(flash);setTimeout(()=>scene.remove(flash),70);
+ const flash=new THREE.PointLight([0x57f5dd,0x83aaff,0xffb66b][weapon],3,4);flash.position.copy(start);arenaGroup.add(flash);setTimeout(()=>flash.parent?.remove(flash),70);
  // Les projectiles touchent réellement les drones pendant leur déplacement.
 }
 function distanceToSegment(point,start,end){
