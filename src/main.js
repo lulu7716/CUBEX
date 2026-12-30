@@ -67,7 +67,7 @@ for(let i=0;i<6;i++){
  const halo=new THREE.Mesh(new THREE.TorusGeometry(1,.055,8,36),new THREE.MeshBasicMaterial({color:0xffffff}));halo.rotation.x=Math.PI/2;g.add(halo);
  const light=new THREE.PointLight(0x70eaff,4,5);g.add(light);
  g.position.set(Math.cos(i*Math.PI/3)*14,2.1+(i%2)*1.3,Math.sin(i*Math.PI/3)*14);scene.add(g);
- targets.push({group:g,core,base:g.position.clone(),phase:i,active:true});
+ targets.push({group:g,core,base:g.position.clone(),phase:i,active:true,hp:2});
 }
 const hazards=[];
 for(let i=0;i<4;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(2.1,.55,2.1),new THREE.MeshStandardMaterial({color:0xffa34f,emissive:0x8c3d12,emissiveIntensity:.65}));h.position.set((i%2?1:-1)*8,.45,(i<2?1:-1)*8);h.castShadow=true;scene.add(h);hazards.push({mesh:h,phase:i});}
@@ -76,14 +76,14 @@ const keys=new Set(),touchKeys=new Set(),built=[];
 let started=false,paused=false,ended=false,score=0,targetScore=0,timeLeft=120,yaw=0,pitch=.12,velocityY=0,grounded=true,invuln=0;
 let weapon=0,lastShot=0,blockCount=5,rampCount=3;
 let best=0;try{best=Number(localStorage.getItem('cubex-best')||0)||0;}catch{}
-const scoreEl=document.querySelector('#score'),timerEl=document.querySelector('#timer'),bestEl=document.querySelector('#best'),targetEl=document.querySelector('#targets');
+const scoreEl=document.querySelector('#score'),timerEl=document.querySelector('#timer'),bestEl=document.querySelector('#best'),targetEl=document.querySelector('#targets');bestEl.textContent=best;
 const pauseOverlay=document.querySelector('#pauseOverlay'),intro=document.querySelector('#intro'),end=document.querySelector('#end');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);targetEl.textContent=targetScore+' / 6';document.querySelector('#buildCount').textContent=blockCount+' blocs · '+rampCount+' rampes';};
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tous les cubes récupérés ! Drones touchés : '+targetScore+'/6.':'Cubes : '+score+'/15 · Drones touchés : '+targetScore+'/6. Retente ta chance !';end.classList.remove('hidden');}
 function reset(){
  score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;blockCount=5;rampCount=3;
- pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.group.visible=true;});
+ pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;
  built.forEach(o=>scene.remove(o));built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
 document.querySelector('#start').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
@@ -153,7 +153,13 @@ function fire(){
  const hits=raycaster.intersectObjects(live,false);
  if(hits.length&&hits[0].distance<46){
   const target=targets.find(t=>t.active&&t.core===hits[0].object);
-  if(target){target.active=false;target.group.visible=false;targetScore++;updateHud();}
+  if(target){
+   target.hp-=stats.damage;
+   target.core.material.emissiveIntensity=target.hp>0?1.8:.9;
+   target.core.scale.setScalar(target.hp>0?.82:1);
+   if(target.hp<=0){target.active=false;target.group.visible=false;targetScore++;}
+   updateHud();
+  }
  }
 }
 function updateProjectiles(dt){
