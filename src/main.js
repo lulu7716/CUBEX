@@ -300,6 +300,7 @@ function collectSecretPlush(){
  document.querySelectorAll('[data-lobby-skin]').forEach(b=>b.classList.toggle('active',Number(b.dataset.lobbySkin)===9));
  document.querySelector('#secretInteract')?.classList.add('hidden');
 }
+document.querySelector('#secretInteract')?.addEventListener('click',collectSecretPlush);
 const landing=document.querySelector('#landing');
 const modePanel=document.querySelector('#modePanel');
 const wheelPanel=document.querySelector('#wheelPanel');
@@ -320,7 +321,8 @@ document.querySelector('#skinsBack').addEventListener('click',()=>skinsPanel.cla
 function refreshSecretSkin(){const b=document.querySelector('[data-lobby-skin="9"]');if(!b)return;b.disabled=!secretSkinUnlocked;b.classList.toggle('locked',!secretSkinUnlocked);b.innerHTML=secretSkinUnlocked?'GARDIEN DE LA PELUCHE <small>Secret découvert · Ultra rare</small>':'??? <small>À découvrir dans le salon secret</small>';}
 refreshSecretSkin();
 document.querySelectorAll('[data-lobby-skin]').forEach(button=>button.addEventListener('click',()=>{
- if(Number(button.dataset.lobbySkin)===9&&!secretSkinUnlocked)return;\n applySkin(Number(button.dataset.lobbySkin));
+ if(Number(button.dataset.lobbySkin)===9&&!secretSkinUnlocked)return;
+ applySkin(Number(button.dataset.lobbySkin));
  document.querySelector('#lobbySkinName').textContent=skinPalettes[selectedSkin].name;
  document.querySelectorAll('[data-lobby-skin]').forEach(item=>item.classList.toggle('active',item===button));
 }));
