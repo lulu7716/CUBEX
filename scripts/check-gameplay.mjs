@@ -20,8 +20,7 @@ const checks = [
   ['nettoyage des touches en pause', /function setPause\(v\)[\s\S]*keys\.clear\(\);touchKeys\.clear\(\)/.test(js)],
   ['capture des commandes tactiles', /setPointerCapture\?\.\(e\.pointerId\)/.test(js)],
   ['collision réelle des projectiles', /distanceToSegment\(target\.group\.position,previous,p\.mesh\.position\)/.test(js)],
-  ['rebond du blaster BOUNCE', /p\.weapon===2&&p\.bounces>0/.test(js)],
-  ['rebond consommé une seule fois, même dans un angle', /if\(hitX\|\|hitZ\)\{[\s\S]*?p\.bounces--/.test(js)],
+  ['projectiles sans rebond', !/p\.weapon===2&&p\.bounces>0/.test(js) && !/bounces:weapon===2/.test(js)],
   ['boutons tactiles de tir et construction', /id="fireTouch"/.test(html) && /id="blockTouch"/.test(html) && /id="rampTouch"/.test(html)]
 ];
 
