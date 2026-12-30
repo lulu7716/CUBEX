@@ -76,6 +76,17 @@ try {
   await page.locator('#playOpen').click();
   await page.locator('#soloStart').click();
   await page.locator('#start').click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#mobileControls').waitFor({ state: 'visible' });
+  await page.locator('#touchLook').waitFor({ state: 'visible' });
+  await page.locator('#jump').click();
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(250);
+  await page.keyboard.up('KeyW');
+  console.log('OK — commandes tactiles et clavier sur écran mobile');
+
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('#pause').click();
   await page.locator('#pauseOverlay').waitFor({ state: 'visible' });
   await page.locator('#resume').click();
