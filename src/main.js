@@ -220,7 +220,7 @@ function fire(){
  camera.updateMatrixWorld();const dir=new THREE.Vector3();camera.getWorldDirection(dir);
  const start=camera.position.clone().addScaledVector(dir,1.15);
  const orb=new THREE.Mesh(new THREE.SphereGeometry(weapon===1?.18:.12,12,10),projectileMat[weapon]);orb.position.copy(start);scene.add(orb);
- projectiles.push({mesh:orb,dir:dir.clone(),speed:stats.speed,life:1.25,damage:stats.damage,weapon,bounces:weapon===2?1:0});
+ projectiles.push({mesh:orb,dir:dir.clone(),speed:stats.speed,life:1.25,damage:stats.damage,weapon});
  const flash=new THREE.PointLight([0x57f5dd,0x83aaff,0xffb66b][weapon],3,4);flash.position.copy(start);scene.add(flash);setTimeout(()=>scene.remove(flash),70);
  // Les projectiles touchent réellement les drones pendant leur déplacement.
 }
@@ -244,14 +244,6 @@ function updateProjectiles(dt){
    }
   }
   if(hit){scene.remove(p.mesh);projectiles.splice(i,1);continue;}
-  if(p.weapon===2&&p.bounces>0){
-   const hitX=Math.abs(p.mesh.position.x)>22,hitZ=Math.abs(p.mesh.position.z)>22;
-   if(hitX||hitZ){
-    if(hitX){p.dir.x*=-1;p.mesh.position.x=clamp(p.mesh.position.x,-22,22);}
-    if(hitZ){p.dir.z*=-1;p.mesh.position.z=clamp(p.mesh.position.z,-22,22);}
-    p.bounces--;
-   }
-  }
   if(p.life<=0||Math.abs(p.mesh.position.x)>24||Math.abs(p.mesh.position.z)>24){scene.remove(p.mesh);projectiles.splice(i,1);}
  }
 }
