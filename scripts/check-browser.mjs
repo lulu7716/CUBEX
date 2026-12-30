@@ -77,6 +77,21 @@ try {
   await page.locator('#soloStart').click();
   await page.locator('#start').click();
 
+  const buildCount = page.locator('#buildCount');
+  await page.locator('#buildBlock').click();
+  if (!(await buildCount.innerText()).startsWith('4 blocs')) {
+    throw new Error('La construction du premier bloc ne décrémente pas le stock.');
+  }
+  await page.locator('#buildBlock').click();
+  if (!(await buildCount.innerText()).startsWith('4 blocs')) {
+    throw new Error('Le système autorise un bloc superposé au premier.');
+  }
+  await page.locator('#restart').click();
+  if (!(await buildCount.innerText()).startsWith('5 blocs')) {
+    throw new Error('Le redémarrage ne restaure pas le stock de construction.');
+  }
+  console.log('OK — construction, refus du chevauchement et réinitialisation');
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#mobileControls').waitFor({ state: 'visible' });
   await page.locator('#touchLook').waitFor({ state: 'visible' });
