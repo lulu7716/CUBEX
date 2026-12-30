@@ -4,6 +4,9 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['libération des ressources des projectiles', /function removeProjectile\(projectile\)[\s\S]*projectile\.mesh\.geometry\.dispose\(\)/.test(js) && /if\(hit\)\{removeProjectile\(p\)/.test(js)],
+ ['libération des ressources des grenades', /function removeGrenade\(grenade\)[\s\S]*grenade\.mesh\.material\.dispose\(\)/.test(js) && /removeGrenade\(g\);grenadeProjectiles\.splice/.test(js)],
+ ['nettoyage des objets construits au redémarrage', /built\.forEach\(o=>\{scene\.remove\(o\);disposeObject3D\(o\)/.test(js)],
  ['effets visuels distincts des grenades', /g\.type===1\?\[\.68,1\]:\[1\]/.test(js) && /g\.type===2/.test(js) && /effect\.geometry\.dispose\(\);effect\.material\.dispose\(\)/.test(js)],
  ['blaster CHARGE plus puissant et visuellement distinct', /\{cooldown:760,speed:23,damage:3\}/.test(js) && /SphereGeometry\(weapon===2\?\.22:weapon===1\?\.18:\.12/.test(js)],
  ['couleur du skin restaurée après un choc', /setTimeout\(\(\)=>body\.material\.color\.setHex\(skinPalettes\[selectedSkin\]\.shirt\),220\)/.test(js)],
