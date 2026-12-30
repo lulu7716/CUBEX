@@ -159,6 +159,13 @@ const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),lob
 const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),new THREE.MeshStandardMaterial({color:0x3bc9d5,metalness:.3,roughness:.2,emissive:0x126a7b,emissiveIntensity:.4}));fountainWater.position.y=.75;fountain.add(fountainWater);
 const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),lobbyMaterial(0xe4e9ef));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
 const fountainOrb=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0x76fff0,emissive:0x27bba8,emissiveIntensity:1.5}));fountainOrb.position.y=2.9;fountain.add(fountainOrb);
+const fountainDrops=[];
+for(let i=0;i<12;i++){
+ const drop=new THREE.Mesh(new THREE.SphereGeometry(.095+(i%3)*.025,8,6),new THREE.MeshStandardMaterial({color:0x9ffaff,emissive:0x36bccc,emissiveIntensity:.65,roughness:.2,metalness:.15}));
+ const phase=i*Math.PI*2/12;
+ drop.position.set(Math.cos(phase)*(.9+(i%3)*.22),1.9+(i%4)*.22,Math.sin(phase)*(.9+(i%3)*.22));
+ fountain.add(drop);fountainDrops.push({mesh:drop,phase,level:1.9+(i%4)*.22,radius:.9+(i%3)*.22,speed:1.2+(i%4)*.12});
+}
 for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0x46566c));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
 arenaGroup.visible=false;lobbyGroup.visible=true;
@@ -523,7 +530,7 @@ function updateProjectiles(dt){
 const clock=new THREE.Clock();
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=now*.001;
- beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
+ beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;fountainDrops.forEach(d=>{const a=d.phase+t*d.speed;d.mesh.position.x=Math.cos(a)*d.radius;d.mesh.position.z=Math.sin(a)*d.radius;d.mesh.position.y=d.level+Math.sin(t*3+d.phase)*.28;d.mesh.scale.y=.8+Math.abs(Math.sin(t*3+d.phase))*.7;});plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
  lobbyVisitors.forEach(v=>{const a=v.angle+t*.12;v.group.position.x=Math.cos(a)*v.radius;v.group.position.z=Math.sin(a)*v.radius+5;v.group.position.y=.035+Math.sin(t*2+v.phase)*.035;v.group.rotation.y=-a+Math.PI/2;});
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
