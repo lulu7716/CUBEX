@@ -31,6 +31,16 @@ const checks = [
   ['zone de regard tactile', /id=["']touchLook["']/.test(html)],
   ['mise en page mobile', /@media\(max-width:850px\)/.test(css)]
 ];
+checks.push(
+  ['bouton JOUER désactivé dans le salon', /id=["']playOpen["'][^>]*disabled/.test(html)],
+  ['boutique accessible depuis le salon', /id=["']shopOpen["']/.test(html) && /#shopOpen['"]?\)?\.addEventListener/.test(js)],
+  ['collection de dix skins', [...html.matchAll(/data-lobby-skin=/g)].length >= 10],
+  ['récompense quotidienne avec ticket gratuit', /id=["']spinWheel["']/.test(html) && /ticketKey/.test(js)],
+  ['série quotidienne et récupération', /id=["']claimStreak["']/.test(html) && /streakKey/.test(js)],
+  ['chat local sans prétendre être connecté', /APERÇU LOCAL/.test(html) && /id=["']chatForm["']/.test(html) && /chatForm['"]?\)?\.addEventListener/.test(js)],
+  ['passage secret et peluche présents', /secretPassage/.test(js) && /plush/.test(js) && /function interactSecret\(/.test(js)],
+  ['déblocage du skin secret sauvegardé', /cubex-secret-plush-skin-v1/.test(js) && /secretSkinUnlocked/.test(js)]
+);
 const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
 if (failed.length) throw new Error('Vérifications échouées : ' + failed.join(', '));
 console.log('CUBEX : vérifications statiques réussies.');
