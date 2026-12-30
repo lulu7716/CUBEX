@@ -1,20 +1,40 @@
-# Unreal Engine generated files
-Binaries/
-DerivedDataCache/
-Intermediate/
-Saved/
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+MemoryCaptures/
+Recordings/
+
+# IDE and editor files
 .vs/
 .idea/
 .vscode/
+*.csproj
 *.sln
-*.xcodeproj
-*.xcworkspace
-*.VC.db
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svclog
+*.pdb
+*.mdb
 *.opendb
+*.VC.db
+
+# Unity crash reports and profiling
+sysinfo.txt
+*.stackdump
+*.prof
 
 # OS files
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Logs and temporary files
 *.log
