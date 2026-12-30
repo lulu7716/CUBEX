@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172d">
+  <meta name="description" content="CUBEX — une arène 3D colorée à explorer dans ton navigateur.">
+  <title>CUBEX — Arène chromatique</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game">
+    <div id="hud">
+      <div class="brand">CUBEX<span>◆</span></div>
+      <div class="stats">
+        <div class="stat"><small>CUBES</small><strong id="score">0 / 15</strong></div>
+        <div class="stat"><small>TEMPS</small><strong id="timer">90</strong></div>
+      </div>
+    </div>
+    <section id="intro" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">ARÈNE 01 · NOYAU CHROMATIQUE</p>
+        <h1>Prêt à<br><span>explorer ?</span></h1>
+        <p>Récupère les 15 cubes lumineux et évite les obstacles mobiles avant la fin du chrono.</p>
+        <button id="start">JOUER</button>
+        <p class="controls">ZQSD / WASD pour bouger · ESPACE pour sauter · Souris pour regarder</p>
+      </div>
+    </section>
+    <section id="end" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow">FIN DE PARTIE</p>
+        <h2 id="endTitle">Bien joué !</h2>
+        <p id="endText">Tu as terminé l'arène.</p>
+        <button id="restart">REJOUER</button>
+      </div>
+    </section>
+    <div id="hint">Clique dans l'arène pour activer la souris · Échap pour la libérer</div>
+    <div id="mobileControls" aria-label="Commandes tactiles">
+      <div class="pad">
+        <button data-key="KeyW">▲</button>
+        <div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
+      </div>
+      <button id="jump">SAUT</button>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
