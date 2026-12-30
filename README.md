@@ -15,12 +15,13 @@ CUBEX est un jeu d'arène 3D coloré conçu pour fonctionner directement dans un
 - Arène 3D avec éclairage, ombres, plateformes, piliers et rampes.
 - Collecte de 15 cubes lumineux avec chronomètre.
 - Six drones d'entraînement à viser avec trois blasters aux cadences et effets différents.
-- Construction limitée de blocs et de rampes.
+- Construction limitée de blocs et de rampes, avec surfaces de rampes praticables et plateforme surélevée accessible.
+- Drones avec deux points de résistance : le blaster Pulse les neutralise en un tir, les autres demandent plusieurs impacts.
 - Commandes clavier, souris et tactiles.
 - Meilleur score local conservé dans le navigateur.
 
 ## Ce qui reste à développer
-- Vérifier les collisions et rendre l'escalade des rampes plus naturelle.
+- Affiner les collisions entre le joueur, les blocs construits et les obstacles.
 - Ajouter des cartes, des modes de jeu, une progression et des effets sonores.
 - Tester sur plusieurs navigateurs et appareils.
 - Étudier le multijoueur et les exigences Poki avant toute soumission.
