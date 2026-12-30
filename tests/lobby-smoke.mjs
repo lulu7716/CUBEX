@@ -1,0 +1,61 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { chromium } from 'playwright';
+
+const root = process.cwd();
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const file = resolve(root, '.' + pathname);
+    if (file !== root && !file.startsWith(root + sep)) throw new Error('Invalid path');
+    const data = await readFile(file === root ? resolve(root, 'index.html') : file);
+    res.writeHead(200, { 'content-type': mime[extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  } catch {
+    res.writeHead(404);
+    res.end('Not found');
+  }
+});
+
+let browser;
+try {
+  await new Promise(resolveListen => server.listen(4173, '127.0.0.1', resolveListen));
+  browser = await chromium.launch({ headless: true, args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
+  const page = await browser.newPage();
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#shopOpen').waitFor();
+  await page.waitForTimeout(1200);
+
+  const expectVisible = async (selector, label) => {
+    if (!(await page.locator(selector).isVisible())) throw new Error(label + ' ne s’ouvre pas');
+  };
+  const openAndClose = async (open, panel, close, label) => {
+    await page.locator(open).click();
+    await expectVisible(panel, label);
+    await page.locator(close).click();
+    if (await page.locator(panel).isVisible()) throw new Error(label + ' ne se ferme pas');
+  };
+
+  if (!(await page.locator('#playOpen').isDisabled())) throw new Error('Le bouton JOUER doit rester désactivé');
+  await openAndClose('#shopOpen', '#shopPanel', '#shopBack', 'Boutique');
+  await openAndClose('#skinsOpen', '#skinsPanel', '#skinsBack', 'Skins');
+  await openAndClose('#wheelOpen', '#wheelPanel', '#wheelBack', 'Roue quotidienne');
+  await openAndClose('#streakOpen', '#streakPanel', '#streakBack', 'Série quotidienne');
+
+  await page.locator('#streakOpen').click();
+  await page.locator('#claimStreak').click();
+  if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne reste récupérable après validation');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#streakOpen').click();
+  if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
+
+  if (pageErrors.length) throw new Error('Erreur JavaScript navigateur : ' + pageErrors.join(' | '));
+  console.log('Bot navigateur : menus, fermeture, bouton JOUER et récompense quotidienne validés.');
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
