@@ -55,7 +55,7 @@ function robotPart(parent,geometry,material,x,y,z){const mesh=new THREE.Mesh(geo
 const body=robotPart(player,new THREE.BoxGeometry(.78,.92,.42),shirt,0,1.05,0);
 const neck=robotPart(player,new THREE.BoxGeometry(.22,.18,.22),skin,0,1.58,0);
 const head=robotPart(player,new THREE.BoxGeometry(.62,.62,.58),skin,0,1.98,0);
-robotPart(player,new THREE.BoxGeometry(.66,.16,.62),hair,0,2.29,.015);
+const hairCap=robotPart(player,new THREE.BoxGeometry(.66,.16,.62),hair,0,2.29,.015);
 robotPart(player,new THREE.BoxGeometry(.12,.07,.035),face,-.14,2.02,-.302);
 robotPart(player,new THREE.BoxGeometry(.12,.07,.035),face,.14,2.02,-.302);
 robotPart(player,new THREE.BoxGeometry(.22,.045,.035),face,0,1.84,-.302);
@@ -90,7 +90,7 @@ for(let i=0;i<4;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(2.1,.55,2.1),n
 
 const keys=new Set(),touchKeys=new Set(),built=[];
 let started=false,paused=false,ended=false,score=0,targetScore=0,timeLeft=120,yaw=0,pitch=.12,velocityY=0,grounded=true,invuln=0;
-let weapon=0,selectedWeapon=0,selectedGrenade=0,selectedBonus='shield',grenadesLeft=3,shieldActive=false,bonusSpeed=1,lastShot=0,blockCount=5,rampCount=3,walkClock=0,isMoving=false;
+let weapon=0,selectedWeapon=0,selectedGrenade=0,selectedBonus='shield',selectedSkin=0,grenadesLeft=3,shieldActive=false,bonusSpeed=1,lastShot=0,blockCount=5,rampCount=3,walkClock=0,isMoving=false;
 let best=0;try{best=Number(localStorage.getItem('cubex-best')||0)||0;}catch{}
 const scoreEl=document.querySelector('#score'),timerEl=document.querySelector('#timer'),bestEl=document.querySelector('#best'),targetEl=document.querySelector('#targets');bestEl.textContent=best;
 const pauseOverlay=document.querySelector('#pauseOverlay'),intro=document.querySelector('#intro'),end=document.querySelector('#end');
@@ -147,11 +147,28 @@ function reset(){
  pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;grenadeProjectiles.forEach(g=>scene.remove(g.mesh));grenadeProjectiles.length=0;
  built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
+const skinPalettes=[
+ {name:'EXPLORATEUR',skin:0xe6b58c,shirt:0x397be8,pants:0x263b68,shoes:0x202633,hair:0x34251f,accent:0xffd45c,ring:0x56f4d5},
+ {name:'NÉON',skin:0xf0c7a2,shirt:0xff7a45,pants:0x49316f,shoes:0x202633,hair:0x252044,accent:0x69f5e1,ring:0xffa45b},
+ {name:'AVENTURIER',skin:0x9b6244,shirt:0x39a879,pants:0x76512e,shoes:0x242b2a,hair:0x211b19,accent:0xffdf75,ring:0x8df0a6}
+];
+function applySkin(index){
+ selectedSkin=clamp(index,0,skinPalettes.length-1);
+ const palette=skinPalettes[selectedSkin];
+ skin.color.setHex(palette.skin);shirt.color.setHex(palette.shirt);pants.color.setHex(palette.pants);
+ shoes.color.setHex(palette.shoes);hair.color.setHex(palette.hair);
+ chestCore.material.color.setHex(palette.accent);playerRing.material.color.setHex(palette.ring);
+}
+applySkin(selectedSkin);
+document.querySelectorAll('[data-pick-skin]').forEach(b=>b.addEventListener('click',()=>{
+ selectedSkin=Number(b.dataset.pickSkin);applySkin(selectedSkin);
+ document.querySelectorAll('[data-pick-skin]').forEach(x=>x.classList.toggle('active',x===b));
+}));
 document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('click',()=>{selectedWeapon=Number(b.dataset.pickWeapon);document.querySelectorAll('[data-pick-weapon]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-grenade]').forEach(b=>b.addEventListener('click',()=>{selectedGrenade=Number(b.dataset.pickGrenade);document.querySelectorAll('[data-pick-grenade]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('click',()=>{selectedBonus=b.dataset.pickBonus;document.querySelectorAll('[data-pick-bonus]').forEach(x=>x.classList.toggle('active',x===b));}));
 function beginGame(){
- reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;
+ reset();applySkin(selectedSkin);shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;
  document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(selectedWeapon);renderer.domElement.requestPointerLock?.();
 }
 document.querySelector('#start').addEventListener('click',beginGame);
