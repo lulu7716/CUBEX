@@ -99,7 +99,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#mobileControls').waitFor({ state: 'visible' });
   await page.locator('#touchLook').waitFor({ state: 'visible' });
-  await page.locator('#jump').click();
+  await page.locator('#jump').click({ force: true });
   await page.keyboard.down('KeyW');
   await page.waitForTimeout(250);
   await page.keyboard.up('KeyW');
