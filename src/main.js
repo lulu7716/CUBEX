@@ -150,8 +150,12 @@ function reset(){
 document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('click',()=>{selectedWeapon=Number(b.dataset.pickWeapon);document.querySelectorAll('[data-pick-weapon]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-grenade]').forEach(b=>b.addEventListener('click',()=>{selectedGrenade=Number(b.dataset.pickGrenade);document.querySelectorAll('[data-pick-grenade]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('click',()=>{selectedBonus=b.dataset.pickBonus;document.querySelectorAll('[data-pick-bonus]').forEach(x=>x.classList.toggle('active',x===b));}));
-document.querySelector('#start').addEventListener('click',()=>{reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(selectedWeapon);renderer.domElement.requestPointerLock?.();});
-document.querySelector('#restart').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
+function beginGame(){
+ reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;
+ document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(selectedWeapon);renderer.domElement.requestPointerLock?.();
+}
+document.querySelector('#start').addEventListener('click',beginGame);
+document.querySelector('#restart').addEventListener('click',beginGame);
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
 document.querySelector('#resume').addEventListener('click',()=>{setPause(false);renderer.domElement.requestPointerLock?.();});
