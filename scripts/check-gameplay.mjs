@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['visiteurs de démonstration animés dans le salon', /const lobbyVisitors=\[\]/.test(js) && /lobbyVisitors\.forEach\(v=>/.test(js) && /VISITEURS DE DÉMO/.test(html)],
  ['salon 3D explorable au démarrage', /const lobbyGroup=new THREE.Group\(\)/.test(js) && /const fountain=new THREE.Group\(\)/.test(js) && /function lobbyTree\(/.test(js)],
  ['personnage déplacé entre salon et arène', /lobbyGroup.add\(player\)/.test(js) && /arenaGroup.add\(player\)/.test(js)],
  ['déplacement et saut dans le salon', /if\(lobbyMode\)\{[\s\S]*player\.position\.x=clamp\(player\.position\.x\+dir\.x\*dt\*8/.test(js) && /velocityY=7\.2/.test(js)],
