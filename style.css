@@ -54,3 +54,11 @@
 .lobby-skin-options button{margin:0;text-align:left;padding:12px}
 .lobby-skin-options button small{display:block;color:#a9c1df;font-size:9px;margin-top:3px}
 @media(max-width:520px){.shop-showcase{gap:6px}.shop-item{padding:9px 5px}.shop-art{width:48px;height:48px;font-size:27px}.shop-item b{font-size:8px}.skin-showcase{grid-template-columns:1fr}.skin-preview{height:100px}}
+
+/* Secret du salon et galerie de dix skins */
+.lobby-skin-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:42vh;overflow:auto;padding:3px}
+.lobby-skin-options button{min-width:0;text-align:left}
+.lobby-skin-options button.locked{opacity:.55;filter:saturate(.35);cursor:not-allowed}
+.secret-interact{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);z-index:8;padding:12px 18px;border:1px solid #e6baff;border-radius:12px;background:#382354;color:#fff;font-weight:800;box-shadow:0 0 24px #b78aff88}
+.secret-notice{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:9;max-width:min(90vw,520px);padding:14px 18px;border:1px solid #e6baff;border-radius:12px;background:#241634ee;color:#fff;text-align:center;font-weight:800;box-shadow:0 0 28px #b78aff88}
+@media(max-width:650px){.lobby-skin-options{grid-template-columns:1fr 1fr;max-height:36vh}}
