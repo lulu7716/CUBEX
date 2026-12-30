@@ -12,7 +12,7 @@ CUBEX est un jeu d'arène 3D coloré conçu pour fonctionner directement dans un
 - Le bouton pause ou Échap suspend la partie.
 
 ## Fonctionnalités du prototype actuel
-- Arène 3D avec éclairage, ombres, plateformes, piliers et rampes.
+- Arène 3D avec éclairage, ombres, plateformes, piliers et rampes praticables.\n- Robot joueur stylisé avec armure, détails lumineux et animation de marche.
 - Collecte de 15 cubes lumineux avec chronomètre.
 - Six drones d'entraînement à viser avec trois blasters aux cadences et effets différents.
 - Construction limitée de blocs et de rampes, avec surfaces de rampes praticables et plateforme surélevée accessible.
