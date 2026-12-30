@@ -142,10 +142,18 @@ function playerBlockedAt(x,z){
 }
 const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);targetEl.textContent=targetScore+' / 6';document.querySelector('#buildCount').textContent=blockCount+' blocs · '+rampCount+' rampes';};
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tous les cubes récupérés ! Drones touchés : '+targetScore+'/6.':'Cubes : '+score+'/15 · Drones touchés : '+targetScore+'/6. Retente ta chance !';end.classList.remove('hidden');}
+function disposeObject3D(object){
+ object.traverse(child=>{
+  if(child.geometry)child.geometry.dispose();
+  if(child.material){const materials=Array.isArray(child.material)?child.material:[child.material];materials.forEach(material=>material.dispose());}
+ });
+}
+function removeProjectile(projectile){scene.remove(projectile.mesh);projectile.mesh.geometry.dispose();}
+function removeGrenade(grenade){scene.remove(grenade.mesh);grenade.mesh.geometry.dispose();grenade.mesh.material.dispose();}
 function reset(){
  score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;lastShot=0;lastBuild=0;keys.clear();touchKeys.clear();player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;invuln=0;isMoving=false;walkClock=0;blockCount=5;rampCount=3;
- pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;grenadeProjectiles.forEach(g=>scene.remove(g.mesh));grenadeProjectiles.length=0;
- built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
+ pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(removeProjectile);projectiles.length=0;grenadeProjectiles.forEach(removeGrenade);grenadeProjectiles.length=0;
+ built.forEach(o=>{scene.remove(o);disposeObject3D(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
 const skinPalettes=[
  {name:'EXPLORATEUR',skin:0xe6b58c,shirt:0x397be8,pants:0x263b68,shoes:0x202633,hair:0x34251f,accent:0xffd45c,ring:0x56f4d5},
@@ -256,7 +264,7 @@ function updateGrenades(dt){
     pulse.position.copy(g.mesh.position);scene.add(pulse);effects.push(pulse);
    }
    setTimeout(()=>effects.forEach(effect=>{scene.remove(effect);effect.geometry.dispose();effect.material.dispose();}),220);
-   scene.remove(g.mesh);grenadeProjectiles.splice(i,1);updateHud();
+   removeGrenade(g);grenadeProjectiles.splice(i,1);updateHud();
   }
  }
 }
@@ -289,8 +297,8 @@ function updateProjectiles(dt){
     updateHud();hit=true;break;
    }
   }
-  if(hit){scene.remove(p.mesh);projectiles.splice(i,1);continue;}
-  if(p.life<=0||Math.abs(p.mesh.position.x)>24||Math.abs(p.mesh.position.z)>24){scene.remove(p.mesh);projectiles.splice(i,1);}
+  if(hit){removeProjectile(p);projectiles.splice(i,1);continue;}
+  if(p.life<=0||Math.abs(p.mesh.position.x)>24||Math.abs(p.mesh.position.z)>24){removeProjectile(p);projectiles.splice(i,1);}
  }
 }
 const clock=new THREE.Clock();
