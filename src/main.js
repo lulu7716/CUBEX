@@ -144,13 +144,13 @@ const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tous les cubes récupérés ! Drones touchés : '+targetScore+'/6.':'Cubes : '+score+'/15 · Drones touchés : '+targetScore+'/6. Retente ta chance !';end.classList.remove('hidden');}
 function reset(){
  score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;lastShot=0;lastBuild=0;keys.clear();touchKeys.clear();player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;invuln=0;isMoving=false;walkClock=0;blockCount=5;rampCount=3;
- pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;
+ pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;grenadeProjectiles.forEach(g=>scene.remove(g.mesh));grenadeProjectiles.length=0;
  built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
 document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('click',()=>{weapon=Number(b.dataset.pickWeapon);document.querySelectorAll('[data-pick-weapon]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-grenade]').forEach(b=>b.addEventListener('click',()=>{selectedGrenade=Number(b.dataset.pickGrenade);document.querySelectorAll('[data-pick-grenade]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('click',()=>{selectedBonus=b.dataset.pickBonus;document.querySelectorAll('[data-pick-bonus]').forEach(x=>x.classList.toggle('active',x===b));}));
-document.querySelector('#start').addEventListener('click',()=>{reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;setWeapon(weapon);renderer.domElement.requestPointerLock?.();});
+document.querySelector('#start').addEventListener('click',()=>{reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(weapon);renderer.domElement.requestPointerLock?.();});
 document.querySelector('#restart').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
@@ -161,7 +161,7 @@ document.addEventListener('keydown',e=>{
  if(!started||paused||ended){keys.clear();return;}
  keys.add(e.code);
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
- if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);
+ if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='KeyG'&&!e.repeat)throwGrenade();
  if(e.code==='KeyB'&&!e.repeat)buildPiece('block');if(e.code==='KeyV'&&!e.repeat)buildPiece('ramp');
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
@@ -203,11 +203,33 @@ document.querySelector('#buildBlock').addEventListener('click',()=>buildPiece('b
 document.querySelector('#buildRamp').addEventListener('click',()=>buildPiece('ramp'));
 document.querySelector('#blockTouch').addEventListener('pointerdown',e=>{e.preventDefault();buildPiece('block');});
 document.querySelector('#rampTouch').addEventListener('pointerdown',e=>{e.preventDefault();buildPiece('ramp');});
-document.querySelector('#fireTouch').addEventListener('pointerdown',e=>{e.preventDefault();fire();});
+document.querySelector('#fireTouch').addEventListener('pointerdown',e=>{e.preventDefault();fire();});document.querySelector('#grenadeTouch').addEventListener('pointerdown',e=>{e.preventDefault();throwGrenade();});
 
 const projectileMat=[0x57f5dd,0x83aaff,0xffb66b].map(c=>new THREE.MeshBasicMaterial({color:c}));
-const projectiles=[];
+const projectiles=[],grenadeProjectiles=[];
 const weaponStats=[{cooldown:180,speed:38,damage:1},{cooldown:520,speed:28,damage:2},{cooldown:760,speed:23,damage:1}];
+function throwGrenade(){
+ if(!started||paused||ended||grenadesLeft<=0)return;
+ grenadesLeft--;document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;
+ camera.updateMatrixWorld();const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(.24,14,12),new THREE.MeshStandardMaterial({color:[0x52e6d0,0x8baaff,0xffad5c][selectedGrenade],emissive:[0x167d70,0x304f9a,0x8a4218][selectedGrenade],emissiveIntensity:1.2,metalness:.25,roughness:.3}));
+ mesh.position.copy(camera.position).addScaledVector(dir,1.1);scene.add(mesh);
+ grenadeProjectiles.push({mesh,velocity:dir.multiplyScalar(13).add(new THREE.Vector3(0,5.5,0)),fuse:1.15,type:selectedGrenade});
+}
+function updateGrenades(dt){
+ for(let i=grenadeProjectiles.length-1;i>=0;i--){
+  const g=grenadeProjectiles[i];g.velocity.y-=12*dt;g.mesh.position.addScaledVector(g.velocity,dt);
+  if(g.mesh.position.y<.25){g.mesh.position.y=.25;g.velocity.y=Math.abs(g.velocity.y)*.32;g.velocity.x*=.72;g.velocity.z*=.72;}
+  g.fuse-=dt;
+  if(g.fuse<=0){
+   const radius=[4.2,6.2,3.2][g.type],damage=[1,1,2][g.type];
+   targets.forEach(target=>{if(target.active&&target.group.position.distanceTo(g.mesh.position)<radius){target.hp-=damage;target.core.material.emissiveIntensity=target.hp>0?1.8:.9;if(target.hp<=0){target.active=false;target.group.visible=false;targetScore++;}}});
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.09,8,48),new THREE.MeshBasicMaterial({color:[0x52e6d0,0x8baaff,0xffad5c][g.type],transparent:true,opacity:.8}));
+   ring.rotation.x=Math.PI/2;ring.position.copy(g.mesh.position);scene.add(ring);setTimeout(()=>scene.remove(ring),180);
+   scene.remove(g.mesh);grenadeProjectiles.splice(i,1);updateHud();
+  }
+ }
+}
 function fire(){
  if(!started||paused||ended)return;
  const now=performance.now(),stats=weaponStats[weapon];if(now-lastShot<stats.cooldown)return;lastShot=now;
@@ -293,7 +315,7 @@ function animate(now){
   hazards.forEach(h=>{const dx=player.position.x-h.mesh.position.x,dz=player.position.z-h.mesh.position.z;if(player.position.y<1.1&&Math.abs(dx)<1.53&&Math.abs(dz)<1.53){if(invuln<=0){if(shieldActive){shieldActive=false;invuln=1.1;}else{if(1.53-Math.abs(dx)<1.53-Math.abs(dz))player.position.x=h.mesh.position.x+(dx<0?-1:1)*1.53;else player.position.z=h.mesh.position.z+(dz<0?-1:1)*1.53;invuln=1;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(0x58d9d0),220);}}}});
   pickups.forEach(p=>{if(p.mesh.visible&&player.position.distanceTo(p.mesh.position)<1.35){p.mesh.visible=false;score++;if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('cubex-best',String(best));}catch{}}updateHud();if(score===15)finish(true);}});
   if(keys.has('KeyB')&&now-lastBuild>240){buildPiece('block');lastBuild=now;}if(keys.has('KeyV')&&now-lastBuild>240){buildPiece('ramp');lastBuild=now;}
-  updateHud();updateProjectiles(dt);
+  updateHud();updateProjectiles(dt);updateGrenades(dt);
  }
  const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7+pitch*3,Math.cos(yaw)*8);
  camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);
