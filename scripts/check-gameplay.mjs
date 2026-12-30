@@ -6,11 +6,11 @@ const html = readFileSync('index.html', 'utf8');
 const checks = [
   ['système de tir', /function fire\(/.test(js)],
   ['gestion des projectiles', /function updateProjectiles\(/.test(js)],
-  ['projectiles gelés hors partie active', /if\(started&&!ended&&!paused\)\{[\s\S]*?updateProjectiles\(dt\);\s*\}\s*const behind=/.test(js)],
+  ['projectiles gelés hors partie active', /if\(started&&!ended&&!paused\)\{[\s\S]*updateProjectiles\(dt\);[\s\S]*updateGrenades\(dt\);\s*\}\s*const behind=/.test(js)],
   ['construction des blocs et rampes', /function buildPiece\(type\)/.test(js)],
   ['collisions du joueur', /function playerBlockedAt\(x,z\)/.test(js)],
   ['obstacles mobiles inclus dans les collisions', /\.\.\.hazards\.map\(h=>\(\{x:h\.mesh\.position\.x,z:h\.mesh\.position\.z,halfX:1\.05,halfZ:1\.05,topY:1\.0\}\)\)/.test(js)],
-  ['collision des hazards dépend de la hauteur', /invuln<=0&&player\.position\.y<1\.1&&Math\.abs\(player\.position\.x-h\.mesh\.position\.x\)/.test(js)],
+  ['collision des hazards dépend de la hauteur', /player\.position\.y<1\.1&&Math\.abs\(player\.position\.x-h\.mesh\.position\.x\)[\s\S]*?if\(invuln<=0\)\{if\(shieldActive\)/.test(js)],
   ['sortie immédiate des obstacles mobiles', /player\.position\.x=h\.mesh\.position\.x\+\(dx<0\?-1:1\)\*1\.53/.test(js) || /player\.position\.z=h\.mesh\.position\.z\+\(dz<0\?-1:1\)\*1\.53/.test(js)],
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
   ['cibles mobiles', /const targets=\[\]/.test(js)],
