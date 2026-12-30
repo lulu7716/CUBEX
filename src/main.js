@@ -61,20 +61,27 @@ for(let i=0;i<4;i++){
   h.position.set((i%2?1:-1)*8,.45,(i<2?1:-1)*8); h.castShadow=true; scene.add(h); hazards.push({mesh:h,phase:i});
 }
 const keys=new Set(), touchKeys=new Set();
-let started=false, ended=false, score=0, timeLeft=90, last=0, yaw=0, pitch=.12, velocityY=0, grounded=true, invuln=0;
-const scoreEl=document.querySelector('#score'), timerEl=document.querySelector('#timer');
+let started=false, paused=false, ended=false, score=0, timeLeft=90, last=0, yaw=0, pitch=.12, velocityY=0, grounded=true, invuln=0;
+let best=0; try{best=Number(localStorage.getItem('cubex-best')||0)||0;}catch{}
+const scoreEl=document.querySelector('#score'), timerEl=document.querySelector('#timer'), bestEl=document.querySelector('#best');
+bestEl.textContent=best;
+const pauseOverlay=document.querySelector('#pauseOverlay');
 const intro=document.querySelector('#intro'), end=document.querySelector('#end');
 const startBtn=document.querySelector('#start'), restartBtn=document.querySelector('#restart');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function updateHud(){scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);}
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tu as récupéré tous les cubes. Excellent parcours !':'Tu as récupéré '+score+' cube(s). Retente ta chance !';end.classList.remove('hidden');}
 function reset(){
-  score=0;timeLeft=90;ended=false;started=true;player.position.set(0,0,16);yaw=0;pitch=.12;velocityY=0;grounded=true;
-  pickups.forEach(p=>{p.mesh.visible=true});updateHud();end.classList.add('hidden');intro.classList.add('hidden');
+  score=0;timeLeft=90;ended=false;paused=false;started=true;player.position.set(0,0,16);yaw=0;pitch=.12;velocityY=0;grounded=true;
+  pickups.forEach(p=>{p.mesh.visible=true});updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
 startBtn.addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
 restartBtn.addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
-document.addEventListener('keydown',e=>{keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
+function setPause(value){if(!started||ended)return;paused=value;pauseOverlay.classList.toggle('hidden',!paused);if(paused)document.exitPointerLock?.();}
+document.querySelector('#pause').addEventListener('click',()=>setPause(true));
+document.querySelector('#resume').addEventListener('click',()=>{setPause(false);renderer.domElement.requestPointerLock?.();});
+document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;pauseOverlay.classList.add('hidden');end.classList.add('hidden');intro.classList.remove('hidden');});
+document.addEventListener('keydown',e=>{if(e.code==='Escape'&&started&&!ended)setPause(!paused);keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
 document.addEventListener('keyup',e=>keys.delete(e.code));
 renderer.domElement.addEventListener('click',()=>{if(started&&!ended)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0018,-.25,.65);}});
@@ -87,6 +94,13 @@ const jumpBtn=document.querySelector('#jump');
 jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();touchKeys.add('Space');});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>jumpBtn.addEventListener(ev,()=>touchKeys.delete('Space')));
 
+
+// Commande tactile : glisser dans la zone droite pour orienter la caméra.
+const touchLook=document.querySelector('#touchLook');let lookPointer=null,lastTouchX=0,lastTouchY=0;
+touchLook.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;touchLook.setPointerCapture(e.pointerId);});
+touchLook.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;yaw-=(e.clientX-lastTouchX)*.006;pitch=clamp(pitch-(e.clientY-lastTouchY)*.004,-.25,.65);lastTouchX=e.clientX;lastTouchY=e.clientY;});
+['pointerup','pointercancel'].forEach(ev=>touchLook.addEventListener(ev,()=>lookPointer=null));
+
 const clock=new THREE.Clock();
 function animate(now){
   requestAnimationFrame(animate);
@@ -95,12 +109,12 @@ function animate(now){
   beacon.rotation.z+=dt*.35;
   pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
   hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
-  if(started&&!ended){
+  if(started&&!ended&&!paused){
     timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateHud();finish(false);}
     const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
     const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
     const dir=new THREE.Vector3(side,0,-forward);
-    if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,dt*7);player.rotation.y=Math.atan2(dir.x,dir.z);}
+    if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,dt*7);player.rotation.y=Math.atan2(dir.x,-dir.z);}
     const wantsJump=keys.has('Space')||touchKeys.has('Space');
     if(wantsJump&&grounded){velocityY=7.2;grounded=false;}
     velocityY-=18*dt;player.position.y+=velocityY*dt;
@@ -108,7 +122,7 @@ function animate(now){
     player.position.x=clamp(player.position.x,-19.5,19.5);player.position.z=clamp(player.position.z,-19.5,19.5);
     invuln=Math.max(0,invuln-dt);
     hazards.forEach(h=>{if(invuln<=0&&Math.abs(player.position.x-h.mesh.position.x)<1.35&&Math.abs(player.position.z-h.mesh.position.z)<1.35){player.position.x+=(player.position.x-h.mesh.position.x)*.16;player.position.z+=(player.position.z-h.mesh.position.z)*.16;invuln=1.0;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(0x58d9d0),220);}});
-    pickups.forEach(p=>{if(p.mesh.visible&&player.position.distanceTo(p.mesh.position)<1.35){p.mesh.visible=false;score++;updateHud();if(score===15)finish(true);}});
+    pickups.forEach(p=>{if(p.mesh.visible&&player.position.distanceTo(p.mesh.position)<1.35){p.mesh.visible=false;score++;if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('cubex-best',String(best));}catch{}}updateHud();if(score===15)finish(true);}});
     updateHud();
   }
   const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7+pitch*3,Math.cos(yaw)*8);
