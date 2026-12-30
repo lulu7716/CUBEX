@@ -97,13 +97,25 @@ const pauseOverlay=document.querySelector('#pauseOverlay'),intro=document.queryS
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const PLAYER_RADIUS=.48;
 function rectsOverlap(a,b,padding=.12){
- return Math.abs(a.x-b.x)<a.halfX+b.halfX+padding&&Math.abs(a.z-b.z)<a.halfZ+b.halfZ+padding;
+ const axes=[
+  [Math.cos(a.angle||0),Math.sin(a.angle||0)],
+  [-Math.sin(a.angle||0),Math.cos(a.angle||0)],
+  [Math.cos(b.angle||0),Math.sin(b.angle||0)],
+  [-Math.sin(b.angle||0),Math.cos(b.angle||0)]
+ ];
+ const dx=b.x-a.x,dz=b.z-a.z;
+ for(const [ax,az] of axes){
+  const ra=Math.abs(ax*Math.cos(a.angle||0)+az*Math.sin(a.angle||0))*a.halfX+
+   Math.abs(-ax*Math.sin(a.angle||0)+az*Math.cos(a.angle||0))*a.halfZ;
+  const rb=Math.abs(ax*Math.cos(b.angle||0)+az*Math.sin(b.angle||0))*b.halfX+
+   Math.abs(-ax*Math.sin(b.angle||0)+az*Math.cos(b.angle||0))*b.halfZ;
+  if(Math.abs(dx*ax+dz*az)>=ra+rb+padding)return false;
+ }
+ return true;
 }
 function rampFootprint(ramp){
- const c=Math.cos(ramp.group.rotation.y),s=Math.sin(ramp.group.rotation.y);
  return {x:ramp.group.position.x,z:ramp.group.position.z,
-  halfX:Math.abs(c)*ramp.halfWidth+Math.abs(s)*ramp.halfLength,
-  halfZ:Math.abs(s)*ramp.halfWidth+Math.abs(c)*ramp.halfLength};
+  halfX:ramp.halfWidth,halfZ:ramp.halfLength,angle:ramp.group.rotation.y};
 }
 function occupiedBuildRects(){
  return [
@@ -115,12 +127,18 @@ function occupiedBuildRects(){
   ...built.filter(o=>o.userData.solid).map(o=>({x:o.position.x,z:o.position.z,halfX:o.userData.solid.halfX,halfZ:o.userData.solid.halfZ}))
  ];
 }
-function canPlacePiece(x,z,halfX,halfZ){
- const candidate={x,z,halfX,halfZ};
- if(Math.abs(x)+halfX>21.5||Math.abs(z)+halfZ>21.5)return false;
- const dx=Math.max(0,Math.abs(player.position.x-x)-halfX);
- const dz=Math.max(0,Math.abs(player.position.z-z)-halfZ);
- if(dx*dx+dz*dz<(PLAYER_RADIUS+.3)*(PLAYER_RADIUS+.3))return false;
+function canPlacePiece(x,z,halfX,halfZ,angle=0){
+ const candidate={x,z,halfX,halfZ,angle};
+ const c=Math.cos(angle),s=Math.sin(angle);
+ const extentX=Math.abs(c)*halfX+Math.abs(s)*halfZ;
+ const extentZ=Math.abs(s)*halfX+Math.abs(c)*halfZ;
+ if(Math.abs(x)+extentX>21.5||Math.abs(z)+extentZ>21.5)return false;
+ const dx=player.position.x-x,dz=player.position.z-z;
+ const localX=Math.cos(angle)*dx-Math.sin(angle)*dz;
+ const localZ=Math.sin(angle)*dx+Math.cos(angle)*dz;
+ const nearX=clamp(localX,-halfX,halfX),nearZ=clamp(localZ,-halfZ,halfZ);
+ const gapX=localX-nearX,gapZ=localZ-nearZ;
+ if(gapX*gapX+gapZ*gapZ<(PLAYER_RADIUS+.3)*(PLAYER_RADIUS+.3))return false;
  return !occupiedBuildRects().some(rect=>rectsOverlap(candidate,rect,.18));
 }
 function playerBlockedAt(x,z){
@@ -219,10 +237,9 @@ function buildPiece(type){
  if(type==='block'&&blockCount<=0||type==='ramp'&&rampCount<=0)return;
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const pos=player.position.clone().addScaledVector(forward,3.4);pos.y=type==='block'?.95:.2;
- const c=Math.cos(yaw),s=Math.sin(yaw);
- const halfX=type==='block'?1.2:Math.abs(c)*1.6+Math.abs(s)*2.2;
- const halfZ=type==='block'?1.2:Math.abs(s)*1.6+Math.abs(c)*2.2;
- if(!canPlacePiece(pos.x,pos.z,halfX,halfZ))return;
+ const halfX=type==='block'?1.2:1.6;
+ const halfZ=type==='block'?1.2:2.2;
+ if(!canPlacePiece(pos.x,pos.z,halfX,halfZ,type==='ramp'?yaw:0))return;
  let obj;
  if(type==='block'){
   obj=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.9,2.4),new THREE.MeshStandardMaterial({color:0x48bdb2,roughness:.42,metalness:.18,emissive:0x123e42,emissiveIntensity:.45}));
