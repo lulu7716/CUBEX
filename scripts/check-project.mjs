@@ -17,7 +17,7 @@ for (const [label, pattern] of [
 }
 
 const selectors = [...js.matchAll(/document\.querySelector\(['"]#([\w-]+)['"]\)/g)].map(m => m[1]);
-const missing = [...new Set(selectors)].filter(id => !new RegExp('id=["\\']' + id + '["\\']').test(html));
+const missing = [...new Set(selectors)].filter(id => !new RegExp(`id=["']${id}["']`).test(html));
 if (missing.length) throw new Error('Identifiants HTML utilisés mais absents : ' + missing.join(', '));
 
 const checks = [
