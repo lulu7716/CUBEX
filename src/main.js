@@ -138,6 +138,15 @@ function playerBlockedAt(x,z){
   const dx=x-closestX,dz=z-closestZ;
   if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return true;
  }
+ // Ramp side rails block the player without blocking the walkable deck.
+ for(const ramp of ramps){
+  if(player.position.y>1.05||player.position.y+1.75<.59)continue;
+  const dx=x-ramp.group.position.x,dz=z-ramp.group.position.z;
+  const c=Math.cos(ramp.group.rotation.y),sn=Math.sin(ramp.group.rotation.y);
+  const lx=c*dx-sn*dz,lz=sn*dx+c*dz;
+  if(Math.abs(lz)<=ramp.halfLength+PLAYER_RADIUS&&
+     Math.abs(Math.abs(lx)-1.55)<.08+PLAYER_RADIUS)return true;
+ }
  return false;
 }
 const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);targetEl.textContent=targetScore+' / 6';document.querySelector('#buildCount').textContent=blockCount+' blocs · '+rampCount+' rampes';};
