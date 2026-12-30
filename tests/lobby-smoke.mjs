@@ -10,8 +10,9 @@ const server = createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     const file = resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) throw new Error('Invalid path');
-    const data = await readFile(file === root ? resolve(root, 'index.html') : file);
-    res.writeHead(200, { 'content-type': mime[extname(file)] || 'application/octet-stream' });
+    const target = file === root ? resolve(root, 'index.html') : file;
+    const data = await readFile(target);
+    res.writeHead(200, { 'content-type': mime[extname(target)] || 'application/octet-stream' });
     res.end(data);
   } catch {
     res.writeHead(404);
