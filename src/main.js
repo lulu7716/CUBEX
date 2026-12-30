@@ -365,7 +365,31 @@ function animate(now){
   else grounded=false;
   player.position.x=clamp(player.position.x,-21.5,21.5);player.position.z=clamp(player.position.z,-21.5,21.5);
   invuln=Math.max(0,invuln-dt);
-  hazards.forEach(h=>{const dx=player.position.x-h.mesh.position.x,dz=player.position.z-h.mesh.position.z;if(player.position.y<1.1&&Math.abs(dx)<1.53&&Math.abs(dz)<1.53){if(1.53-Math.abs(dx)<1.53-Math.abs(dz))player.position.x=h.mesh.position.x+(dx<0?-1:1)*1.53;else player.position.z=h.mesh.position.z+(dz<0?-1:1)*1.53;if(invuln<=0){if(shieldActive){shieldActive=false;invuln=1.1;}else{invuln=1;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(skinPalettes[selectedSkin].shirt),220);}}}});
+  hazards.forEach(h=>{
+   if(player.position.y>=1.1)return;
+   const hx=h.mesh.position.x,hz=h.mesh.position.z,half=1.05;
+   const closestX=clamp(player.position.x,hx-half,hx+half);
+   const closestZ=clamp(player.position.z,hz-half,hz+half);
+   let dx=player.position.x-closestX,dz=player.position.z-closestZ;
+   let distanceSq=dx*dx+dz*dz;
+   if(distanceSq>=PLAYER_RADIUS*PLAYER_RADIUS)return;
+   if(distanceSq>1e-8){
+    const distance=Math.sqrt(distanceSq),push=(PLAYER_RADIUS-distance)/distance;
+    player.position.x+=dx*push;player.position.z+=dz*push;
+   }else{
+    const toLeft=Math.abs(player.position.x-(hx-half)),toRight=Math.abs(hx+half-player.position.x);
+    const toBack=Math.abs(player.position.z-(hz-half)),toFront=Math.abs(hz+half-player.position.z);
+    const nearest=Math.min(toLeft,toRight,toBack,toFront);
+    if(nearest===toLeft)player.position.x=hx-half-PLAYER_RADIUS;
+    else if(nearest===toRight)player.position.x=hx+half+PLAYER_RADIUS;
+    else if(nearest===toBack)player.position.z=hz-half-PLAYER_RADIUS;
+    else player.position.z=hz+half+PLAYER_RADIUS;
+   }
+   if(invuln<=0){
+    if(shieldActive){shieldActive=false;invuln=1.1;}
+    else{invuln=1;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(skinPalettes[selectedSkin].shirt),220);}
+   }
+  });
   pickups.forEach(p=>{if(p.mesh.visible&&player.position.distanceTo(p.mesh.position)<1.35){p.mesh.visible=false;score++;if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('cubex-best',String(best));}catch{}}updateHud();if(score===15)finish(true);}});
   if(keys.has('KeyB')&&now-lastBuild>240){buildPiece('block');lastBuild=now;}if(keys.has('KeyV')&&now-lastBuild>240){buildPiece('ramp');lastBuild=now;}
   updateHud();updateProjectiles(dt);updateGrenades(dt);
