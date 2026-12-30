@@ -4,6 +4,7 @@ const js = readFileSync('src/main.js', 'utf8');
 const html = readFileSync('index.html', 'utf8');
 
 const checks = [
+ ['blaster CHARGE plus puissant et visuellement distinct', /\{cooldown:760,speed:23,damage:3\}/.test(js) && /SphereGeometry\(weapon===2\?\.22:weapon===1\?\.18:\.12/.test(js)],
  ['couleur du skin restaurée après un choc', /setTimeout\(\(\)=>body\.material\.color\.setHex\(skinPalettes\[selectedSkin\]\.shirt\),220\)/.test(js)],
   ['système de tir', /function fire\(/.test(js)],
   ['gestion des projectiles', /function updateProjectiles\(/.test(js)],
