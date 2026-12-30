@@ -137,6 +137,7 @@ function playerBlockedAt(x,z){
   ...pillars.map(p=>({x:p.position.x,z:p.position.z,halfX:1.1,halfZ:1.1,topY:3.2})),
   {x:centerPlatform.position.x,z:centerPlatform.position.z,halfX:3.5,halfZ:3.5,topY:.7},
   {x:platform.position.x,z:platform.position.z,halfX:4.5,halfZ:2.5,topY:3.3},
+  ...hazards.map(h=>({x:h.mesh.position.x,z:h.mesh.position.z,halfX:1.05,halfZ:1.05,topY:1.0})),
   ...built.filter(o=>o.userData.solid).map(o=>({x:o.position.x,z:o.position.z,halfX:o.userData.solid.halfX,halfZ:o.userData.solid.halfZ,topY:o.userData.solid.topY}))
  ];
  for(const solid of solids){
