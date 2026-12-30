@@ -402,6 +402,8 @@ const daysSinceClaim=streakData.lastDay?dayOrdinal(todayKey)-dayOrdinal(streakDa
 const displayStreak=claimedToday?Math.max(1,streakData.count):daysSinceClaim===1?Math.max(0,streakData.count):0;
 function renderStreak(){
  const nextDay=Math.min(7,(displayStreak%7)+1);
+ claimStreak.disabled=claimedToday;
+ claimStreak.textContent=claimedToday?'RÉCOMPENSE RÉCUPÉRÉE ✓':'RÉCUPÉRER MA RÉCOMPENSE';
  streakBalance.textContent=String(starCount);
  streakStatus.textContent=claimedToday?'Récompense du jour déjà récupérée ! Ta série est à '+streakData.count+' jour(s).':displayStreak>0?'Ta série est à '+displayStreak+' jour(s). Jour '+nextDay+' prêt à récupérer !':'Connecte-toi aujourd’hui pour commencer ta série de 7 jours.';
  streakDayCards.forEach((card,index)=>{card.classList.toggle('claimed',index<displayStreak);card.classList.toggle('current',!claimedToday&&index===nextDay-1);});
