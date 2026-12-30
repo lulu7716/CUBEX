@@ -202,7 +202,7 @@ jobs:
     if: always()
     timeout-minutes: 5
     steps:
-      - name: Centraliser les résultats des 11 bots
+      - name: Centraliser les résultats des 12 bots
         env:
           BOT_1_STRUCTURE: ${{ needs.structure.result }}
           BOT_2_SYNTAX: ${{ needs.syntax.result }}
@@ -234,7 +234,7 @@ jobs:
               "Bot 8 — Accessibilité:$BOT_8_ACCESSIBILITY" \
               "Bot 9 — Intégrité HTML:$BOT_9_HTML" \
               "Bot 10 — Secrets:$BOT_10_SECRETS" \
-              "Bot 11 — Hygiène du dépôt:$BOT_11_HYGIENE" \\
+              "Bot 11 — Hygiène du dépôt:$BOT_11_HYGIENE" \
               "Bot 12 — Tests navigateur:$BOT_12_LOBBY_BROWSER"; do
               name="${entry%%:*}"
               result="${entry#*:}"
