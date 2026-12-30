@@ -342,7 +342,7 @@ document.querySelector('#shopOpen').addEventListener('click',()=>{closeLobbyPane
 document.querySelector('#shopBack').addEventListener('click',()=>shopPanel.classList.add('hidden'));
 document.querySelector('#skinsOpen').addEventListener('click',()=>{closeLobbyPanels();skinsPanel.classList.remove('hidden');});
 document.querySelector('#skinsBack').addEventListener('click',()=>skinsPanel.classList.add('hidden'));
-function refreshSecretSkin(){const b=document.querySelector('[data-lobby-skin="9"]');if(!b)return;b.disabled=!secretSkinUnlocked;b.classList.toggle('locked',!secretSkinUnlocked);b.innerHTML=secretSkinUnlocked?'GARDIEN DE LA PELUCHE <small>Secret découvert · Ultra rare</small>':'??? <small>À découvrir dans le salon secret</small>';}
+function refreshSecretSkin(){const b=document.querySelector('[data-lobby-skin="9"]');if(!b)return;b.disabled=!secretSkinUnlocked;b.classList.toggle('locked',!secretSkinUnlocked);b.replaceChildren(document.createTextNode(secretSkinUnlocked?'GARDIEN DE LA PELUCHE':'???'));const detail=document.createElement('small');detail.textContent=secretSkinUnlocked?'Secret découvert · Ultra rare':'À découvrir dans le salon secret';b.append(detail);}
 refreshSecretSkin();
 document.querySelectorAll('[data-lobby-skin]').forEach(button=>button.addEventListener('click',()=>{
  if(Number(button.dataset.lobbySkin)===9&&!secretSkinUnlocked)return;
