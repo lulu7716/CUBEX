@@ -6,10 +6,11 @@ CUBEX est un jeu d'arène 3D coloré conçu pour fonctionner directement dans un
 - Ouvre `index.html` depuis un petit serveur web local, ou déploie le dépôt sur un hébergement statique compatible.
 - Le jeu charge Three.js en module depuis jsDelivr : une connexion Internet est donc nécessaire.
 - Clique sur **JOUER**, puis utilise ZQSD ou WASD pour te déplacer, Espace pour sauter et la souris pour orienter la caméra.
-- Sur écran tactile, utilise les commandes affichées à l'écran.
+- Sur écran tactile, utilise les flèches et le bouton SAUT ; glisse dans la moitié droite pour regarder.
+- Le bouton pause ou Échap suspend la partie.
 
 ## Objectif du prototype
-Récupérer les 15 cubes lumineux avant la fin du chrono en évitant les obstacles mobiles. Cette première version est un prototype solo : le multijoueur, les comptes, les classements et les autres cartes ne sont pas encore implémentés.
+Récupérer les 15 cubes lumineux avant la fin du chrono en évitant les obstacles mobiles. Cette version reste un prototype solo : multijoueur, comptes, classements en ligne et autres cartes ne sont pas encore implémentés. Le meilleur score local est conservé sur le même navigateur.
 
 ## Direction créative
 - Arènes de science-fiction lumineuses et colorées.
