@@ -99,6 +99,23 @@ const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),lobbyMaterial(0
 const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),lobbyMaterial(0x49332b));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
 const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
+/* Petit passage dissimulé derrière la cabane du salon. */
+const secretPassage=new THREE.Group();secretPassage.position.set(-14,0,-17.1);lobbyGroup.add(secretPassage);
+const passageMat=lobbyMaterial(0x454451),passageStone=lobbyMaterial(0x66606c);
+const passageFloor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,12),passageMat);passageFloor.position.set(0,.02,-5.7);secretPassage.add(passageFloor);
+for(const x of [-1.55,1.55]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.28,2.8,12),passageStone);wall.position.set(x,1.35,-5.7);wall.castShadow=true;secretPassage.add(wall);}
+const passageRoof=new THREE.Mesh(new THREE.BoxGeometry(3.2,.28,12),passageMat);passageRoof.position.set(0,2.75,-5.7);secretPassage.add(passageRoof);
+const secretRoom=new THREE.Mesh(new THREE.BoxGeometry(5.2,.2,4.5),lobbyMaterial(0x514b63));secretRoom.position.set(0,.03,-13.6);secretPassage.add(secretRoom);
+for(const x of [-2.5,2.5]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.2,3,4.5),passageStone);wall.position.set(x,1.5,-13.6);secretPassage.add(wall);}
+const secretGlow=new THREE.PointLight(0xb78aff,5,8);secretGlow.position.set(0,2.1,-13.2);secretPassage.add(secretGlow);
+const plush=new THREE.Group();plush.position.set(0,.18,-13.6);secretPassage.add(plush);
+const plushBody=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),lobbyMaterial(0xc58a63));plushBody.scale.set(.9,1.05,.72);plushBody.position.y=.55;plush.add(plushBody);
+const plushHead=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),lobbyMaterial(0xd39a70));plushHead.position.y=1.28;plush.add(plushHead);
+for(const x of [-.29,.29]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),lobbyMaterial(0xb97b59));ear.position.set(x,1.58,0);plush.add(ear);}
+const plushEyeMat=new THREE.MeshBasicMaterial({color:0x30212a});
+for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),plushEyeMat);eye.position.set(x,1.31,.35);plush.add(eye);}
+const plushCushion=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.18,20),lobbyMaterial(0x8c79b6));plushCushion.position.y=.12;plush.add(plushCushion);
+
 // Visiteurs factices du prototype : ils donnent de la vie au salon sans être présentés comme de vrais joueurs connectés.
 const lobbyVisitors=[];
 const visitorColors=[0xff8a65,0x8d7cff,0xffd166,0x55c9a5,0x65a9ff,0xf17cc4];
@@ -243,13 +260,22 @@ function reset(){
  pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(removeProjectile);projectiles.length=0;grenadeProjectiles.forEach(removeGrenade);grenadeProjectiles.length=0;
  built.forEach(o=>{o.parent?.remove(o);disposeObject3D(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
+const secretSkinKey='cubex-secret-plush-skin-v1';
+let secretSkinUnlocked=false;try{secretSkinUnlocked=localStorage.getItem(secretSkinKey)==='yes';}catch{}
 const skinPalettes=[
  {name:'EXPLORATEUR',skin:0xe6b58c,shirt:0x397be8,pants:0x263b68,shoes:0x202633,hair:0x34251f,accent:0xffd45c,ring:0x56f4d5},
  {name:'NÉON',skin:0xf0c7a2,shirt:0xff7a45,pants:0x49316f,shoes:0x202633,hair:0x252044,accent:0x69f5e1,ring:0xffa45b},
- {name:'AVENTURIER',skin:0x9b6244,shirt:0x39a879,pants:0x76512e,shoes:0x242b2a,hair:0x211b19,accent:0xffdf75,ring:0x8df0a6}
+ {name:'AVENTURIER',skin:0x9b6244,shirt:0x39a879,pants:0x76512e,shoes:0x242b2a,hair:0x211b19,accent:0xffdf75,ring:0x8df0a6},
+ {name:'ASTRONAUTE',skin:0xe8c5a5,shirt:0xd9e6f2,pants:0x52647c,shoes:0x243044,hair:0x5d6b7c,accent:0x6fe7ff,ring:0x9feaff},
+ {name:'SAMOURAÏ PIXEL',skin:0xd9a77d,shirt:0xb72d45,pants:0x30283f,shoes:0x201c2b,hair:0x171421,accent:0xffc15c,ring:0xff6f88},
+ {name:'BOTANISTE',skin:0xe7bd98,shirt:0x5b9c68,pants:0x365a43,shoes:0x493a2b,hair:0x493326,accent:0xc9f08b,ring:0x7de0a0},
+ {name:'GLACIAL',skin:0xc8e7ed,shirt:0x4ca9c8,pants:0x315c86,shoes:0x1d3858,hair:0xe4f7ff,accent:0x9ff5ff,ring:0x68dfff},
+ {name:'ASTRAL',skin:0xc9b7e9,shirt:0x7652b8,pants:0x392b64,shoes:0x211a40,hair:0xe1c7ff,accent:0xffa9e8,ring:0xb69aff},
+ {name:'PIRATE DES CUBES',skin:0xb97f59,shirt:0x9a583b,pants:0x303b52,shoes:0x29242a,hair:0x30201b,accent:0xf2c66d,ring:0xd59b55},
+ {name:'GARDIEN DE LA PELUCHE',skin:0xf2d0b1,shirt:0x9d73d8,pants:0x362b56,shoes:0xf3d9a1,hair:0xeee1ff,accent:0xffc7ef,ring:0xe2aaff}
 ];
 function applySkin(index){
- selectedSkin=clamp(index,0,skinPalettes.length-1);
+ selectedSkin=clamp(index,0,secretSkinUnlocked?skinPalettes.length-1:skinPalettes.length-2);
  const palette=skinPalettes[selectedSkin];
  skin.color.setHex(palette.skin);shirt.color.setHex(palette.shirt);pants.color.setHex(palette.pants);
  shoes.color.setHex(palette.shoes);hair.color.setHex(palette.hair);
@@ -264,6 +290,16 @@ document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('c
 document.querySelectorAll('[data-pick-grenade]').forEach(b=>b.addEventListener('click',()=>{selectedGrenade=Number(b.dataset.pickGrenade);document.querySelectorAll('[data-pick-grenade]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('click',()=>{selectedBonus=b.dataset.pickBonus;document.querySelectorAll('[data-pick-bonus]').forEach(x=>x.classList.toggle('active',x===b));}));
 
+function collectSecretPlush(){
+ const px=secretPassage.position.x+plush.position.x,pz=secretPassage.position.z+plush.position.z;
+ if(!lobbyMode||Math.hypot(player.position.x-px,player.position.z-pz)>3.1||secretSkinUnlocked)return;
+ secretSkinUnlocked=true;try{localStorage.setItem(secretSkinKey,'yes');}catch{}
+ const notice=document.querySelector('#secretNotice');notice?.classList.remove('hidden');
+ if(notice)notice.textContent='✨ SECRET DÉCOUVERT ! Le skin GARDIEN DE LA PELUCHE est débloqué.';
+ refreshSecretSkin();applySkin(9);document.querySelector('#lobbySkinName').textContent=skinPalettes[9].name;
+ document.querySelectorAll('[data-lobby-skin]').forEach(b=>b.classList.toggle('active',Number(b.dataset.lobbySkin)===9));
+ document.querySelector('#secretInteract')?.classList.add('hidden');
+}
 const landing=document.querySelector('#landing');
 const modePanel=document.querySelector('#modePanel');
 const wheelPanel=document.querySelector('#wheelPanel');
@@ -281,8 +317,10 @@ document.querySelector('#shopOpen').addEventListener('click',()=>{closeLobbyPane
 document.querySelector('#shopBack').addEventListener('click',()=>shopPanel.classList.add('hidden'));
 document.querySelector('#skinsOpen').addEventListener('click',()=>{closeLobbyPanels();skinsPanel.classList.remove('hidden');});
 document.querySelector('#skinsBack').addEventListener('click',()=>skinsPanel.classList.add('hidden'));
+function refreshSecretSkin(){const b=document.querySelector('[data-lobby-skin="9"]');if(!b)return;b.disabled=!secretSkinUnlocked;b.classList.toggle('locked',!secretSkinUnlocked);b.innerHTML=secretSkinUnlocked?'GARDIEN DE LA PELUCHE <small>Secret découvert · Ultra rare</small>':'??? <small>À découvrir dans le salon secret</small>';}
+refreshSecretSkin();
 document.querySelectorAll('[data-lobby-skin]').forEach(button=>button.addEventListener('click',()=>{
- applySkin(Number(button.dataset.lobbySkin));
+ if(Number(button.dataset.lobbySkin)===9&&!secretSkinUnlocked)return;\n applySkin(Number(button.dataset.lobbySkin));
  document.querySelector('#lobbySkinName').textContent=skinPalettes[selectedSkin].name;
  document.querySelectorAll('[data-lobby-skin]').forEach(item=>item.classList.toggle('active',item===button));
 }));
@@ -339,7 +377,7 @@ document.querySelector('#quit').addEventListener('click',()=>{started=false;paus
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&lobbyMode){document.exitPointerLock?.();return;}
  if(e.code==='Escape'&&started&&!ended){setPause(!paused);return;}
- if(lobbyMode){keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return;}
+ if(lobbyMode){if(e.code==='KeyE'&&!e.repeat)collectSecretPlush();keys.add(e.code);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();return;}
  if(!started||paused||ended){keys.clear();return;}
  keys.add(e.code);
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -462,7 +500,7 @@ function animate(now){
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
  walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
- if(lobbyMode){
+ if(lobbyMode){\n  const plushDistance=Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z));\n  document.querySelector('#secretInteract')?.classList.toggle('hidden',plushDistance>3.1||secretSkinUnlocked);
   const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
