@@ -177,10 +177,28 @@ jobs:
       - name: Vérifier les fichiers suivis et les artefacts
         run: node scripts/check-repository-hygiene.mjs
 
+  lobby_browser:
+    name: Bot 12 — Tests réels du salon dans Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Tester les interactions du salon
+        run: node tests/lobby-smoke.mjs
+
   supervisor:
     name: Bot 0 — Superviseur de l’équipe
     runs-on: ubuntu-latest
-    needs: [structure, syntax, security, mobile, performance, gameplay, assets, accessibility, html, secrets, repository_hygiene]
+    needs: [structure, syntax, security, mobile, performance, gameplay, assets, accessibility, html, secrets, repository_hygiene, lobby_browser]
     if: always()
     timeout-minutes: 5
     steps:
@@ -197,6 +215,7 @@ jobs:
           BOT_9_HTML: ${{ needs.html.result }}
           BOT_10_SECRETS: ${{ needs.secrets.result }}
           BOT_11_HYGIENE: ${{ needs.repository_hygiene.result }}
+          BOT_12_LOBBY_BROWSER: ${{ needs.lobby_browser.result }}
         run: |
           failed=0
           {
@@ -215,7 +234,8 @@ jobs:
               "Bot 8 — Accessibilité:$BOT_8_ACCESSIBILITY" \
               "Bot 9 — Intégrité HTML:$BOT_9_HTML" \
               "Bot 10 — Secrets:$BOT_10_SECRETS" \
-              "Bot 11 — Hygiène du dépôt:$BOT_11_HYGIENE"; do
+              "Bot 11 — Hygiène du dépôt:$BOT_11_HYGIENE" \\
+              "Bot 12 — Tests navigateur:$BOT_12_LOBBY_BROWSER"; do
               name="${entry%%:*}"
               result="${entry#*:}"
               echo "| $name | **$result** |"
