@@ -90,7 +90,7 @@ for(let i=0;i<4;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(2.1,.55,2.1),n
 
 const keys=new Set(),touchKeys=new Set(),built=[];
 let started=false,paused=false,ended=false,score=0,targetScore=0,timeLeft=120,yaw=0,pitch=.12,velocityY=0,grounded=true,invuln=0;
-let weapon=0,selectedGrenade=0,selectedBonus='shield',grenadesLeft=3,shieldActive=false,bonusSpeed=1,lastShot=0,blockCount=5,rampCount=3,walkClock=0,isMoving=false;
+let weapon=0,selectedWeapon=0,selectedGrenade=0,selectedBonus='shield',grenadesLeft=3,shieldActive=false,bonusSpeed=1,lastShot=0,blockCount=5,rampCount=3,walkClock=0,isMoving=false;
 let best=0;try{best=Number(localStorage.getItem('cubex-best')||0)||0;}catch{}
 const scoreEl=document.querySelector('#score'),timerEl=document.querySelector('#timer'),bestEl=document.querySelector('#best'),targetEl=document.querySelector('#targets');bestEl.textContent=best;
 const pauseOverlay=document.querySelector('#pauseOverlay'),intro=document.querySelector('#intro'),end=document.querySelector('#end');
@@ -147,10 +147,10 @@ function reset(){
  pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;grenadeProjectiles.forEach(g=>scene.remove(g.mesh));grenadeProjectiles.length=0;
  built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
-document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('click',()=>{weapon=Number(b.dataset.pickWeapon);document.querySelectorAll('[data-pick-weapon]').forEach(x=>x.classList.toggle('active',x===b));}));
+document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('click',()=>{selectedWeapon=Number(b.dataset.pickWeapon);document.querySelectorAll('[data-pick-weapon]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-grenade]').forEach(b=>b.addEventListener('click',()=>{selectedGrenade=Number(b.dataset.pickGrenade);document.querySelectorAll('[data-pick-grenade]').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('click',()=>{selectedBonus=b.dataset.pickBonus;document.querySelectorAll('[data-pick-bonus]').forEach(x=>x.classList.toggle('active',x===b));}));
-document.querySelector('#start').addEventListener('click',()=>{reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(weapon);renderer.domElement.requestPointerLock?.();});
+document.querySelector('#start').addEventListener('click',()=>{reset();shieldActive=selectedBonus==='shield';bonusSpeed=selectedBonus==='speed'?1.18:1;grenadesLeft=selectedBonus==='extra'?4:3;document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(selectedWeapon);renderer.domElement.requestPointerLock?.();});
 document.querySelector('#restart').addEventListener('click',()=>{reset();renderer.domElement.requestPointerLock?.();});
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
