@@ -209,7 +209,6 @@ document.querySelector('#blockTouch').addEventListener('pointerdown',e=>{e.preve
 document.querySelector('#rampTouch').addEventListener('pointerdown',e=>{e.preventDefault();buildPiece('ramp');});
 document.querySelector('#fireTouch').addEventListener('pointerdown',e=>{e.preventDefault();fire();});
 
-const raycaster=new THREE.Raycaster();raycaster.far=48;
 const projectileMat=[0x57f5dd,0x83aaff,0xffb66b].map(c=>new THREE.MeshBasicMaterial({color:c}));
 const projectiles=[];
 const weaponStats=[{cooldown:180,speed:38,damage:1},{cooldown:520,speed:28,damage:2},{cooldown:760,speed:23,damage:1}];
@@ -219,25 +218,36 @@ function fire(){
  camera.updateMatrixWorld();const dir=new THREE.Vector3();camera.getWorldDirection(dir);
  const start=camera.position.clone().addScaledVector(dir,1.15);
  const orb=new THREE.Mesh(new THREE.SphereGeometry(weapon===1?.18:.12,12,10),projectileMat[weapon]);orb.position.copy(start);scene.add(orb);
- projectiles.push({mesh:orb,dir:dir.clone(),speed:stats.speed,life:1.25,damage:stats.damage,weapon});
+ projectiles.push({mesh:orb,dir:dir.clone(),speed:stats.speed,life:1.25,damage:stats.damage,weapon,bounces:weapon===2?1:0});
  const flash=new THREE.PointLight([0x57f5dd,0x83aaff,0xffb66b][weapon],3,4);flash.position.copy(start);scene.add(flash);setTimeout(()=>scene.remove(flash),70);
- // Hits are checked from the centre of the view, so aiming stays consistent.
- raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
- const live=targets.filter(t=>t.active).map(t=>t.core);
- const hits=raycaster.intersectObjects(live,false);
- if(hits.length&&hits[0].distance<46){
-  const target=targets.find(t=>t.active&&t.core===hits[0].object);
-  if(target){
-   target.hp-=stats.damage;
-   target.core.material.emissiveIntensity=target.hp>0?1.8:.9;
-   target.core.scale.setScalar(target.hp>0?.82:1);
-   if(target.hp<=0){target.active=false;target.group.visible=false;targetScore++;}
-   updateHud();
-  }
- }
+ // Les projectiles touchent réellement les drones pendant leur déplacement.
+}
+function distanceToSegment(point,start,end){
+ const segment=end.clone().sub(start),lengthSq=segment.lengthSq();
+ const u=lengthSq?clamp(point.clone().sub(start).dot(segment)/lengthSq,0,1):0;
+ return point.distanceTo(start.addScaledVector(segment,u));
 }
 function updateProjectiles(dt){
- for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.dir,p.speed*dt);p.life-=dt;if(p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1);}}
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i],previous=p.mesh.position.clone();
+  p.mesh.position.addScaledVector(p.dir,p.speed*dt);p.life-=dt;
+  let hit=false;
+  for(const target of targets){
+   if(!target.active)continue;
+   if(distanceToSegment(target.group.position,previous,p.mesh.position)<.86){
+    target.hp-=p.damage;target.core.material.emissiveIntensity=target.hp>0?1.8:.9;
+    target.core.scale.setScalar(target.hp>0?.82:1);
+    if(target.hp<=0){target.active=false;target.group.visible=false;targetScore++;}
+    updateHud();hit=true;break;
+   }
+  }
+  if(hit){scene.remove(p.mesh);projectiles.splice(i,1);continue;}
+  if(p.weapon===2&&p.bounces>0){
+   if(Math.abs(p.mesh.position.x)>22){p.dir.x*=-1;p.mesh.position.x=clamp(p.mesh.position.x,-22,22);p.bounces--;}
+   if(Math.abs(p.mesh.position.z)>22){p.dir.z*=-1;p.mesh.position.z=clamp(p.mesh.position.z,-22,22);p.bounces--;}
+  }
+  if(p.life<=0||Math.abs(p.mesh.position.x)>24||Math.abs(p.mesh.position.z)>24){scene.remove(p.mesh);projectiles.splice(i,1);}
+ }
 }
 const clock=new THREE.Clock();
 function animate(now){
