@@ -228,7 +228,7 @@ document.querySelector('#fireTouch').addEventListener('pointerdown',e=>{e.preven
 
 const projectileMat=[0x57f5dd,0x83aaff,0xffb66b].map(c=>new THREE.MeshBasicMaterial({color:c}));
 const projectiles=[],grenadeProjectiles=[];
-const weaponStats=[{cooldown:180,speed:38,damage:1},{cooldown:520,speed:28,damage:2},{cooldown:760,speed:23,damage:1}];
+const weaponStats=[{cooldown:180,speed:38,damage:1},{cooldown:520,speed:28,damage:2},{cooldown:760,speed:23,damage:3}];
 function throwGrenade(){
  if(!started||paused||ended||grenadesLeft<=0)return;
  grenadesLeft--;document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;
@@ -256,7 +256,7 @@ function fire(){
  const now=performance.now(),stats=weaponStats[weapon];if(now-lastShot<stats.cooldown)return;lastShot=now;
  camera.updateMatrixWorld();const dir=new THREE.Vector3();camera.getWorldDirection(dir);
  const start=camera.position.clone().addScaledVector(dir,1.15);
- const orb=new THREE.Mesh(new THREE.SphereGeometry(weapon===1?.18:.12,12,10),projectileMat[weapon]);orb.position.copy(start);scene.add(orb);
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(weapon===2?.22:weapon===1?.18:.12,12,10),projectileMat[weapon]);orb.position.copy(start);scene.add(orb);
  projectiles.push({mesh:orb,dir:dir.clone(),speed:stats.speed,life:1.25,damage:stats.damage,weapon});
  const flash=new THREE.PointLight([0x57f5dd,0x83aaff,0xffb66b][weapon],3,4);flash.position.copy(start);scene.add(flash);setTimeout(()=>scene.remove(flash),70);
  // Les projectiles touchent réellement les drones pendant leur déplacement.
