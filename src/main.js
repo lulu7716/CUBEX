@@ -183,7 +183,7 @@ function animate(now){
  }else{updateProjectiles(dt);}
  const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7+pitch*3,Math.cos(yaw)*8);
  camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);
- camera.lookAt(player.position.x,player.position.y+1.1,player.position.z);
+ camera.lookAt(player.position.x-Math.sin(yaw)*14,player.position.y+1.25,player.position.z-Math.cos(yaw)*14);
  renderer.render(scene,camera);
 }
 let lastBuild=0;
