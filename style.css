@@ -62,3 +62,22 @@
 .secret-interact{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);z-index:8;padding:12px 18px;border:1px solid #e6baff;border-radius:12px;background:#382354;color:#fff;font-weight:800;box-shadow:0 0 24px #b78aff88}
 .secret-notice{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:9;max-width:min(90vw,520px);padding:14px 18px;border:1px solid #e6baff;border-radius:12px;background:#241634ee;color:#fff;text-align:center;font-weight:800;box-shadow:0 0 28px #b78aff88}
 @media(max-width:650px){.lobby-skin-options{grid-template-columns:1fr 1fr;max-height:36vh}}
+
+/* Série quotidienne : récompenses claires et compactes */
+.lobby-nav:hover{border-color:#69ead8;background:#183654;transform:translateX(3px)}
+.lobby-nav{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.lobby-welcome .eyebrow{color:#8ff6e4;text-shadow:0 0 16px #42e7d0}
+.lobby-welcome h1{text-shadow:0 4px 26px #061124}
+.play-button{transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+.play-button:enabled:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 12px 38px #40d8c67a}
+.streak-panel{width:min(650px,100%)}
+.streak-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:20px 0}
+.streak-day{padding:12px 4px;border:1px solid #ffffff24;border-radius:12px;background:linear-gradient(160deg,#20385d,#111d38);display:grid;gap:5px;justify-items:center}
+.streak-day b{font-size:10px;color:#8da9ce;letter-spacing:1px}
+.streak-day strong{font-size:clamp(17px,3vw,25px);color:#ffe28a}
+.streak-day small{font-size:8px;color:#a8bddb}
+.streak-day.claimed{border-color:#55dfc8;background:linear-gradient(160deg,#1d514f,#142b43)}
+.streak-day.current{outline:2px solid #ffe28a;outline-offset:1px}
+.streak-balance{padding:11px;border-radius:10px;background:#ffffff0d;color:#c4d5ef;font-size:12px;letter-spacing:1px}
+.streak-balance b{color:#ffe28a;font-size:20px}
+@media(max-width:520px){.streak-days{gap:4px}.streak-day{padding:9px 2px}.streak-day b{font-size:8px}.streak-day small{font-size:7px}.streak-panel{padding:16px}}
