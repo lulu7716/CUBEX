@@ -36,12 +36,13 @@ beacon.rotation.x=Math.PI/2;beacon.position.y=.76;scene.add(beacon);
 const pillars=[];
 for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*12,z=Math.sin(a)*12;const p=box(x,1.6,z,2.2,3.2,2.2,[0x4168a5,0x329d9a,0x7355a6,0x9a5c85][i%4]);pillars.push(p);}
 // Ramps and platforms already placed in the arena give the player routes to explore.
+const ramps=[];
 function makeRamp(x,z,rotation=0,color=0x48cbbb){
  const group=new THREE.Group();
  const slope=new THREE.Mesh(new THREE.BoxGeometry(4,.28,5),mat(color,.42,.18));slope.rotation.x=-.32;slope.position.y=.85;slope.castShadow=true;slope.receiveShadow=true;group.add(slope);
  const sideMat=mat(0x263e68);
  for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.18,.48,5),sideMat);rail.position.set(side*1.95,.85,0);rail.rotation.x=-.32;rail.castShadow=true;group.add(rail);}
- group.position.set(x,0,z);group.rotation.y=rotation;scene.add(group);return group;
+ group.position.set(x,0,z);group.rotation.y=rotation;scene.add(group);ramps.push({group,halfWidth:2,halfLength:2.5,centerY:.85,slope:.32});return group;
 }
 makeRamp(-9,-7,.45,0x4acbbb);makeRamp(10,8,-2.4,0x719aff);makeRamp(0,-14,0,0xb17bff);
 const platform=box(0,3,-17,9,.6,5,0x394f83);
@@ -124,7 +125,7 @@ function buildPiece(type){
   const deck=new THREE.Mesh(new THREE.BoxGeometry(3.2,.25,4.4),new THREE.MeshStandardMaterial({color:0x6b8fff,roughness:.42,metalness:.2,emissive:0x192c75,emissiveIntensity:.4}));
   deck.rotation.x=-.35;deck.position.y=.8;deck.castShadow=true;deck.receiveShadow=true;obj.add(deck);
   for(const s of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,4.4),mat(0x293f79));rail.position.set(s*1.55,.8,0);rail.rotation.x=-.35;obj.add(rail);}
-  obj.position.copy(pos);obj.rotation.y=yaw;rampCount--;
+  obj.position.copy(pos);obj.rotation.y=yaw;ramps.push({group:obj,halfWidth:1.6,halfLength:2.2,centerY:.8,slope:.35});rampCount--;
  }
  scene.add(obj);built.push(obj);updateHud();
 }
@@ -173,7 +174,22 @@ function animate(now){
   if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.addScaledVector(dir,dt*7);player.rotation.y=Math.atan2(dir.x,-dir.z);}
   if((keys.has('Space')||touchKeys.has('Space'))&&grounded){velocityY=7.2;grounded=false;}
   velocityY-=18*dt;player.position.y+=velocityY*dt;
-  if(player.position.y<0){player.position.y=0;velocityY=0;grounded=true;}
+  let supportY=0;
+  // Walkable ramp surfaces: transform the player position into each ramp's local space.
+  for(const ramp of ramps){
+   const dx=player.position.x-ramp.group.position.x,dz=player.position.z-ramp.group.position.z;
+   const c=Math.cos(ramp.group.rotation.y),sn=Math.sin(ramp.group.rotation.y);
+   const lx=c*dx-sn*dz,lz=sn*dx+c*dz;
+   if(Math.abs(lx)<=ramp.halfWidth&&Math.abs(lz)<=ramp.halfLength){
+    const top=ramp.centerY+Math.sin(ramp.slope)*lz;
+    if(player.position.y<=top+.38&&player.position.y>=top-1.25)supportY=Math.max(supportY,top);
+   }
+  }
+  // The raised central platform can also be landed on.
+  if(Math.abs(player.position.x)<=4.5&&Math.abs(player.position.z+17)<=2.5&&player.position.y<=3.32&&player.position.y>=2.05)supportY=Math.max(supportY,3.3);
+  if(player.position.y<=supportY){player.position.y=supportY;velocityY=0;grounded=true;}
+  else if(player.position.y<0){player.position.y=0;velocityY=0;grounded=true;}
+  else grounded=false;
   player.position.x=clamp(player.position.x,-21.5,21.5);player.position.z=clamp(player.position.z,-21.5,21.5);
   invuln=Math.max(0,invuln-dt);
   hazards.forEach(h=>{if(invuln<=0&&Math.abs(player.position.x-h.mesh.position.x)<1.35&&Math.abs(player.position.z-h.mesh.position.z)<1.35){player.position.x+=(player.position.x-h.mesh.position.x)*.16;player.position.z+=(player.position.z-h.mesh.position.z)*.16;invuln=1;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(0x58d9d0),220);}});
