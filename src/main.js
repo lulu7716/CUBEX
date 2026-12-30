@@ -340,8 +340,9 @@ const modePanel=document.querySelector('#modePanel');
 const wheelPanel=document.querySelector('#wheelPanel');
 const shopPanel=document.querySelector('#shopPanel');
 const skinsPanel=document.querySelector('#skinsPanel');
+const streakPanel=document.querySelector('#streakPanel');
 let lobbyMode=true;
-const closeLobbyPanels=()=>[modePanel,wheelPanel,shopPanel,skinsPanel].forEach(panel=>panel.classList.add('hidden'));
+const closeLobbyPanels=()=>[modePanel,wheelPanel,shopPanel,skinsPanel,streakPanel].forEach(panel=>panel.classList.add('hidden'));
 document.querySelector('#playOpen').addEventListener('click',()=>{closeLobbyPanels();modePanel.classList.remove('hidden');});
 document.querySelector('#modeBack').addEventListener('click',()=>modePanel.classList.add('hidden'));
 document.querySelector('#soloStart').addEventListener('click',()=>{modePanel.classList.add('hidden');landing.classList.add('hidden');intro.classList.remove('hidden');});
@@ -379,6 +380,47 @@ spinButton.addEventListener('click',()=>{
  const wheel=document.querySelector('#prizeWheel');wheel.classList.remove('spinning');void wheel.offsetWidth;wheel.classList.add('spinning');
  window.setTimeout(()=>{wheelStatus.textContent='Bravo ! Récompense virtuelle : '+prize+'.';spinButton.textContent='TICKET UTILISÉ';},2450);
 });
+
+const streakOpen=document.querySelector('#streakOpen');
+const streakBack=document.querySelector('#streakBack');
+const claimStreak=document.querySelector('#claimStreak');
+const streakStatus=document.querySelector('#streakStatus');
+const streakBalance=document.querySelector('#streakBalance');
+const streakDayCards=[...document.querySelectorAll('.streak-day')];
+const streakRewards=[25,35,50,65,80,100,150];
+const streakKey='cubex-login-streak-v1';
+const starsKey='cubex-stars-v1';
+const dateKey=date=>{const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+const dayOrdinal=key=>{const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000);};
+let streakData={lastDay:'',count:0};
+let starCount=0;
+try{streakData=JSON.parse(localStorage.getItem(streakKey)||'{"lastDay":"","count":0}');if(!streakData||typeof streakData!=='object')streakData={lastDay:'',count:0};}catch{}
+try{starCount=Math.max(0,Number(localStorage.getItem(starsKey)||0)||0);}catch{}
+const todayKey=dateKey(new Date());
+const claimedToday=streakData.lastDay===todayKey;
+const daysSinceClaim=streakData.lastDay?dayOrdinal(todayKey)-dayOrdinal(streakData.lastDay):999;
+const displayStreak=claimedToday?Math.max(1,streakData.count):daysSinceClaim===1?Math.max(0,streakData.count):0;
+function renderStreak(){
+ const nextDay=Math.min(7,(displayStreak%7)+1);
+ streakBalance.textContent=String(starCount);
+ streakStatus.textContent=claimedToday?'Récompense du jour déjà récupérée ! Ta série est à '+streakData.count+' jour(s).':displayStreak>0?'Ta série est à '+displayStreak+' jour(s). Jour '+nextDay+' prêt à récupérer !':'Connecte-toi aujourd’hui pour commencer ta série de 7 jours.';
+ streakDayCards.forEach((card,index)=>{card.classList.toggle('claimed',index<displayStreak);card.classList.toggle('current',!claimedToday&&index===nextDay-1);});
+}
+streakOpen.addEventListener('click',()=>{closeLobbyPanels();streakPanel.classList.remove('hidden');renderStreak();});
+streakBack.addEventListener('click',()=>streakPanel.classList.add('hidden'));
+claimStreak.addEventListener('click',()=>{
+ if(claimedToday)return;
+ const nextCount=daysSinceClaim===1?Math.max(0,streakData.count)+1:1;
+ const reward=streakRewards[(nextCount-1)%7];
+ streakData={lastDay:todayKey,count:nextCount};
+ starCount+=reward;
+ try{localStorage.setItem(streakKey,JSON.stringify(streakData));localStorage.setItem(starsKey,String(starCount));}catch{}
+ streakStatus.textContent='Bien joué ! Tu as gagné '+reward+' étoiles. Reviens demain pour continuer ta série.';
+ streakBalance.textContent=String(starCount);
+ streakDayCards.forEach((card,index)=>{card.classList.toggle('claimed',index<Math.min(7,nextCount));card.classList.remove('current');});
+ claimStreak.disabled=true;claimStreak.textContent='RÉCOMPENSE RÉCUPÉRÉE ✓';
+});
+
 document.querySelector('#chatForm').addEventListener('submit',event=>{
  event.preventDefault();
  const input=document.querySelector('#chatInput');
