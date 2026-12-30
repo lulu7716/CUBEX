@@ -252,7 +252,7 @@ let lobbyMode=true;
 const closeLobbyPanels=()=>[modePanel,wheelPanel,shopPanel,skinsPanel].forEach(panel=>panel.classList.add('hidden'));
 document.querySelector('#playOpen').addEventListener('click',()=>{closeLobbyPanels();modePanel.classList.remove('hidden');});
 document.querySelector('#modeBack').addEventListener('click',()=>modePanel.classList.add('hidden'));
-document.querySelector('#soloStart').addEventListener('click',()=>{modePanel.classList.add('hidden');beginGame();});
+document.querySelector('#soloStart').addEventListener('click',()=>{modePanel.classList.add('hidden');landing.classList.add('hidden');intro.classList.remove('hidden');});
 document.querySelector('#multiStart').addEventListener('click',()=>{
  document.querySelector('#multiNotice').textContent='Match prévu : 10 équipes de 3 (30 joueurs). Le matchmaking et les serveurs partagés sont encore à connecter.';
 });
@@ -308,6 +308,7 @@ function beginGame(){
  document.querySelector('#grenadeStatus').textContent='GRENADES : '+grenadesLeft;setWeapon(selectedWeapon);renderer.domElement.requestPointerLock?.();
 }
 document.querySelector('#start').addEventListener('click',beginGame);
+document.querySelector('#backToLobby').addEventListener('click',()=>{intro.classList.add('hidden');landing.classList.remove('hidden');});
 document.querySelector('#restart').addEventListener('click',beginGame);
 document.querySelector('#endToLobby').addEventListener('click',()=>document.querySelector('#quit').click());
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
