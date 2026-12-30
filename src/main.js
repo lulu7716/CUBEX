@@ -129,6 +129,9 @@ for(const x of [-.29,.29]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.16
 const plushEyeMat=new THREE.MeshBasicMaterial({color:0x30212a});
 for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),plushEyeMat);eye.position.set(x,1.31,.35);plush.add(eye);}
 const plushCushion=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.18,20),lobbyMaterial(0x8c79b6));plushCushion.position.y=.12;plush.add(plushCushion);
+const plushSparkle=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),new THREE.MeshStandardMaterial({color:0xffe6a1,emissive:0xffc45b,emissiveIntensity:1.8,roughness:.25}));
+plushSparkle.position.set(0,2.05,0);plush.add(plushSparkle);
+const plushSparkleLight=new THREE.PointLight(0xffd98a,1.8,4);plushSparkleLight.position.set(0,2.05,.15);plush.add(plushSparkleLight);
 
 // Visiteurs factices du prototype : ils donnent de la vie au salon sans être présentés comme de vrais joueurs connectés.
 const lobbyVisitors=[];
@@ -520,7 +523,7 @@ function updateProjectiles(dt){
 const clock=new THREE.Clock();
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=now*.001;
- beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;
+ beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
  lobbyVisitors.forEach(v=>{const a=v.angle+t*.12;v.group.position.x=Math.cos(a)*v.radius;v.group.position.z=Math.sin(a)*v.radius+5;v.group.position.y=.035+Math.sin(t*2+v.phase)*.035;v.group.rotation.y=-a+Math.PI/2;});
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
