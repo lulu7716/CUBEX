@@ -1,33 +1,34 @@
 # CUBEX
 
-CUBEX est un jeu d'arène 3D coloré conçu pour fonctionner directement dans un navigateur.
+CUBEX est un jeu d'arène 3D coloré conçu pour fonctionner directement dans un navigateur, sans Unity ni installation.
 
 ## Jouer au prototype
-- Ouvre `index.html` depuis un petit serveur web local, ou déploie le dépôt sur un hébergement statique compatible.
-- Le jeu charge Three.js en module depuis jsDelivr : une connexion Internet est donc nécessaire.
+- Ouvre le projet via un hébergement web statique compatible ou un serveur web local.
+- Le jeu charge Three.js depuis jsDelivr : une connexion Internet est nécessaire.
 - Clique sur **JOUER**, puis utilise ZQSD ou WASD pour te déplacer, Espace pour sauter et la souris pour orienter la caméra.
-- Sur écran tactile, utilise les flèches et le bouton SAUT ; glisse dans la moitié droite pour regarder.
+- Clique pour tirer ; utilise les touches 1, 2 et 3 ou les boutons à l'écran pour changer de blaster.
+- Utilise B pour construire un bloc et V pour construire une rampe. Les boutons de construction sont également disponibles à l'écran.
+- Sur mobile, utilise le pad de déplacement, la zone droite pour regarder et les boutons d'action tactiles.
 - Le bouton pause ou Échap suspend la partie.
 
-## Objectif du prototype
-Récupérer les 15 cubes lumineux avant la fin du chrono en évitant les obstacles mobiles. Cette version reste un prototype solo : multijoueur, comptes, classements en ligne et autres cartes ne sont pas encore implémentés. Le meilleur score local est conservé sur le même navigateur.
+## Fonctionnalités du prototype actuel
+- Arène 3D avec éclairage, ombres, plateformes, piliers et rampes.
+- Collecte de 15 cubes lumineux avec chronomètre.
+- Six drones d'entraînement à viser avec trois blasters aux cadences et effets différents.
+- Construction limitée de blocs et de rampes.
+- Commandes clavier, souris et tactiles.
+- Meilleur score local conservé dans le navigateur.
 
-## Direction créative
-- Arènes de science-fiction lumineuses et colorées.
-- Aucun sang ni représentation graphique.
-- Collecte de cubes, parcours, bonus et obstacles amusants.
-- Petit personnage robotisé et ambiance arcade.
+## Ce qui reste à développer
+- Vérifier les collisions et rendre l'escalade des rampes plus naturelle.
+- Ajouter des cartes, des modes de jeu, une progression et des effets sonores.
+- Tester sur plusieurs navigateurs et appareils.
+- Étudier le multijoueur et les exigences Poki avant toute soumission.
 
-## Technologie
-- HTML, CSS et JavaScript.
-- Three.js pour le rendu 3D dans le navigateur.
-- GitHub pour le code et son historique.
-- Poki comme plateforme de publication envisagée, sous réserve de respecter ses exigences techniques et de réussir son processus de validation.
+## Technologie et publication
+- HTML, CSS, JavaScript et Three.js.
+- GitHub conserve le code source.
+- Vercel peut héberger une version de test accessible par lien.
+- Une version adaptée pourra ensuite être proposée à Poki, sous réserve de leurs tests et de leur validation.
 
-## Prochaines étapes
-1. Tester et corriger le prototype dans plusieurs navigateurs et sur mobile.
-2. Améliorer les animations, les effets visuels, les sons et le design de l'arène.
-3. Ajouter un écran de fin plus complet, des bonus et plusieurs niveaux.
-4. Étudier l'intégration Poki uniquement lorsque le jeu est stable.
-
-Une publication sur Poki et d'éventuels revenus ne sont jamais garantis. Le prototype doit être testé et adapté à leurs exigences avant toute soumission.
+Le multijoueur, les comptes et les classements en ligne ne sont pas encore implémentés. Une publication sur Poki et d'éventuels revenus ne sont jamais garantis.
