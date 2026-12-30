@@ -245,8 +245,17 @@ function updateGrenades(dt){
   if(g.fuse<=0){
    const radius=[4.2,6.2,3.2][g.type],damage=[1,1,2][g.type];
    targets.forEach(target=>{if(target.active&&target.group.position.distanceTo(g.mesh.position)<radius){target.hp-=damage;target.core.material.emissiveIntensity=target.hp>0?1.8:.9;if(target.hp<=0){target.active=false;target.group.visible=false;targetScore++;}}});
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.09,8,48),new THREE.MeshBasicMaterial({color:[0x52e6d0,0x8baaff,0xffad5c][g.type],transparent:true,opacity:.8}));
-   ring.rotation.x=Math.PI/2;ring.position.copy(g.mesh.position);scene.add(ring);setTimeout(()=>scene.remove(ring),180);
+   const effectColor=[0x52e6d0,0x8baaff,0xffad5c][g.type];
+   const rings=g.type===1?[.68,1]:[1];
+   const effects=rings.map(scale=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*scale,.09,8,48),new THREE.MeshBasicMaterial({color:effectColor,transparent:true,opacity:g.type===2?.95:.8}));
+    ring.rotation.x=Math.PI/2;ring.position.copy(g.mesh.position);scene.add(ring);return ring;
+   });
+   if(g.type===2){
+    const pulse=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),new THREE.MeshBasicMaterial({color:effectColor,transparent:true,opacity:.55,wireframe:true}));
+    pulse.position.copy(g.mesh.position);scene.add(pulse);effects.push(pulse);
+   }
+   setTimeout(()=>effects.forEach(effect=>{scene.remove(effect);effect.geometry.dispose();effect.material.dispose();}),220);
    scene.remove(g.mesh);grenadeProjectiles.splice(i,1);updateHud();
   }
  }
