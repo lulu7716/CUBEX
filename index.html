@@ -25,8 +25,28 @@
         <p class="eyebrow">ARÈNE 01 · NOYAU CHROMATIQUE</p>
         <h1>Construis.<br><span>Explore. Joue.</span></h1>
         <p>Récupère les 15 cubes, entraîne-toi sur les drones et construis tes propres protections et rampes.</p>
-        <div class="feature-pills"><span>3 BLASTERS</span><span>CONSTRUCTION</span><span>ARÈNE 3D</span></div>
-        <button id="start">JOUER</button>
+        <div class="feature-pills"><span>ARSENAL</span><span>GRENADES</span><span>BONUS</span></div>
+        <div class="loadout">
+          <h3>1 · CHOISIS TON ARME</h3>
+          <div class="loadout-options">
+            <button type="button" class="pick active" data-pick-weapon="0">RAPID <small>Tir rapide</small></button>
+            <button type="button" class="pick" data-pick-weapon="1">PULSE <small>Puissant</small></button>
+            <button type="button" class="pick" data-pick-weapon="2">BOUNCE <small>Spécial</small></button>
+          </div>
+          <h3>2 · CHOISIS TA GRENADE</h3>
+          <div class="loadout-options">
+            <button type="button" class="pick active" data-pick-grenade="0">ÉNERGIE <small>Explosion équilibrée</small></button>
+            <button type="button" class="pick" data-pick-grenade="1">ONDE <small>Grand rayon</small></button>
+            <button type="button" class="pick" data-pick-grenade="2">IMPACT <small>Plus puissante</small></button>
+          </div>
+          <h3>3 · BONUS DE DÉPART</h3>
+          <div class="loadout-options">
+            <button type="button" class="pick active" data-pick-bonus="shield">BOUCLIER <small>Absorbe un choc</small></button>
+            <button type="button" class="pick" data-pick-bonus="speed">ÉLAN <small>Petit boost de vitesse</small></button>
+            <button type="button" class="pick" data-pick-bonus="extra">RÉSERVE <small>Une grenade en plus</small></button>
+          </div>
+        </div>
+        <button id="start">LANCER LA PARTIE</button>
         <p class="controls">ZQSD / WASD : bouger · Espace : sauter · Souris : regarder · Clic : tirer · 1/2/3 : armes · B : bloc · V : rampe</p>
       </div>
     </section>
