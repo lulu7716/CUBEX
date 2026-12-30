@@ -6,6 +6,7 @@ const html = readFileSync('index.html', 'utf8');
 const checks = [
   ['système de tir', /function fire\(/.test(js)],
   ['gestion des projectiles', /function updateProjectiles\(/.test(js)],
+  ['projectiles gelés hors partie active', /if\(started&&!ended&&!paused\)\{[\s\S]*?updateProjectiles\(dt\);\s*\}\s*const behind=/.test(js)],
   ['construction des blocs et rampes', /function buildPiece\(type\)/.test(js)],
   ['collisions du joueur', /function playerBlockedAt\(x,z\)/.test(js)],
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
