@@ -49,10 +49,35 @@ const platform=box(0,3,-17,9,.6,5,0x394f83);
 const platformGlow=box(0,3.34,-17,8.7,.08,4.7,0x55dfcf,0x1d7b70);
 
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.BoxGeometry(.85,1.15,.62),new THREE.MeshStandardMaterial({color:0x58d9d0,roughness:.4,metalness:.2}));
-body.position.y=.95;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,24,18),mat(0xe8f5ff));head.position.y=1.75;head.castShadow=true;player.add(head);
-const visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.08),new THREE.MeshBasicMaterial({color:0x263e72}));visor.position.set(0,1.78,-.34);player.add(visor);
+const armor=mat(0x58d9d0,.38,.28),darkArmor=mat(0x243b66,.38,.3),whiteArmor=mat(0xe8f5ff,.32,.2),goldArmor=mat(0xffc36d,.35,.3);
+function robotPart(parent,geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+const body=robotPart(player,new THREE.BoxGeometry(.88,1.12,.64),armor,0,.98,0);
+body.material=armor;
+robotPart(player,new THREE.BoxGeometry(.68,.28,.7),darkArmor,0,.48,0);
+robotPart(player,new THREE.BoxGeometry(.58,.42,.12),whiteArmor,0,1.05,-.36);
+const chestCore=robotPart(player,new THREE.SphereGeometry(.16,20,16),new THREE.MeshStandardMaterial({color:0x8ffff0,emissive:0x24d9bf,emissiveIntensity:1.8,metalness:.35,roughness:.2}),0,1.02,-.45);
+const head=robotPart(player,new THREE.SphereGeometry(.38,24,18),whiteArmor,0,1.78,0);
+robotPart(player,new THREE.BoxGeometry(.5,.17,.09),darkArmor,0,1.8,-.34);
+const visor=robotPart(player,new THREE.BoxGeometry(.36,.075,.035),new THREE.MeshBasicMaterial({color:0x66f5e1}),0,1.8,-.395);
+for(const side of [-1,1]){
+ robotPart(player,new THREE.BoxGeometry(.14,.28,.22),goldArmor,side*.43,1.02,-.02);
+ robotPart(player,new THREE.SphereGeometry(.12,12,10),goldArmor,side*.34,1.82,0);
+}
+robotPart(player,new THREE.BoxGeometry(.46,.52,.34),darkArmor,0,1.03,.43);
+robotPart(player,new THREE.BoxGeometry(.28,.12,.08),goldArmor,0,1.12,.62);
+const antenna=robotPart(player,new THREE.CylinderGeometry(.025,.035,.28,8),goldArmor,.18,2.18,0);
+robotPart(player,new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0x6cf8e3}),.18,2.34,0);
+const armPivots=[],legPivots=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.58,1.42,0);player.add(arm);armPivots.push(arm);
+ robotPart(arm,new THREE.BoxGeometry(.27,.46,.3),whiteArmor,0,-.22,0);
+ robotPart(arm,new THREE.BoxGeometry(.3,.38,.32),armor,side*.015,-.62,-.015);
+ robotPart(arm,new THREE.BoxGeometry(.34,.22,.34),darkArmor,side*.015,-.91,-.045);
+ const leg=new THREE.Group();leg.position.set(side*.24,.72,0);player.add(leg);legPivots.push(leg);
+ robotPart(leg,new THREE.BoxGeometry(.3,.4,.32),darkArmor,0,-.17,0);
+ robotPart(leg,new THREE.BoxGeometry(.27,.34,.29),whiteArmor,0,-.49,-.015);
+ robotPart(leg,new THREE.BoxGeometry(.36,.17,.48),goldArmor,0,-.72,-.075);
+}
 const playerRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,32),new THREE.MeshBasicMaterial({color:0x56f4d5}));playerRing.rotation.x=Math.PI/2;playerRing.position.y=.08;player.add(playerRing);
 
 const pickups=[];
@@ -74,7 +99,7 @@ for(let i=0;i<4;i++){const h=new THREE.Mesh(new THREE.BoxGeometry(2.1,.55,2.1),n
 
 const keys=new Set(),touchKeys=new Set(),built=[];
 let started=false,paused=false,ended=false,score=0,targetScore=0,timeLeft=120,yaw=0,pitch=.12,velocityY=0,grounded=true,invuln=0;
-let weapon=0,lastShot=0,blockCount=5,rampCount=3;
+let weapon=0,lastShot=0,blockCount=5,rampCount=3,walkClock=0,isMoving=false;
 let best=0;try{best=Number(localStorage.getItem('cubex-best')||0)||0;}catch{}
 const scoreEl=document.querySelector('#score'),timerEl=document.querySelector('#timer'),bestEl=document.querySelector('#best'),targetEl=document.querySelector('#targets');bestEl.textContent=best;
 const pauseOverlay=document.querySelector('#pauseOverlay'),intro=document.querySelector('#intro'),end=document.querySelector('#end');
@@ -171,7 +196,7 @@ function animate(now){
  beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
- hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
+ hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});\n walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
  if(started&&!ended&&!paused){
   timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateHud();finish(false);}
   const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
