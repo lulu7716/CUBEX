@@ -21,6 +21,7 @@ const missing = [...new Set(selectors)].filter(id => !new RegExp(`id=["']${id}["
 if (missing.length) throw new Error('Identifiants HTML utilisés mais absents : ' + missing.join(', '));
 
 const checks = [
+  ['retour au salon depuis la préparation', html.includes('id="backToLobby"')],
   ['salon social affiché au démarrage', /id=["']landing["']/.test(html) && /id=["']playOpen["']/.test(html)],
   ['choix des modes avec tailles d’équipes', /id=["']soloStart["']/.test(html) && /id=["']multiStart["']/.test(html) && /10 équipes/.test(html) && /30 joueurs par partie/.test(html)],
   ['trois blasters', /data-weapon="0"[\s\S]*data-weapon="1"[\s\S]*data-weapon="2"/.test(html)],
