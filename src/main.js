@@ -99,6 +99,27 @@ const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),lobbyMaterial(0
 const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),lobbyMaterial(0x49332b));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
 const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
+// Visiteurs factices du prototype : ils donnent de la vie au salon sans être présentés comme de vrais joueurs connectés.
+const lobbyVisitors=[];
+const visitorColors=[0xff8a65,0x8d7cff,0xffd166,0x55c9a5,0x65a9ff,0xf17cc4];
+for(let i=0;i<6;i++){
+ const visitor=new THREE.Group();
+ const shirtMat=lobbyMaterial(visitorColors[i],.58);
+ const visitorSkin=lobbyMaterial([0xf0c6a2,0xb98261,0xe6b58c][i%3],.8);
+ const visitorHair=lobbyMaterial([0x3c2b28,0x27354d,0x65452f][i%3],.9);
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.72,.86,.4),shirtMat);torso.position.y=1.02;torso.castShadow=true;visitor.add(torso);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.56,.56,.52),visitorSkin);head.position.y=1.78;head.castShadow=true;visitor.add(head);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.6,.15,.55),visitorHair);cap.position.set(0,2.08,0);visitor.add(cap);
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.62,.22),visitorSkin);arm.position.set(side*.47,1.08,0);arm.castShadow=true;visitor.add(arm);
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.58,.28),lobbyMaterial(0x263957));leg.position.set(side*.18,.34,0);leg.castShadow=true;visitor.add(leg);
+ }
+ const marker=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,7,24),new THREE.MeshBasicMaterial({color:visitorColors[i]}));marker.rotation.x=-Math.PI/2;marker.position.y=.04;visitor.add(marker);
+ const angle=i*Math.PI/3,radius=7.1+(i%2)*2.1;
+ visitor.position.set(Math.cos(angle)*radius,0,Math.sin(angle)*radius+5);
+ lobbyGroup.add(visitor);
+ lobbyVisitors.push({group:visitor,angle,radius,phase:i*1.7,baseY:0});
+}
 const fountain=new THREE.Group();fountain.position.set(0,0,-2);lobbyGroup.add(fountain);
 const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),lobbyMaterial(0xd2dbe6));fountainBasin.position.y=.35;fountainBasin.castShadow=true;fountain.add(fountainBasin);
 const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),new THREE.MeshStandardMaterial({color:0x3bc9d5,metalness:.3,roughness:.2,emissive:0x126a7b,emissiveIntensity:.4}));fountainWater.position.y=.75;fountain.add(fountainWater);
@@ -436,6 +457,7 @@ const clock=new THREE.Clock();
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=now*.001;
  beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;
+ lobbyVisitors.forEach(v=>{const a=v.angle+t*.12;v.group.position.x=Math.cos(a)*v.radius;v.group.position.z=Math.sin(a)*v.radius+5;v.group.position.y=.035+Math.sin(t*2+v.phase)*.035;v.group.rotation.y=-a+Math.PI/2;});
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
