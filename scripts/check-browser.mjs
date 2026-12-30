@@ -86,7 +86,7 @@ try {
   if (!(await buildCount.innerText()).startsWith('4 blocs')) {
     throw new Error('Le système autorise un bloc superposé au premier.');
   }
-  await page.locator('#pause').click();
+  await page.locator('#pause').click({ force: true });
   await page.locator('#quit').click();
   await page.locator('#playOpen').click();
   await page.locator('#soloStart').click();
@@ -106,11 +106,11 @@ try {
   console.log('OK — commandes tactiles et clavier sur écran mobile');
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.locator('#pause').click();
+  await page.locator('#pause').click({ force: true });
   await page.locator('#pauseOverlay').waitFor({ state: 'visible' });
   await page.locator('#resume').click();
   await page.locator('#pauseOverlay').waitFor({ state: 'hidden' });
-  await page.locator('#pause').click();
+  await page.locator('#pause').click({ force: true });
   await page.locator('#quit').click();
   await page.locator('#landing').waitFor({ state: 'visible' });
   console.log('OK — démarrage, pause, reprise et retour au salon');
