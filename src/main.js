@@ -151,7 +151,7 @@ function playerBlockedAt(x,z){
 const updateHud=()=>{scoreEl.textContent=score+' / 15';timerEl.textContent=Math.ceil(timeLeft);targetEl.textContent=targetScore+' / 6';document.querySelector('#buildCount').textContent=blockCount+' blocs · '+rampCount+' rampes';};
 function finish(won){ended=true;document.exitPointerLock?.();document.querySelector('#endTitle').textContent=won?'ARÈNE VALIDÉE !':'TEMPS ÉCOULÉ';document.querySelector('#endText').textContent=won?'Tous les cubes récupérés ! Drones touchés : '+targetScore+'/6.':'Cubes : '+score+'/15 · Drones touchés : '+targetScore+'/6. Retente ta chance !';end.classList.remove('hidden');}
 function reset(){
- score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;lastShot=0;lastBuild=0;keys.clear();touchKeys.clear();player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;blockCount=5;rampCount=3;
+ score=0;targetScore=0;timeLeft=120;ended=false;paused=false;started=true;lastShot=0;lastBuild=0;keys.clear();touchKeys.clear();player.position.set(0,0,18);yaw=0;pitch=.12;velocityY=0;grounded=true;invuln=0;isMoving=false;walkClock=0;blockCount=5;rampCount=3;
  pickups.forEach(p=>p.mesh.visible=true);targets.forEach(t=>{t.active=true;t.hp=2;t.group.visible=true;t.core.material.emissiveIntensity=.9;t.core.scale.setScalar(1);});projectiles.forEach(p=>scene.remove(p.mesh));projectiles.length=0;
  built.forEach(o=>{scene.remove(o);const rampIndex=ramps.findIndex(r=>r.group===o);if(rampIndex>=0)ramps.splice(rampIndex,1);});built.length=0;weapon=0;setWeapon(0);updateHud();end.classList.add('hidden');pauseOverlay.classList.add('hidden');intro.classList.add('hidden');
 }
@@ -163,6 +163,7 @@ document.querySelector('#resume').addEventListener('click',()=>{setPause(false);
 document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;keys.clear();touchKeys.clear();pauseOverlay.classList.add('hidden');end.classList.add('hidden');intro.classList.remove('hidden');});
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&started&&!ended){setPause(!paused);return;}
+ if(!started||paused||ended){keys.clear();return;}
  keys.add(e.code);
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);
