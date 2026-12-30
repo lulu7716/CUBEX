@@ -303,7 +303,7 @@ function animate(now){
   else grounded=false;
   player.position.x=clamp(player.position.x,-21.5,21.5);player.position.z=clamp(player.position.z,-21.5,21.5);
   invuln=Math.max(0,invuln-dt);
-  hazards.forEach(h=>{if(invuln<=0&&Math.abs(player.position.x-h.mesh.position.x)<1.35&&Math.abs(player.position.z-h.mesh.position.z)<1.35){player.position.x+=(player.position.x-h.mesh.position.x)*.16;player.position.z+=(player.position.z-h.mesh.position.z)*.16;invuln=1;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(0x58d9d0),220);}});
+  hazards.forEach(h=>{if(invuln<=0&&player.position.y<1.1&&Math.abs(player.position.x-h.mesh.position.x)<1.35&&Math.abs(player.position.z-h.mesh.position.z)<1.35){player.position.x+=(player.position.x-h.mesh.position.x)*.16;player.position.z+=(player.position.z-h.mesh.position.z)*.16;invuln=1;body.material.color.setHex(0xffc15c);setTimeout(()=>body.material.color.setHex(0x58d9d0),220);}});
   pickups.forEach(p=>{if(p.mesh.visible&&player.position.distanceTo(p.mesh.position)<1.35){p.mesh.visible=false;score++;if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('cubex-best',String(best));}catch{}}updateHud();if(score===15)finish(true);}});
   if(keys.has('KeyB')&&now-lastBuild>240){buildPiece('block');lastBuild=now;}if(keys.has('KeyV')&&now-lastBuild>240){buildPiece('ramp');lastBuild=now;}
   updateHud();updateProjectiles(dt);
