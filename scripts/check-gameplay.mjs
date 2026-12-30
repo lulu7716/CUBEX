@@ -9,6 +9,7 @@ const checks = [
   ['projectiles gelés hors partie active', /if\(started&&!ended&&!paused\)\{[\s\S]*?updateProjectiles\(dt\);\s*\}\s*const behind=/.test(js)],
   ['construction des blocs et rampes', /function buildPiece\(type\)/.test(js)],
   ['collisions du joueur', /function playerBlockedAt\(x,z\)/.test(js)],
+  ['collision des hazards dépend de la hauteur', /invuln<=0&&player\.position\.y<1\.1&&Math\.abs\(player\.position\.x-h\.mesh\.position\.x\)/.test(js)],
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
   ['cibles mobiles', /const targets=\[\]/.test(js)],
   ['redémarrage de partie', /function reset\(/.test(js)],
