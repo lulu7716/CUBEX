@@ -4,49 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10172d">
-  <meta name="description" content="CUBEX — une arène 3D colorée à explorer dans ton navigateur.">
+  <meta name="description" content="CUBEX — une arène 3D d'action, de construction et d'exploration.">
   <title>CUBEX — Arène chromatique</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main id="game">
     <div id="hud">
-      <div class="brand">CUBEX<span>◆</span></div>
+      <div class="brand">CUBEX<span>◆</span><small>ARENA PROTOTYPE</small></div>
       <button id="pause" class="pause-button" aria-label="Mettre en pause">Ⅱ</button>
       <div class="stats">
         <div class="stat"><small>CUBES</small><strong id="score">0 / 15</strong></div>
-        <div class="stat"><small>TEMPS</small><strong id="timer">90</strong></div>
+        <div class="stat"><small>CIBLES</small><strong id="targets">0 / 6</strong></div>
+        <div class="stat"><small>TEMPS</small><strong id="timer">120</strong></div>
         <div class="stat best"><small>RECORD</small><strong id="best">0</strong></div>
       </div>
     </div>
     <section id="intro" class="overlay">
       <div class="panel">
         <p class="eyebrow">ARÈNE 01 · NOYAU CHROMATIQUE</p>
-        <h1>Prêt à<br><span>explorer ?</span></h1>
-        <p>Récupère les 15 cubes lumineux et évite les obstacles mobiles avant la fin du chrono.</p>
+        <h1>Construis.<br><span>Explore. Joue.</span></h1>
+        <p>Récupère les 15 cubes, entraîne-toi sur les drones et construis tes propres protections et rampes.</p>
+        <div class="feature-pills"><span>3 BLASTERS</span><span>CONSTRUCTION</span><span>ARÈNE 3D</span></div>
         <button id="start">JOUER</button>
-        <p class="controls">ZQSD / WASD pour bouger · ESPACE pour sauter · Souris pour regarder</p>
+        <p class="controls">ZQSD / WASD : bouger · Espace : sauter · Souris : regarder · Clic : tirer · 1/2/3 : armes · B : bloc · V : rampe</p>
       </div>
     </section>
     <section id="pauseOverlay" class="overlay hidden">
       <div class="panel"><p class="eyebrow">PAUSE</p><h2>Petite pause ?</h2><p>La partie est arrêtée.</p><button id="resume">REPRENDRE</button><button id="quit" class="secondary">QUITTER LA PARTIE</button></div>
     </section>
     <section id="end" class="overlay hidden">
-      <div class="panel">
-        <p class="eyebrow">FIN DE PARTIE</p>
-        <h2 id="endTitle">Bien joué !</h2>
-        <p id="endText">Tu as terminé l'arène.</p>
-        <button id="restart">REJOUER</button>
-      </div>
+      <div class="panel"><p class="eyebrow">FIN DE PARTIE</p><h2 id="endTitle">Bien joué !</h2><p id="endText">Tu as terminé l'arène.</p><button id="restart">REJOUER</button></div>
     </section>
+    <div id="crosshair" aria-hidden="true"><i></i><b></b></div>
+    <div id="weaponBar" aria-label="Choix du blaster">
+      <button class="weapon active" data-weapon="0"><b>01</b><span>RAPID</span><small>RAPIDE</small></button>
+      <button class="weapon" data-weapon="1"><b>02</b><span>PULSE</span><small>PUISSANT</small></button>
+      <button class="weapon" data-weapon="2"><b>03</b><span>BOUNCE</span><small>REBOND</small></button>
+    </div>
+    <div id="buildBar"><span>CONSTRUIRE</span><button id="buildBlock">BLOC <kbd>B</kbd></button><button id="buildRamp">RAMPE <kbd>V</kbd></button><small id="buildCount">5 blocs · 3 rampes</small></div>
     <div id="hint">Clique dans l'arène pour activer la souris · Échap pour la libérer</div>
     <div id="touchLook" aria-hidden="true"></div>
     <div id="mobileControls" aria-label="Commandes tactiles">
-      <div class="pad">
-        <button data-key="KeyW">▲</button>
-        <div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
-      </div>
-      <button id="jump">SAUT</button>
+      <div class="pad"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
+      <div class="mobile-actions"><button id="jump">SAUT</button><button id="fireTouch">TIR</button><button id="blockTouch">BLOC</button><button id="rampTouch">RAMPE</button></div>
     </div>
   </main>
   <script type="module" src="./src/main.js"></script>
