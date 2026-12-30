@@ -20,7 +20,19 @@
         <div class="stat best"><small>RECORD</small><strong id="best">0</strong></div>
       </div>
     </div>
-    <section id="intro" class="overlay">
+    <section id="landing" class="lobby-screen">
+      <header class="lobby-top"><div class="brand">CUBEX<span>◆</span><small>MONDE SOCIAL</small></div><div class="lobby-online"><i></i><span>1</span> JOUEUR · APERÇU LOCAL</div></header>
+      <aside class="lobby-left"><button id="shopOpen" class="lobby-nav"><b>▣</b><span>BOUTIQUE</span></button><button id="skinsOpen" class="lobby-nav"><b>◈</b><span>SKINS</span></button><button id="wheelOpen" class="lobby-nav"><b>✦</b><span>ROUE DU JOUR</span><em>1 ticket</em></button></aside>
+      <section class="lobby-welcome"><p class="eyebrow">BIENVENUE DANS CUBEX</p><h1>Le monde<br><span>t’appartient.</span></h1><p>Explore le salon, retrouve les autres joueurs et prépare ta prochaine partie.</p></section>
+      <aside class="lobby-chat"><div class="chat-title">CHAT DU SALON <small>APERÇU LOCAL · CHAT EN LIGNE À VENIR</small></div><div id="chatMessages" class="chat-messages"><p><b>CUBEX</b> Bienvenue dans le salon !</p><p><b>CUBEX</b> Le chat partagé arrivera avec les serveurs.</p></div><form id="chatForm"><input id="chatInput" maxlength="90" placeholder="Message local…" autocomplete="off"><button type="submit" aria-label="Envoyer">➤</button></form></aside>
+      <div class="lobby-touch-pad"><button data-lobby-key="KeyW">▲</button><div><button data-lobby-key="KeyA">◀</button><button data-lobby-key="KeyS">▼</button><button data-lobby-key="KeyD">▶</button></div></div>
+      <footer class="lobby-bottom"><div class="lobby-player"><span class="player-dot"></span><span>TON PERSONNAGE</span><b id="lobbySkinName">EXPLORATEUR</b></div><button id="playOpen" class="play-button">JOUER <span>➜</span></button><div class="lobby-region">RÉGION : <b>EUROPE</b> · ASIE À VENIR</div></footer>
+    </section>
+    <section id="modePanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">CHOISIS TON EXPÉRIENCE</p><h2>Prêt à jouer ?</h2><button id="soloStart">MODE SOLO</button><button id="multiStart" class="secondary">MODE MULTIJOUEUR</button><p id="multiNotice" class="notice">Le multijoueur et les serveurs Europe / Asie sont en préparation.</p><button id="modeBack" class="text-button">RETOUR AU SALON</button></div></section>
+    <section id="wheelPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">RÉCOMPENSE QUOTIDIENNE</p><h2>La roue CUBEX</h2><div id="prizeWheel" class="prize-wheel"><span>★</span></div><p id="wheelStatus">Tu as 1 ticket gratuit aujourd’hui.</p><button id="spinWheel">TOURNER LA ROUE</button><button id="wheelBack" class="secondary">RETOUR</button><small class="demo-note">Récompenses virtuelles de démonstration, enregistrées sur cet appareil.</small></div></section>
+    <section id="shopPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">CUBEX STORE</p><h2>Boutique</h2><p>Les objets cosmétiques et la monnaie virtuelle arrivent bientôt.</p><button id="shopBack">RETOUR AU SALON</button></div></section>
+    <section id="skinsPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">PERSONNALISATION</p><h2>Choisis ton skin</h2><div class="lobby-skin-options"><button data-lobby-skin="0">EXPLORATEUR</button><button data-lobby-skin="1">NÉON</button><button data-lobby-skin="2">AVENTURIER</button></div><button id="skinsBack">RETOUR AU SALON</button></div></section>
+    <section id="intro" class="overlay hidden">
       <div class="panel">
         <p class="eyebrow">ARÈNE 01 · NOYAU CHROMATIQUE</p>
         <h1>Construis.<br><span>Explore. Joue.</span></h1>
