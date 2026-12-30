@@ -86,9 +86,13 @@ try {
   if (!(await buildCount.innerText()).startsWith('4 blocs')) {
     throw new Error('Le système autorise un bloc superposé au premier.');
   }
-  await page.locator('#restart').click();
+  await page.locator('#pause').click();
+  await page.locator('#quit').click();
+  await page.locator('#playOpen').click();
+  await page.locator('#soloStart').click();
+  await page.locator('#start').click();
   if (!(await buildCount.innerText()).startsWith('5 blocs')) {
-    throw new Error('Le redémarrage ne restaure pas le stock de construction.');
+    throw new Error('Le lancement d’une nouvelle partie ne restaure pas le stock.');
   }
   console.log('OK — construction, refus du chevauchement et réinitialisation');
 
