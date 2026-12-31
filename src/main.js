@@ -9,7 +9,7 @@ const undoBtn=document.querySelector('#undoBtn');
 const saveBtn=document.querySelector('#saveBtn');
 const toast=document.querySelector('#toast');
 let width=0,height=0,dpr=1,color='#ff6fae',mode='ribbon',brush=22,drawing=false,lastPoint=null,activeStroke=null;
-const strokes=[],blobs=[],particles=[];
+const strokes=[],blobs=[],particles=[],bubbles=[];
 const pointer={x:-1000,y:-1000,down:false};
 let lastFrame=0,toastTimer=0,soundOn=true,audioContext=null,lastSfxAt=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -47,9 +47,10 @@ function begin(e){
  if(e.button!==undefined&&e.button!==0)return;
  e.preventDefault();canvas.setPointerCapture?.(e.pointerId);drawing=true;pointer.down=true;
  const p=pointFromEvent(e);lastPoint=p;
- playSfx(mode==='squish'?'squish':mode==='spark'?'spark':'tap');
+ playSfx(mode==='squish'?'squish':mode==='pop'?'pop':mode==='spark'?'spark':'tap');
  if(mode==='ribbon'){activeStroke={color,points:[{x:p.x,y:p.y,t:p.t}],width:brush};strokes.push(activeStroke);if(strokes.length>36)strokes.shift()}
- else if(mode==='squish'){spawnBlob(p.x,p.y,brush*rand(1.05,1.8),color,rand(-1.8,1.8),rand(-1.8,1.8))}
+ else if(mode==='squish'){if(!blobs.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<b.r*1.25))spawnBlob(p.x,p.y,rand(52,82),color,rand(-.8,.8),rand(-.8,.8));}
+ else if(mode==='pop'){if(!popBubbleAt(p.x,p.y))spawnBubble(p.x,p.y,color);}
  else spawnParticles(p.x,p.y,color,12);
 }
 function move(e){
@@ -61,8 +62,10 @@ function move(e){
   for(let i=1;i<=steps;i++){const t=i/steps;activeStroke.points.push({x:lastPoint.x+dx*t,y:lastPoint.y+dy*t,t:p.t});}
   if(activeStroke.points.length>900)activeStroke.points.splice(0,200);
  }else if(mode==='squish'){
-  const dx=p.x-lastPoint.x,dy=p.y-lastPoint.y,d=Math.hypot(dx,dy);
-  if(d>brush*.65){playSfx('squish');const n=Math.min(5,Math.ceil(d/(brush*.65)));for(let i=1;i<=n;i++){const t=i/n;spawnBlob(lastPoint.x+dx*t,lastPoint.y+dy*t,brush*rand(.55,1.05),color,dx*.035,dy*.035)}}
+  const dx=p.x-lastPoint.x,dy=p.y-lastPoint.y;
+  if(Math.hypot(dx,dy)>3){for(const b of blobs){const bx=p.x-b.x,by=p.y-b.y,dist=Math.hypot(bx,by);if(dist<b.r*1.35){b.press=Math.max(b.press,.72);b.vx-=dx*.018;b.vy-=dy*.018;playSfx('squish');}}}
+ }else if(mode==='pop'){
+  if(Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y)>9)popBubbleAt(p.x,p.y);
  }else{
   const d=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y);if(d>8){spawnParticles(p.x,p.y,color,Math.min(7,Math.floor(d/8)));playSfx('spark');}
  }
@@ -71,7 +74,9 @@ function move(e){
 function end(){drawing=false;pointer.down=false;activeStroke=null;lastPoint=null}
 canvas.addEventListener('pointerdown',begin);canvas.addEventListener('pointermove',move);
 canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
-function spawnBlob(x,y,r,c,vx=0,vy=0){blobs.push({x,y,r,c,vx,vy,phase:rand(0,6.28),life:1,spin:rand(-.03,.03),press:0});if(blobs.length>95)blobs.shift()}
+function spawnBlob(x,y,r,c,vx=0,vy=0){blobs.push({x,y,r,c,vx,vy,phase:rand(0,6.28),life:1,spin:rand(-.03,.03),press:0});if(blobs.length>24)blobs.shift()}
+function spawnBubble(x,y,c){const r=rand(24,46);bubbles.push({x,y,r,c,phase:rand(0,6.28),vx:rand(-.45,.45),vy:rand(-.7,.1),life:1});if(bubbles.length>42)bubbles.shift()}
+function popBubbleAt(x,y){let index=-1,best=Infinity;for(let i=0;i<bubbles.length;i++){const b=bubbles[i],d=Math.hypot(b.x-x,b.y-y);if(d<b.r&&d<best){best=d;index=i;}}if(index<0)return false;const b=bubbles.splice(index,1)[0];spawnParticles(b.x,b.y,b.c,24);spawnParticles(b.x,b.y,'#ffffff',8);playSfx('pop');return true}
 function spawnParticles(x,y,c,count){
  for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),speed=rand(.5,3.8);particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:rand(1.5,4),c,life:rand(35,75),max:75});}
  if(particles.length>500)particles.splice(0,particles.length-500);
@@ -98,17 +103,25 @@ function drawRibbon(stroke,time){
  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(tail.x,tail.y,width*1.6,0,Math.PI*2);ctx.fill();
 }
 function drawBlob(b,time){
- const pulse=1+Math.sin(time*.004+b.phase)*.055;
- const r=b.r*pulse;
- const press=b.press||0;
- ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.phase*.1);ctx.scale(1+press*.28,1-press*.38);
- ctx.shadowColor=b.c;ctx.shadowBlur=17;
- const g=ctx.createRadialGradient(-r*.34,-r*.4,r*.08,0,0,r*1.25);
- g.addColorStop(0,'#ffffff');g.addColorStop(.17,rgba(b.c,.98));g.addColorStop(.78,rgba(b.c,.88));g.addColorStop(1,rgba(b.c,.38));
- ctx.fillStyle=g;ctx.beginPath();
- for(let i=0;i<=36;i++){const a=i/36*Math.PI*2;const wobble=1+Math.sin(a*3+b.phase+time*.002)*.07+Math.cos(a*5-b.phase)*.035;const x=Math.cos(a)*r*wobble,y=Math.sin(a)*r*wobble;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
- ctx.closePath();ctx.fill();
- ctx.shadowBlur=0;ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(-r*.27,-r*.32,r*.22,r*.11,-.6,0,Math.PI*2);ctx.fill();ctx.restore();
+ const pulse=1+Math.sin(time*.003+b.phase)*.025,r=b.r*pulse,press=b.press||0;
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.sin(b.phase)*.035);ctx.scale(1+press*.2,1-press*.28);
+ ctx.shadowColor=b.c;ctx.shadowBlur=24;
+ const grad=ctx.createRadialGradient(-r*.34,-r*.42,r*.04,0,0,r*1.35);
+ grad.addColorStop(0,'#fff9ff');grad.addColorStop(.12,rgba(b.c,1));grad.addColorStop(.62,rgba(b.c,.96));grad.addColorStop(1,rgba(b.c,.58));
+ ctx.fillStyle=grad;ctx.beginPath();
+ for(let i=0;i<=100;i++){const a=i/100*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a);const super=(Math.pow(Math.abs(cs),2.8)+Math.pow(Math.abs(sn),2.8))**(-1/2.8);const scallop=1+.035*Math.cos(a*12+b.phase);const x=cs*r*super*scallop,y=sn*r*.78*super*scallop;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+ ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff9ff9c';ctx.lineWidth=Math.max(1.5,r*.035);ctx.stroke();
+ ctx.setLineDash([3,5]);ctx.strokeStyle='#fff8ff99';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,r*.78,r*.59,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.ellipse(-r*.28,-r*.34,r*.24,r*.105,-.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffffff35';ctx.beginPath();ctx.ellipse(r*.2,r*.25,r*.18,r*.08,.5,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawBubble(b,time){
+ const r=b.r*(1+Math.sin(time*.004+b.phase)*.035);ctx.save();ctx.translate(b.x,b.y);ctx.shadowColor=b.c;ctx.shadowBlur=18;
+ const g=ctx.createRadialGradient(-r*.35,-r*.42,r*.05,0,0,r);
+ g.addColorStop(0,'#ffffffdd');g.addColorStop(.18,rgba(b.c,.58));g.addColorStop(.72,rgba(b.c,.2));g.addColorStop(1,rgba(b.c,.48));
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffffb8';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#ffffffc9';ctx.beginPath();ctx.ellipse(-r*.3,-r*.38,r*.22,r*.1,-.55,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(r*.28,r*.28,r*.12,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 function drawParticles(){
  for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=9;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}
@@ -121,11 +134,13 @@ function update(dt,time){
   const targetPress=pointer.down&&mode==='squish'&&dist<reach?clamp(1-dist/reach,0,1):0;
   b.press+=(targetPress-b.press)*Math.min(1,.22*dt);
   if(targetPress>.05&&dist>0){const force=targetPress*.22;b.vx-=dx/dist*force*dt;b.vy-=dy/dist*force*dt;}
-  b.vy+=.018*dt;b.life-=.00055*dt;
+  b.vy+=.018*dt;b.life-=.00018*dt;b.press*=Math.pow(.88,dt);
   if(b.x<b.r||b.x>width-b.r)b.vx*=-.82;if(b.y<b.r||b.y>height-b.r)b.vy*=-.8;
   b.x=clamp(b.x,b.r,width-b.r);b.y=clamp(b.y,b.r,height-b.r);
   if(b.life<=0)blobs.splice(i,1);
  }
+ for(const b of bubbles){b.x+=b.vx*dt;b.y+=b.vy*dt;b.phase+=.025*dt;if(b.y<b.r+70)b.vy=Math.abs(b.vy)+.18;if(b.x<b.r||b.x>width-b.r)b.vx*=-1;b.life-=.00008*dt;}
+ for(let i=bubbles.length-1;i>=0;i--)if(bubbles[i].life<=0)bubbles.splice(i,1);
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
 }
 function draw(time){
@@ -137,6 +152,7 @@ function draw(time){
  update(dt,time);
  for(const s of strokes)drawRibbon(s,time);
  for(const b of blobs)drawBlob(b,time);
+ for(const b of bubbles)drawBubble(b,time);
  drawParticles();
  if(pointer.x>-100){ctx.beginPath();ctx.arc(pointer.x,pointer.y,brush*.5,0,Math.PI*2);ctx.strokeStyle=pointer.down?'#ffffffaa':'#ffffff55';ctx.lineWidth=1;ctx.stroke()}
  requestAnimationFrame(draw);
@@ -147,11 +163,11 @@ palette.forEach(btn=>btn.addEventListener('click',()=>{
 }));
 modes.forEach(btn=>btn.addEventListener('click',()=>{
  mode=btn.dataset.mode;modes.forEach(x=>{const on=x===btn;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});
- showToast(mode==='ribbon'?'Rubans fluides activés':mode==='squish'?'Mode squishy activé':'Poussière magique activée');
+ showToast(mode==='ribbon'?'Rubans fluides activés':mode==='squish'?'Mode raviolis squishy activé':mode==='pop'?'Bulles à éclater !':'Poussière magique activée');
 }));
 sizeInput.addEventListener('input',()=>{brush=Number(sizeInput.value);sizeValue.value=brush<18?'S':brush<30?'M':'L'});
-clearBtn.addEventListener('click',()=>{strokes.length=0;blobs.length=0;particles.length=0;showToast('La toile est toute propre ✨')});
-undoBtn.addEventListener('click',()=>{if(mode==='ribbon'&&strokes.length)strokes.pop();else if(mode==='squish'&&blobs.length)blobs.splice(Math.max(0,blobs.length-8),Math.min(8,blobs.length));else if(particles.length)particles.splice(Math.max(0,particles.length-24),Math.min(24,particles.length));else if(strokes.length)strokes.pop();showToast('Dernier geste annulé ↶')});
+clearBtn.addEventListener('click',()=>{strokes.length=0;blobs.length=0;particles.length=0;bubbles.length=0;showToast('La toile est toute propre ✨')});
+undoBtn.addEventListener('click',()=>{if(mode==='ribbon'&&strokes.length)strokes.pop();else if(mode==='squish'&&blobs.length)blobs.pop();else if(mode==='pop'&&bubbles.length)bubbles.pop();else if(particles.length)particles.splice(Math.max(0,particles.length-24),Math.min(24,particles.length));else if(strokes.length)strokes.pop();showToast('Dernier geste annulé ↶')});
 saveBtn.addEventListener('click',()=>{const link=document.createElement('a');link.download='squishy-flow-dessin.png';link.href=canvas.toDataURL('image/png');link.click();showToast('Ton dessin est enregistré ✨')});
 const soundButton=document.querySelector('#soundBtn');
 soundButton.textContent='♫';soundButton.style.color='#9cf0d8';
@@ -160,4 +176,4 @@ soundButton.addEventListener('click',()=>{
  soundButton.setAttribute('aria-label',soundOn?'Couper les sons':'Activer les sons');
  if(soundOn){playSfx('pop');showToast('Sons activés · touche la toile !')}else showToast('Mode silencieux');
 });
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){strokes.length=0;blobs.length=0;particles.length=0;showToast('Toile nettoyée')}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){strokes.length=0;blobs.length=0;particles.length=0;bubbles.length=0;showToast('Toile nettoyée')}});
