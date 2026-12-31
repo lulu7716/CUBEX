@@ -117,6 +117,19 @@ try {
   await page.locator('#streakOpen').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
 
+  // Une boisson achetée est réellement attachée à la main et déclenche le geste de service.
+  await page.locator('#barOpen').click();
+  await page.locator('[data-drink="SODA NÉON"]').click();
+  if (!(await page.locator('#barStatus').textContent()).includes('servi')) throw new Error('La commande du bar ne confirme pas le service');
+  await page.waitForFunction(() => {
+    const d = window.__CUBEX_TEST__.getDrinkDiagnostics();
+    return d.active && d.visible && d.armRotation > 0.5;
+  }, null, { timeout: 3000 });
+  await page.waitForTimeout(2800);
+  if (await page.evaluate(() => window.__CUBEX_TEST__.getDrinkDiagnostics().visible)) {
+    throw new Error('Le personnage garde le gobelet après la fin de l’animation');
+  }
+
   // Vérifie aussi les commandes du salon sur une vraie taille d'écran mobile.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   mobile.on('pageerror', error => pageErrors.push(error.message));
