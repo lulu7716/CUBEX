@@ -130,6 +130,18 @@ const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),new THREE.MeshS
 const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),new THREE.MeshStandardMaterial({color:0x1b2c45,metalness:.55,roughness:.34}));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
 const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
+// Grand chalet futuriste du bar, séparé de la petite cabane.
+const chalet=new THREE.Group();chalet.position.set(14,0,-13);lobbyGroup.add(chalet);
+const chaletFrame=lobbyMaterial(0x314b65);chaletFrame.metalness=.45;chaletFrame.roughness=.38;
+const chaletGlass=new THREE.MeshStandardMaterial({color:0x79dce8,metalness:.28,roughness:.2,transparent:true,opacity:.48,emissive:0x155d70,emissiveIntensity:.55});
+const chaletBase=new THREE.Mesh(new THREE.BoxGeometry(12,.45,9),lobbyMaterial(0x253d55));chaletBase.position.y=.22;chalet.add(chaletBase);
+const chaletBack=new THREE.Mesh(new THREE.BoxGeometry(12,4.6,.3),chaletFrame);chaletBack.position.set(0,2.5,-4.35);chalet.add(chaletBack);
+for(const x of [-5.85,5.85]){const side=new THREE.Mesh(new THREE.BoxGeometry(.3,4.6,8.7),chaletFrame);side.position.set(x,2.5,0);chalet.add(side);}
+for(const x of [-4.45,4.45]){const front=new THREE.Mesh(new THREE.BoxGeometry(3.1,4.6,.3),chaletFrame);front.position.set(x,2.5,4.35);chalet.add(front);}
+for(const x of [-2.5,2.5]){const pane=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.12),chaletGlass);pane.position.set(x,2.65,4.18);chalet.add(pane);}
+const chaletRoof=new THREE.Mesh(new THREE.BoxGeometry(13,.45,10),new THREE.MeshStandardMaterial({color:0x1d304b,metalness:.62,roughness:.32}));chaletRoof.position.y=4.95;chalet.add(chaletRoof);
+const barSign=new THREE.Mesh(new THREE.BoxGeometry(4.2,.72,.16),new THREE.MeshStandardMaterial({color:0x173b4c,emissive:0x22bdb5,emissiveIntensity:1.2,metalness:.3}));barSign.position.set(0,4.15,4.58);chalet.add(barSign);
+const barLight=new THREE.PointLight(0x4cebdc,18,18);barLight.position.set(0,3.5,2.2);chalet.add(barLight);
 /* Passage physique derrière la petite porte camouflée sur le côté de la cabane. */
 const secretPassage=new THREE.Group();secretPassage.position.set(-18.55,0,-13);lobbyGroup.add(secretPassage);
 const passageMat=lobbyMaterial(0x454451),passageStone=lobbyMaterial(0x66606c);
@@ -359,8 +371,9 @@ const wheelPanel=document.querySelector('#wheelPanel');
 const shopPanel=document.querySelector('#shopPanel');
 const skinsPanel=document.querySelector('#skinsPanel');
 const streakPanel=document.querySelector('#streakPanel');
+const barPanel=document.querySelector('#barPanel');
 let lobbyMode=true;
-const closeLobbyPanels=()=>[modePanel,wheelPanel,shopPanel,skinsPanel,streakPanel].forEach(panel=>panel.classList.add('hidden'));
+const closeLobbyPanels=()=>[modePanel,wheelPanel,shopPanel,skinsPanel,streakPanel,barPanel].forEach(panel=>panel.classList.add('hidden'));
 document.querySelector('#playOpen').addEventListener('click',()=>{closeLobbyPanels();modePanel.classList.remove('hidden');});
 document.querySelector('#modeBack').addEventListener('click',()=>modePanel.classList.add('hidden'));
 document.querySelector('#soloStart').addEventListener('click',()=>{modePanel.classList.add('hidden');landing.classList.add('hidden');intro.classList.remove('hidden');});
@@ -368,6 +381,8 @@ document.querySelector('#multiStart').addEventListener('click',()=>{
  document.querySelector('#multiNotice').textContent='Match prévu : 10 équipes de 3 (30 joueurs). Le matchmaking et les serveurs partagés sont encore à connecter.';
 });
 document.querySelector('#shopOpen').addEventListener('click',()=>{closeLobbyPanels();shopPanel.classList.remove('hidden');});
+document.querySelector('#barOpen').addEventListener('click',()=>{closeLobbyPanels();barPanel.classList.remove('hidden');document.querySelector('#barStatus').textContent='TES PIÈCES : '+starCount+' ✦';});
+document.querySelector('#barBack').addEventListener('click',()=>barPanel.classList.add('hidden'));
 document.querySelector('#shopBack').addEventListener('click',()=>shopPanel.classList.add('hidden'));
 document.querySelector('#skinsOpen').addEventListener('click',()=>{closeLobbyPanels();skinsPanel.classList.remove('hidden');});
 document.querySelector('#skinsBack').addEventListener('click',()=>skinsPanel.classList.add('hidden'));
@@ -428,6 +443,7 @@ function renderStreak(){
 }
 streakOpen.addEventListener('click',()=>{closeLobbyPanels();streakPanel.classList.remove('hidden');renderStreak();});
 streakBack.addEventListener('click',()=>streakPanel.classList.add('hidden'));
+document.querySelectorAll('[data-drink]').forEach(button=>button.addEventListener('click',()=>{const price=Number(button.dataset.price);const status=document.querySelector('#barStatus');if(starCount<price){status.textContent='Pas assez de pièces pour cette boisson. Gagne des étoiles dans le jeu !';return;}starCount-=price;try{localStorage.setItem(starsKey,String(starCount));}catch{}status.textContent='🥤 '+button.dataset.drink+' commandé ! Bon rafraîchissement. Il te reste '+starCount+' ✦.';}));
 claimStreak.addEventListener('click',()=>{
  if(claimedToday)return;
  const nextCount=daysSinceClaim===1?Math.max(0,streakData.count)+1:1;
