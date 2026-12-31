@@ -11,7 +11,7 @@ const toast=document.querySelector('#toast');
 let width=0,height=0,dpr=1,color='#ff6fae',mode='ribbon',brush=22,drawing=false,lastPoint=null,activeStroke=null;
 const strokes=[],blobs=[],particles=[];
 const pointer={x:-1000,y:-1000,down:false};
-let lastFrame=0,toastTimer=0,soundOn=false,audioContext=null;
+let lastFrame=0,toastTimer=0,soundOn=true,audioContext=null,lastSfxAt=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){
@@ -26,11 +26,28 @@ function showToast(message){
 }
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
 function rgba(hex,a){const [r,g,b]=hexRgb(hex);return `rgba(${r},${g},${b},${a})`}
+function ensureAudio(){
+ if(!soundOn)return null;
+ try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();return audioContext}catch{return null}
+}
+function playSfx(kind='tap'){
+ const ac=ensureAudio();if(!ac)return;
+ const now=ac.currentTime;
+ if(kind==='trail'&&now-lastSfxAt<.095)return;
+ lastSfxAt=now;
+ const osc=ac.createOscillator(),gain=ac.createGain(),filter=ac.createBiquadFilter();
+ const settings=kind==='squish'?{wave:'triangle',from:190,to:78,duration:.19,volume:.075}:kind==='pop'?{wave:'sine',from:610,to:210,duration:.16,volume:.09}:kind==='spark'?{wave:'sine',from:980,to:520,duration:.11,volume:.035}:{wave:'sine',from:420,to:330,duration:.09,volume:.025};
+ osc.type=settings.wave;osc.frequency.setValueAtTime(settings.from,now);osc.frequency.exponentialRampToValueAtTime(settings.to,now+settings.duration);
+ filter.type='lowpass';filter.frequency.value=kind==='squish'?900:2200;
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(settings.volume,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+settings.duration);
+ osc.connect(filter);filter.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+settings.duration+.02);
+}
 function pointFromEvent(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}}
 function begin(e){
  if(e.button!==undefined&&e.button!==0)return;
  e.preventDefault();canvas.setPointerCapture?.(e.pointerId);drawing=true;pointer.down=true;
  const p=pointFromEvent(e);lastPoint=p;
+ playSfx(mode==='squish'?'squish':mode==='spark'?'spark':'tap');
  if(mode==='ribbon'){activeStroke={color,points:[{x:p.x,y:p.y,t:p.t}],width:brush};strokes.push(activeStroke);if(strokes.length>36)strokes.shift()}
  else if(mode==='squish'){spawnBlob(p.x,p.y,brush*rand(1.05,1.8),color,rand(-1.8,1.8),rand(-1.8,1.8))}
  else spawnParticles(p.x,p.y,color,12);
@@ -45,9 +62,9 @@ function move(e){
   if(activeStroke.points.length>900)activeStroke.points.splice(0,200);
  }else if(mode==='squish'){
   const dx=p.x-lastPoint.x,dy=p.y-lastPoint.y,d=Math.hypot(dx,dy);
-  if(d>brush*.65){const n=Math.min(5,Math.ceil(d/(brush*.65)));for(let i=1;i<=n;i++){const t=i/n;spawnBlob(lastPoint.x+dx*t,lastPoint.y+dy*t,brush*rand(.55,1.05),color,dx*.035,dy*.035)}}
+  if(d>brush*.65){playSfx('squish');const n=Math.min(5,Math.ceil(d/(brush*.65)));for(let i=1;i<=n;i++){const t=i/n;spawnBlob(lastPoint.x+dx*t,lastPoint.y+dy*t,brush*rand(.55,1.05),color,dx*.035,dy*.035)}}
  }else{
-  const d=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y);if(d>8)spawnParticles(p.x,p.y,color,Math.min(7,Math.floor(d/8)));
+  const d=Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y);if(d>8){spawnParticles(p.x,p.y,color,Math.min(7,Math.floor(d/8)));playSfx('spark');}
  }
  lastPoint=p;
 }
@@ -136,9 +153,11 @@ sizeInput.addEventListener('input',()=>{brush=Number(sizeInput.value);sizeValue.
 clearBtn.addEventListener('click',()=>{strokes.length=0;blobs.length=0;particles.length=0;showToast('La toile est toute propre ✨')});
 undoBtn.addEventListener('click',()=>{if(mode==='ribbon'&&strokes.length)strokes.pop();else if(mode==='squish'&&blobs.length)blobs.splice(Math.max(0,blobs.length-8),Math.min(8,blobs.length));else if(particles.length)particles.splice(Math.max(0,particles.length-24),Math.min(24,particles.length));else if(strokes.length)strokes.pop();showToast('Dernier geste annulé ↶')});
 saveBtn.addEventListener('click',()=>{const link=document.createElement('a');link.download='squishy-flow-dessin.png';link.href=canvas.toDataURL('image/png');link.click();showToast('Ton dessin est enregistré ✨')});
-document.querySelector('#soundBtn').addEventListener('click',async()=>{
- soundOn=!soundOn;const btn=document.querySelector('#soundBtn');btn.textContent=soundOn?'♫':'♪';btn.style.color=soundOn?'#9cf0d8':'#e8dfff';
- if(soundOn){try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=523.25;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audioContext.currentTime+.02);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.22);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.23)}catch{}showToast('Petit son activé');}
- else showToast('Mode silencieux');
+const soundButton=document.querySelector('#soundBtn');
+soundButton.textContent='♫';soundButton.style.color='#9cf0d8';
+soundButton.addEventListener('click',()=>{
+ soundOn=!soundOn;soundButton.textContent=soundOn?'♫':'♪';soundButton.style.color=soundOn?'#9cf0d8':'#e8dfff';
+ soundButton.setAttribute('aria-label',soundOn?'Couper les sons':'Activer les sons');
+ if(soundOn){playSfx('pop');showToast('Sons activés · touche la toile !')}else showToast('Mode silencieux');
 });
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){strokes.length=0;blobs.length=0;particles.length=0;showToast('Toile nettoyée')}});
