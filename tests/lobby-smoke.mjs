@@ -44,17 +44,26 @@ try {
 
   if (!(await page.locator('#playOpen').isDisabled())) throw new Error('Le bouton JOUER doit rester désactivé');
 
-  // Déplacement continu au clavier, avec contrôle des coordonnées réelles du personnage.
+  // Déplacement continu au clavier, guidé par les coordonnées réelles (sans téléportation).
   await page.locator('#game canvas').click({ position: { x: 10, y: 10 } });
   await page.keyboard.down('w');
-  await page.waitForTimeout(4500);
-  await page.keyboard.up('w');
+  try {
+    await page.waitForFunction(() => {
+      const p = window.__CUBEX_TEST__.getPlayerPosition();
+      return p.z <= -12.2 && p.z >= -15.5;
+    }, { timeout: 6500 });
+  } finally {
+    await page.keyboard.up('w');
+  }
   await page.keyboard.down('a');
-  await page.waitForTimeout(2400);
-  await page.keyboard.up('a');
-  await page.keyboard.down('s');
-  await page.waitForTimeout(1150);
-  await page.keyboard.up('s');
+  try {
+    await page.waitForFunction(() => {
+      const p = window.__CUBEX_TEST__.getPlayerPosition();
+      return p.x <= -17.5 && p.x >= -20.8;
+    }, { timeout: 6500 });
+  } finally {
+    await page.keyboard.up('a');
+  }
   const approach = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
   if (Math.hypot(approach.x + 19.25, approach.z + 13.9) >= 2.8) {
     throw new Error('Le déplacement clavier n’atteint pas le buisson secret : ' + JSON.stringify(approach));
