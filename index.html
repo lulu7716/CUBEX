@@ -1,69 +1,18 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#17142d">
-  <meta name="description" content="SQUISHY FLOW — un studio sensoriel de peinture gluante, squishies et bulles." />
-  <title>SQUISHY FLOW — un terrain de jeu sensoriel</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a19"><meta name="description" content="NEON RUSH — un jeu d'arcade de sauts et d'obstacles.">
+<title>NEON RUSH</title><link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main class="app">
-    <canvas id="world" aria-label="Studio sensoriel interactif : peins, malaxe les squishies et éclate les bulles"></canvas>
-    <div class="grain"></div>
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Squishy Flow accueil"><span class="brand-mark">✳</span><span>SQUISHY<span class="brand-light">FLOW</span><small>TON PETIT UNIVERS SENSORIEL</small></span></a>
-      <div class="top-note"><i></i> TON STUDIO SENSORIEL <span>·</span> MODE DÉTENTE</div>
-      <div class="top-tools"><button id="undoBtn" class="top-action" type="button" title="Annuler le dernier geste">↶ <span>ANNULER</span></button><button id="saveBtn" class="top-action" type="button" title="Enregistrer ton dessin">↓ <span>SAUVER</span></button><button id="soundBtn" class="icon-btn" type="button" aria-label="Activer ou couper les sons" title="Sons">♫</button></div>
-    </header>
-
-    <section class="intro">
-      <p class="eyebrow">TON PETIT STUDIO DE TEXTURES</p>
-      <h1>Malaxe. <span>Peins.</span> Respire.</h1>
-      <p class="subtitle">Des couleurs crémeuses, des squishies moelleux et des bulles à faire popper. Tout doucement.</p>
-    </section>
-
-    <aside class="toolbox">
-      <div class="tool-head"><span>PEINTURE GÉLATINEUSE</span><span class="live-dot">● À MÉLANGER</span></div>
-      <div class="swatches" role="group" aria-label="Choisir une couleur">
-        <button class="swatch active" data-color="#ff6fae" style="--swatch:#ff6fae" aria-label="Rose" aria-pressed="true"></button>
-        <button class="swatch" data-color="#8d7aff" style="--swatch:#8d7aff" aria-label="Violet" aria-pressed="false"></button>
-        <button class="swatch" data-color="#51d9d0" style="--swatch:#51d9d0" aria-label="Turquoise" aria-pressed="false"></button>
-        <button class="swatch" data-color="#ffc56b" style="--swatch:#ffc56b" aria-label="Pêche" aria-pressed="false"></button>
-        <button class="swatch" data-color="#a8e77b" style="--swatch:#a8e77b" aria-label="Vert" aria-pressed="false"></button>
-        <button class="swatch" data-color="#f3efff" style="--swatch:#f3efff" aria-label="Blanc" aria-pressed="false"></button>
-      </div>
-      <div class="tool-divider"></div>
-      <span class="tool-label">COLLECTION DE SQUISHIES</span>
-      <div class="flavor-list" role="group" aria-label="Choisir un squishy">
-        <button class="flavor active" data-flavor="vanilla" aria-pressed="true"><i style="--flavor:#f6dca8"></i>Vanille</button>
-        <button class="flavor" data-flavor="choco" aria-pressed="false"><i style="--flavor:#9b6045"></i>Chocolat</button>
-        <button class="flavor" data-flavor="banana" aria-pressed="false"><i style="--flavor:#f6d65d"></i>Banane</button>
-        <button class="flavor" data-flavor="strawberry" aria-pressed="false"><i style="--flavor:#ff86ae"></i>Fraise</button>
-        <button class="flavor" data-flavor="blueberry" aria-pressed="false"><i style="--flavor:#8f83db"></i>Myrtille</button>
-        <button class="flavor" data-flavor="pistachio" aria-pressed="false"><i style="--flavor:#a9c987"></i>Pistache</button>
-      </div>
-      <div class="bubble-options" id="bubbleOptions">
-        <span class="tool-label">ÉCLATEMENT</span>
-        <button id="bubbleModeBtn" class="bubble-mode" type="button" aria-pressed="false">◉ Bulles en grappe <b>OFF</b></button>
-      </div>
-      <div class="tool-divider"></div>
-      <span class="tool-label">CHOISIS TON JEU</span>
-      <div class="mode-list">
-        <button class="mode active" data-mode="ribbon" aria-pressed="true"><span class="mode-icon">〰</span><span><b>Ruban fluide</b><small>Peinture brillante à étirer</small></span><span class="mode-check">✓</span></button>
-        <button class="mode" data-mode="squish" aria-pressed="false"><span class="mode-icon">●</span><span><b>Squishy</b><small>Malaxe les gros mochi</small></span><span class="mode-check">✓</span></button>
-        <button class="mode" data-mode="pop" aria-pressed="false"><span class="mode-icon">◉</span><span><b>POP bulles</b><small>En solo ou en grappes</small></span><span class="mode-check">✓</span></button>
-      </div>
-      <div class="size-control"><label for="size">ÉPAISSEUR</label><output id="sizeValue">M</output><input id="size" type="range" min="8" max="42" value="22"></div>
-      <button id="clearBtn" class="clear-btn"><span>↺</span> TOUT EFFACER</button>
-    </aside>
-
-    <div class="canvas-hint"><span class="hint-pointer">✳</span><span><b>À TOI DE JOUER</b><small>Touche et fais glisser pour jouer</small></span></div>
-    <div class="bottom-tip"><span>✦</span> PRENDS TON TEMPS · TOUT EST FAIT POUR ÊTRE DOUX</div>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <footer> SQUISHY FLOW <span>·</span> UN PETIT MONDE À TOI </footer>
-  </main>
-  <script type="module" src="./src/main.js"></script>
-</body>
-</html>
+<main class="shell">
+<canvas id="game" aria-label="NEON RUSH, jeu de plateforme"></canvas>
+<div class="shade"></div>
+<header class="topbar"><a class="brand" href="#"><span class="logo">N</span><span>NEON<span class="brand-accent">RUSH</span><small>ARCADE RHYTHMIQUE</small></span></a><div class="level-chip"><i></i><span id="levelLabel">NIVEAU 01</span></div><button id="soundBtn" class="sound" aria-label="Couper le son">♫</button></header>
+<section class="hud"><div><span id="levelTitle">FIRST LIGHT</span><b id="progressText">0%</b></div><div class="progress"><i id="progressFill"></i></div></section>
+<section class="panel" id="startPanel"><div class="eyebrow"><i></i> LE RYTHME EST ENTRE TES MAINS</div><h1>NEON <em>RUSH</em></h1><p>Saute au bon moment. Évite les obstacles.<br>Ne perds pas le rythme.</p><button class="primary" id="startBtn">JOUER <span>▶</span></button><div class="hint"><kbd>ESPACE</kbd><span>ou</span><kbd>CLIC / TOUCHER</kbd><span>pour sauter</span></div><div class="levels"><button class="level selected" data-level="0"><b>01</b><span>FIRST LIGHT</span><small>FACILE</small></button><button class="level" data-level="1"><b>02</b><span>VIOLET WAVE</span><small>MOYEN</small></button><button class="level" data-level="2"><b>03</b><span>CYBER STORM</span><small>PLUS VIF</small></button></div></section>
+<section class="result panel hidden" id="resultPanel"><div class="eyebrow" id="resultEyebrow">NIVEAU TERMINÉ</div><h2 id="resultTitle">BIEN JOUÉ !</h2><p id="resultText">Tu as traversé le niveau.</p><button class="primary" id="nextBtn">CONTINUER <span>▶</span></button><button class="secondary" id="retryBtn">RECOMMENCER ↻</button></section>
+<div class="bottom"><span>◆</span> UN SAUT À LA FOIS <span class="bottom-right">NEON RUSH · 2026</span></div>
+</main><script type="module" src="./src/main.js"></script>
+</body></html>
