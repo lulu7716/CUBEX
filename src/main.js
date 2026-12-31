@@ -265,33 +265,11 @@ function addNeoFacade(building,{width,depth,height,accent,label}){
 // Façade traditionnelle, sans éléments holographiques.
 
 
- // Pavillons organiques : silhouettes elliptiques, coques bombées et portiques courbes.
- const podShell=(group,{radiusX,radiusZ,height,accent})=>{
-  const shellMat=new THREE.MeshPhysicalMaterial({color:0xf5ead9,metalness:.32,roughness:.24,clearcoat:1,clearcoatRoughness:.12});
-  const glassMat=new THREE.MeshPhysicalMaterial({color:accent,metalness:.12,roughness:.16,transparent:true,opacity:.3,emissive:accent,emissiveIntensity:.38,clearcoat:1});
-  const trimMat=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.38,metalness:.42,roughness:.28});
-  const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radiusX*.76,0),new THREE.Vector2(radiusX*.94,.28),new THREE.Vector2(radiusX,height*.55),new THREE.Vector2(radiusX*.88,height*.83),new THREE.Vector2(radiusX*.62,height),new THREE.Vector2(0,height*1.04)];
-  const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,64),shellMat);shell.scale.z=radiusZ/radiusX;shell.position.y=.12;shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
-  const canopy=new THREE.Mesh(new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2),shellMat);
-  canopy.scale.set(radiusX*.94,height*.34,radiusZ*.94);canopy.position.y=height*.77;group.add(canopy);
-  for(let n=0;n<12;n++){
-   const a=n*Math.PI/6;
-   const rib=new THREE.Mesh(new THREE.TorusGeometry(1,.075,8,48,Math.PI*.82),trimMat);
-   rib.rotation.set(Math.PI/2,0,a);rib.scale.set(radiusX*.97,height*.56,radiusZ*.97);rib.position.y=height*.36;group.add(rib);
-   const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,height*.62,.18),trimMat);
-   fin.position.set(Math.cos(a)*radiusX*.92,height*.34,Math.sin(a)*radiusZ*.92);fin.lookAt(fin.position.x*1.5,fin.position.y,fin.position.z*1.5);group.add(fin);
-  }
-  const portal=new THREE.Mesh(new THREE.TorusGeometry(1.48,.16,12,64),trimMat);portal.scale.set(1.2,1.52,1);portal.position.set(0,1.55,radiusZ*.92);group.add(portal);
-  const windowBand=new THREE.Mesh(new THREE.SphereGeometry(1,48,12,0,Math.PI*2,.18,.72),glassMat);windowBand.scale.set(radiusX*.96,height*.62,radiusZ*.96);windowBand.position.y=height*.38;group.add(windowBand);
-  const glow=new THREE.PointLight(accent,26,24);glow.position.set(0,height*.6,radiusZ*.65);group.add(glow);
- };
- cabinWalls.forEach(w=>w.visible=false);cabinRoof.visible=false;cabinDoor.visible=false;
- podShell(cabin,{radiusX:5.25,radiusZ:4.15,height:5.25,accent:0x57f4e4});
- for(const o of [chaletBase,chaletBack,chaletRoof])o.visible=false;
- for(const o of chalet.children){if(o.geometry?.type==='BoxGeometry'&&o!==barCounter&&o!==counterTop&&o!==counterStrip&&o!==shelf&&o!==barSign&&o.position.y>1.8)o.visible=false;}
- podShell(chalet,{radiusX:7.15,radiusZ:5.55,height:6.25,accent:0xff8eaa});
-
-
+  // Bâtiments classiques : murs, fenêtres et toits visibles.
+  cabinWalls.forEach(w=>w.visible=true);cabinRoof.visible=true;cabinDoor.visible=true;
+  chaletBase.visible=true;chaletBack.visible=true;chaletRoof.visible=true;
+  for(const o of chalet.children){if(o.geometry?.type==='BoxGeometry')o.visible=true;}
+  
 const boutiqueBuilding=new THREE.Group();boutiqueBuilding.visible=false;
 const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);toysBuilding.visible=false;
 
