@@ -113,6 +113,33 @@ try {
   await page.locator('#streakOpen').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
 
+  // Vérifie aussi les commandes du salon sur une vraie taille d'écran mobile.
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  mobile.on('pageerror', error => pageErrors.push(error.message));
+  await mobile.goto('http://127.0.0.1:4173/?test=1', { waitUntil: 'domcontentloaded' });
+  await mobile.waitForFunction(() => Boolean(window.__CUBEX_TEST__));
+  await mobile.waitForTimeout(900);
+  const lobbyControls = mobile.locator('#lobbyTouchControls');
+  if (!(await lobbyControls.isVisible())) throw new Error('Les commandes tactiles du salon ne sont pas visibles sur mobile');
+  const start = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+  const forwardButton = mobile.locator('[data-lobby-key="KeyW"]');
+  const forwardBox = await forwardButton.boundingBox();
+  await mobile.mouse.move(forwardBox.x + forwardBox.width / 2, forwardBox.y + forwardBox.height / 2);
+  await mobile.mouse.down();
+  await mobile.waitForTimeout(500);
+  await mobile.mouse.up();
+  const afterMove = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+  if (afterMove.z >= start.z - 1) throw new Error('La flèche tactile ne fait pas avancer le personnage : ' + JSON.stringify({start,afterMove}));
+  const jumpButton = mobile.locator('#lobbyJump');
+  const jumpBox = await jumpButton.boundingBox();
+  await mobile.mouse.move(jumpBox.x + jumpBox.width / 2, jumpBox.y + jumpBox.height / 2);
+  await mobile.mouse.down();
+  await mobile.waitForTimeout(180);
+  await mobile.mouse.up();
+  const afterJump = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+  if (afterJump.y < 0.25) throw new Error('Le bouton tactile SAUT ne fait pas décoller le personnage : ' + JSON.stringify(afterJump));
+  await mobile.close();
+
   if (pageErrors.length) throw new Error('Erreur JavaScript navigateur : ' + pageErrors.join(' | '));
   console.log('Bot navigateur : menus, fermeture, bouton JOUER et récompense quotidienne validés.');
 } finally {
