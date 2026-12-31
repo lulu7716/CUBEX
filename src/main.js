@@ -63,7 +63,7 @@ if(new URLSearchParams(location.search).has('test')){
   getSecretState:()=>({doorOpen:secretDoorOpen,skinUnlocked:secretSkinUnlocked}),
   getDrinkDiagnostics:()=>({visible:drinkCup.visible,active:performance.now()<drinkUntil,drink:servedDrinkName,armRotation:armPivots[1].rotation.x}),
   getSkinDiagnostics:()=>({owned:[...ownedSkins],equipped:selectedSkin,secretRevealed:secretSkinUnlocked,coins:starCount}),
-  getLobbyLandmarks:()=>({stairs:treehouseStairs.length,boutique:Boolean(boutiqueBuilding),toys:Boolean(toysBuilding),wheelRotation:ferrisWheel.rotation.z}),
+  getLobbyLandmarks:()=>({stairs:treehouseStairs.length,boutique:Boolean(boutiqueBuilding),toys:Boolean(toysBuilding),treehouseZ:treehouse.position.z,wheelRotation:ferrisWheel.rotation.z}),
   getSecretDiagnostics:()=>{const prompt=document.querySelector('#secretInteract');return {lobbyMode,player:{x:player.position.x,z:player.position.z},bush:{x:secretBush.position.x,z:secretBush.position.z},distance:Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z),plush:{x:secretPassage.position.x+plush.position.x,z:secretPassage.position.z+plush.position.z},plushDistance:Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z)),promptVisible:Boolean(prompt&&!prompt.classList.contains('hidden')&&getComputedStyle(prompt).display!=='none'),promptClass:prompt?.className,skinUnlocked:secretSkinUnlocked,doorOpen:secretDoorOpen};}
  })});
 }
