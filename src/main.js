@@ -14,9 +14,10 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xa9d7ff,0x18203c,2.1));
-const sun=new THREE.DirectionalLight(0xffffff,2.4);
-sun.position.set(-12,22,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+scene.background=new THREE.Color(0x9bc9e8);
+scene.add(new THREE.HemisphereLight(0xdff4ff,0x718a75,2.6));
+const sun=new THREE.DirectionalLight(0xfff1d2,3.1);
+sun.position.set(-12,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const fill=new THREE.PointLight(0x35dcca,28,38);fill.position.set(0,8,0);scene.add(fill);
 const mat=(color,roughness=.58,metalness=.12)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function box(x,y,z,sx,sy,sz,color,emissive=0){
@@ -135,12 +136,13 @@ skyStarsGeometry.setAttribute('position',new THREE.Float32BufferAttribute(skySta
 const skyStars=new THREE.Points(skyStarsGeometry,new THREE.PointsMaterial({color:0xc9e6ff,size:.14,transparent:true,opacity:.82,sizeAttenuation:true}));
 lobbyGroup.add(skyStars);
 const lobbyMoon=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,18),new THREE.MeshStandardMaterial({color:0xd9eaff,emissive:0x789bc9,emissiveIntensity:.75,roughness:.7}));
-lobbyMoon.position.set(-25,25,-32);lobbyGroup.add(lobbyMoon);
-const moonGlow=new THREE.PointLight(0x9bbdff,18,42);moonGlow.position.set(-25,24,-29);lobbyGroup.add(moonGlow);
-const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x18334b));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
-const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x527b91));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
+lobbyMoon.position.set(-25,25,-32);lobbyMoon.visible=false;lobbyGroup.add(lobbyMoon);
+const moonGlow=new THREE.PointLight(0x9bbdff,18,42);moonGlow.position.set(-25,24,-29);moonGlow.visible=false;lobbyGroup.add(moonGlow);
+skyStars.visible=false;
+const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x8db6c9));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
+const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0xc5d5d9));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
 const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
-const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x28556a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x6f9eaa));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
 for(let i=0;i<5;i++){const a=i*2.399,rad=25+(i%3)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.68+(i%2)*.1);}
 for(let i=0;i<6;i++){const a=i*Math.PI/3,flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*10,.2,Math.sin(a)*10);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
@@ -252,7 +254,7 @@ function makeLobbyShop(x,z,label,accent){
  return group;
 }
 const boutiqueBuilding=makeLobbyShop(-15.5,14.2,'MAISON',0x69e8dc);
-const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);
+const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);toysBuilding.visible=false;
 
 const treehouse=new THREE.Group();treehouse.position.set(16.5,0,21.4);lobbyGroup.add(treehouse);
 const treehouseTrunk=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.45,9,10),lobbyMaterial(0x765039));treehouseTrunk.position.set(0,4.1,-.25);treehouseTrunk.castShadow=true;treehouse.add(treehouseTrunk);
