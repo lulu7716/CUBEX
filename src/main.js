@@ -233,7 +233,7 @@ function makeLobbyShop(x,z,label,accent){
  return group;
 }
 const boutiqueBuilding=makeLobbyShop(-15.5,14.2,'BOUTIQUE',0x69e8dc);
-const toysBuilding=makeLobbyShop(16.3,13.3,'JOUETS',0xffc56d);
+const toysBuilding=makeLobbyShop(16.3,13.3,'BOUTIQUE',0xffc56d);
 
 const treehouse=new THREE.Group();treehouse.position.set(16.5,0,21.4);lobbyGroup.add(treehouse);
 const treehouseTrunk=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.45,9,10),lobbyMaterial(0x765039));treehouseTrunk.position.set(0,4.1,-.25);treehouseTrunk.castShadow=true;treehouse.add(treehouseTrunk);
