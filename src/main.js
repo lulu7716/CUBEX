@@ -488,7 +488,8 @@ const chatPseudoKey='cubex-chat-pseudo-v1';
 let chatPseudo='JOUEUR';
 try{chatPseudo=(localStorage.getItem(chatPseudoKey)||'JOUEUR').trim().slice(0,16)||'JOUEUR';}catch{}
 const chatPseudoLabel=document.querySelector('#chatPseudo');
-if(chatPseudoLabel)chatPseudoLabel.textContent=chatPseudo;\n drawPlayerName(chatPseudo);
+if(chatPseudoLabel)chatPseudoLabel.textContent=chatPseudo;
+drawPlayerName(chatPseudo);
 document.querySelector('#chatName')?.addEventListener('click',()=>{
  const entered=window.prompt('Choisis ton pseudo (16 caractères maximum) :',chatPseudo);
  if(entered===null)return;
