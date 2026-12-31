@@ -8,7 +8,7 @@ const checks = [
  ['salon 3D explorable au démarrage', /const lobbyGroup=new THREE.Group\(\)/.test(js) && /const fountain=new THREE.Group\(\)/.test(js) && /function lobbyTree\(/.test(js)],
  ['personnage déplacé entre salon et arène', /lobbyGroup.add\(player\)/.test(js) && /arenaGroup.add\(player\)/.test(js)],
  ['déplacement et saut dans le salon', /if\(lobbyMode\)\{[\s\S]*player\.position\.x=clamp\(player\.position\.x\+dir\.x\*dt\*8/.test(js) && /velocityY=7\.2/.test(js)],
- ['récompense quotidienne locale sans ticket payant', /const ticketKey='cubex-wheel-day'/.test(js) && /spinButton.addEventListener\('click'/.test(js)],
+ ['bonus quotidien fixe et garanti', /const dailyBonusKey='cubex-daily-bonus-day'/.test(js) && /starCount\+=50/.test(js) && /spinButton.addEventListener\('click'/.test(js)],
  ['messages du chat ajoutés sans HTML dynamique', /line\.append\(author,document\.createTextNode\(' '\+value\)\)/.test(js)],
  ['placement des rampes avec rectangles orientés', /function rectsOverlap\(a,b,padding=\.12\)[\s\S]*const axes=\[[\s\S]*function rampFootprint\(ramp\)[\s\S]*angle:ramp\.group\.rotation\.y/.test(js) && /canPlacePiece\(pos\.x,pos\.z,halfX,halfZ,type==='ramp'\?yaw:0\)/.test(js)],
  ['collision précise des coins des obstacles mobiles', /const closestX=clamp\(player\.position\.x,hx-half,hx\+half\)/.test(js) && /distanceSq>=PLAYER_RADIUS\*PLAYER_RADIUS/.test(js) && /const nearest=Math\.min\(toLeft,toRight,toBack,toFront\)/.test(js)],
