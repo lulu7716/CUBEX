@@ -109,7 +109,7 @@ function drawBlob(b,time){
  const grad=ctx.createRadialGradient(-r*.34,-r*.42,r*.04,0,0,r*1.35);
  grad.addColorStop(0,'#fff9ff');grad.addColorStop(.12,rgba(b.c,1));grad.addColorStop(.62,rgba(b.c,.96));grad.addColorStop(1,rgba(b.c,.58));
  ctx.fillStyle=grad;ctx.beginPath();
- for(let i=0;i<=100;i++){const a=i/100*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a);const super=(Math.pow(Math.abs(cs),2.8)+Math.pow(Math.abs(sn),2.8))**(-1/2.8);const scallop=1+.035*Math.cos(a*12+b.phase);const x=cs*r*super*scallop,y=sn*r*.78*super*scallop;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+ for(let i=0;i<=100;i++){const a=i/100*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a);const shape=(Math.pow(Math.abs(cs),2.8)+Math.pow(Math.abs(sn),2.8))**(-1/2.8);const scallop=1+.035*Math.cos(a*12+b.phase);const x=cs*r*shape*scallop,y=sn*r*.78*shape*scallop;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
  ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff9ff9c';ctx.lineWidth=Math.max(1.5,r*.035);ctx.stroke();
  ctx.setLineDash([3,5]);ctx.strokeStyle='#fff8ff99';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,r*.78,r*.59,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
  ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.ellipse(-r*.28,-r*.34,r*.24,r*.105,-.5,0,Math.PI*2);ctx.fill();
