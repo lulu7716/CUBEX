@@ -372,7 +372,7 @@ const equippedSkinKey='cubex-equipped-skin-v1';
 const skinPrices=[0,100,200,300,400,500,600,700,800,3000];
 let ownedSkins=new Set([0]);
 try{const stored=JSON.parse(localStorage.getItem(ownedSkinsKey)||'[0]');if(Array.isArray(stored))stored.forEach(i=>{if(Number.isInteger(i)&&i>=0&&i<=8)ownedSkins.add(i);});}catch{}
-let selectedSkin=0;
+selectedSkin=0;
 try{const saved=Number(localStorage.getItem(equippedSkinKey));if(ownedSkins.has(saved))selectedSkin=saved;}catch{}
 const persistOwnedSkins=()=>{try{localStorage.setItem(ownedSkinsKey,JSON.stringify([...ownedSkins]));}catch{}};
 const persistEquippedSkin=()=>{try{localStorage.setItem(equippedSkinKey,String(selectedSkin));}catch{}};
@@ -457,7 +457,7 @@ function renderShop(){
   const swatch=document.createElement('div');swatch.className='skin-swatch';swatch.style.backgroundColor='#'+palette.shirt.toString(16).padStart(6,'0');
   const name=document.createElement('b');name.textContent=palette.name;
   const detail=document.createElement('small');detail.textContent=index===0?'Skin de départ':index===9?'Skin secret révélé':'Apparence permanente';
-  const action=document.createElement('button');const owned=ownedSkins.has(index);
+  const action=document.createElement('button');action.dataset.skinBuy=String(index);const owned=ownedSkins.has(index);
   action.textContent=owned?(selectedSkin===index?'ÉQUIPÉ':'DÉJÀ DÉBLOQUÉ'):skinPrices[index].toLocaleString('fr-FR')+' ✦ · DÉBLOQUER';
   action.disabled=owned;
   action.addEventListener('click',()=>{
