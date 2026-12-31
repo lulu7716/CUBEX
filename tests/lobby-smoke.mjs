@@ -100,12 +100,35 @@ try {
   if (!(await page.locator('#secretNotice').textContent()).includes('GARDIEN DE LA PELUCHE')) {
     throw new Error('La peluche ne débloque pas le skin secret');
   }
-  if (await page.locator('[data-lobby-skin="9"]').isDisabled()) {
-    throw new Error('Le skin secret reste verrouillé après découverte');
+  if (!(await page.locator('#secretNotice').textContent()).includes('3 000 étoiles')) {
+    throw new Error('Le secret doit révéler le skin rare à 3 000 étoiles');
   }
-  await openAndClose('#shopOpen', '#shopPanel', '#shopBack', 'Boutique');
-  await openAndClose('#skinsOpen', '#skinsPanel', '#skinsBack', 'Skins');
-  await openAndClose('#wheelOpen', '#wheelPanel', '#wheelBack', 'Roue quotidienne');
+  await page.evaluate(() => localStorage.setItem('cubex-stars-v1', '3100'));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__CUBEX_TEST__));
+  await page.locator('#shopOpen').click();
+  await expectVisible('#shopPanel', 'Boutique');
+  if (!(await page.locator('[data-skin-buy="9"]').count())) throw new Error('Le skin secret révélé est absent de la boutique');
+  await page.locator('[data-skin-buy="9"]').click();
+  let skinState = await page.evaluate(() => window.__CUBEX_TEST__.getSkinDiagnostics());
+  if (!skinState.owned.includes(9) || skinState.coins !== 100) throw new Error('Le skin secret doit coûter 3 000 étoiles : ' + JSON.stringify(skinState));
+  await page.locator('[data-skin-buy="1"]').click();
+  skinState = await page.evaluate(() => window.__CUBEX_TEST__.getSkinDiagnostics());
+  if (!skinState.owned.includes(1) || skinState.coins !== 0) throw new Error('L’achat du skin NÉON doit débiter 100 étoiles : ' + JSON.stringify(skinState));
+  await page.locator('#shopBack').click();
+  await page.locator('#skinsOpen').click();
+  await expectVisible('#skinsPanel', 'Skins');
+  await page.locator('[data-lobby-skin="1"]').click();
+  skinState = await page.evaluate(() => window.__CUBEX_TEST__.getSkinDiagnostics());
+  if (skinState.equipped !== 1) throw new Error('Le skin acheté doit pouvoir être équipé');
+  await page.locator('#skinsBack').click();
+  await openAndClose('#wheelOpen', '#wheelPanel', '#wheelBack', 'Bonus quotidien');
+  await page.locator('#wheelOpen').click();
+  await page.locator('#spinWheel').click();
+  const bonusState = await page.evaluate(() => window.__CUBEX_TEST__.getSkinDiagnostics());
+  if (bonusState.coins !== 50) throw new Error('Le bonus quotidien doit toujours donner 50 étoiles : ' + JSON.stringify(bonusState));
+  if (!(await page.locator('#spinWheel').isDisabled())) throw new Error('Le bonus quotidien peut être récupéré deux fois');
+  await page.locator('#wheelBack').click();
   await openAndClose('#streakOpen', '#streakPanel', '#streakBack', 'Série quotidienne');
 
   await page.locator('#streakOpen').click();
@@ -114,6 +137,9 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(expected => (document.querySelector('#chatPseudo')?.textContent || '').trim() === expected, initialPseudo, { timeout: 10000 });
   if ((await page.locator('#chatPseudo').textContent()).trim() !== initialPseudo) throw new Error('Le pseudo automatique doit être conservé sans compte');
+  skinState = await page.evaluate(() => window.__CUBEX_TEST__.getSkinDiagnostics());
+  if (!skinState.owned.includes(9) || !skinState.owned.includes(1) || skinState.equipped !== 1) throw new Error('Les skins achetés et équipés doivent être conservés après rechargement : ' + JSON.stringify(skinState));
+  if (skinState.coins !== 75) throw new Error('Le solde doit conserver le bonus quotidien et la série : ' + JSON.stringify(skinState));
   await page.locator('#streakOpen').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
 
