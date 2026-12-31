@@ -203,7 +203,7 @@ function makeLobbySign(parent,label,accent,width=4.8){
  const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,1.2),new THREE.MeshBasicMaterial({map:texture,transparent:true}));
  panel.position.set(0,3.45,3.18);parent.add(panel);return panel;
 }
-const barSignText=makeLobbySign(chalet,'BAR CUBEX',0x22bdb5,4.2);barSignText.position.set(0,4.15,4.58);
+const barSignText=makeLobbySign(chalet,'BAR CUBEX',0x22bdb5,4.2);barSignText.position.set(0,4.15,4.68);
 function makeLobbyShop(x,z,label,accent){
  const group=new THREE.Group();group.position.set(x,0,z);lobbyGroup.add(group);
  const frame=lobbyMaterial(0x263e5a);frame.metalness=.42;frame.roughness=.38;
