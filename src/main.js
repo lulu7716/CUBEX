@@ -504,6 +504,7 @@ document.querySelector('#chatName')?.addEventListener('click',()=>{
  if(!clean){window.alert('Le pseudo ne peut pas être vide.');return;}
  chatPseudo=clean;
  if(chatPseudoLabel)chatPseudoLabel.textContent=chatPseudo;
+ drawPlayerName(chatPseudo);
  try{localStorage.setItem(chatPseudoKey,chatPseudo);}catch{}
 });
 document.querySelector('#chatForm').addEventListener('submit',event=>{
