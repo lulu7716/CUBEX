@@ -18,3 +18,55 @@
 .bubble-mode[aria-pressed="true"]{border-color:#85e6d188;background:#7de3d51c}
 .bubble-mode[aria-pressed="true"] b{color:#8cf0d8}
 @media(max-width:760px){.toolbox{max-height:48vh;overflow-y:auto}.flavor-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:7px 0}.flavor{justify-content:center;padding:6px 2px;font-size:7px}.flavor i{width:9px;height:9px}.bubble-options{display:none}.tool-divider{margin:7px 0}}
+
+/* SQUISHY FLOW — calming sensory studio redesign */
+:root{color-scheme:dark}
+.app{background:radial-gradient(ellipse at 48% 43%,#4a3e68 0%,#302849 48%,#211c35 100%)}
+.app:before{content:"";position:absolute;inset:82px 285px 0 0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 48% 54%,#bca8ff0b,transparent 55%),radial-gradient(ellipse at 20% 85%,#ffb9d20b,transparent 38%)}
+.grain{opacity:.075}
+.topbar{height:76px;padding:17px 30px;background:linear-gradient(180deg,#211c35f2,#211c3500);border-bottom-color:#ffffff12}
+.brand{font-size:16px;letter-spacing:1.9px}.brand-mark{border-radius:15px;background:linear-gradient(145deg,#ffc0d9,#b6a2ff 68%,#85e8d8);color:#322746;box-shadow:0 7px 25px #c19bff38}
+.brand small{color:#c0b5d6;letter-spacing:2.2px}
+.top-note{padding:10px 15px;border:1px solid #ffffff12;border-radius:30px;background:#ffffff08;color:#d9d0eb;font-size:8px}
+.top-tools{gap:7px}.top-action,.icon-btn{background:#ffffff0b;border-color:#ffffff20;border-radius:13px;transition:transform .2s,background .2s}.top-action:hover,.icon-btn:hover{transform:translateY(-2px);background:#ffffff18}
+.intro{top:105px;width:min(690px,calc(100% - 360px))}
+.eyebrow{color:#d9b8e9;letter-spacing:3px;font-size:8px}
+.intro h1{font-size:clamp(31px,4.2vw,52px);letter-spacing:-2.3px}
+.intro h1 span{background:linear-gradient(90deg,#ffb5d2,#c4b5ff,#9ce9d9);background-clip:text;-webkit-background-clip:text}
+.subtitle{color:#d1c8df;font-size:12px;letter-spacing:.1px}
+.toolbox{right:25px;top:50%;transform:translateY(-43%);width:250px;padding:18px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(155deg,#403654f2,#29243cf2);box-shadow:0 22px 65px #100d205e,inset 0 1px #ffffff18;backdrop-filter:blur(22px)}
+.tool-head{font-size:8px;letter-spacing:1.5px}.live-dot{font-size:7px;color:#a8f0d9}
+.swatches{gap:11px;margin:17px 0 14px}.swatch{width:27px;height:27px;border:2px solid #ffffff48;box-shadow:0 4px 12px #100d2866,inset 0 1px #ffffff55}
+.swatch.active{outline:2px solid #fff;outline-offset:3px}
+.tool-divider{background:#ffffff1a;margin:13px 0}
+.tool-label,.size-control label{font-size:8px;color:#c5b8d9;letter-spacing:1.7px}
+.flavor-list{gap:6px;margin:10px 0 13px}
+.flavor{justify-content:flex-start;padding:7px 6px;border-color:#ffffff13;background:#ffffff08;border-radius:10px;color:#e5d9ee;font-size:8px}
+.flavor i{width:12px;height:12px;box-shadow:0 0 10px color-mix(in srgb,var(--flavor),transparent 30%),inset 0 1px #ffffffaa}
+.flavor.active{border-color:#f5c5dfaa;background:#f6c4e51d;box-shadow:inset 0 1px #ffffff20}
+.bubble-mode{border-radius:11px;background:#ffffff0a;border-color:#ffffff20;padding:9px 10px}
+.mode-list{gap:7px}
+.mode{padding:10px 9px;border-radius:13px;background:#ffffff07;border-color:#ffffff0b;gap:10px}
+.mode.active{border-color:#d6baff6b;background:linear-gradient(100deg,#b99bff25,#ffb9d21a);box-shadow:inset 0 1px #ffffff14}
+.mode-icon{width:32px;height:32px;border-radius:11px;background:#ffffff12;color:#f1d8f0}
+.mode b{font-size:10px;letter-spacing:.1px}.mode small{font-size:8px;color:#c0b5d2}
+.mode-check{color:#b8f0dc}
+.size-control{margin-top:15px}.size-control input{accent-color:#e4b7df}
+.clear-btn{height:37px;border-radius:12px;background:#ffffff08;border-color:#ffffff20;color:#ddd2eb}
+.canvas-hint{left:32px;bottom:43px}.hint-pointer{border-radius:14px;background:#ffffff0c;border-color:#ffffff20;color:#f7c7df}
+.canvas-hint b{letter-spacing:1.7px}.canvas-hint small{color:#c1b6d2}
+.bottom-tip{color:#c1b5d3;font-size:8px;letter-spacing:1.2px}
+.toast{border-color:#ffffff30;background:#302744f2;box-shadow:0 10px 35px #0e0b1c66}
+footer{color:#9e94b4}
+@media(max-width:760px){
+ .app:before{inset:68px 0 0}
+ .topbar{height:66px;padding:11px 13px}.brand{font-size:13px}.brand-mark{width:32px;height:32px}
+ .intro{top:82px;width:calc(100% - 28px)}.intro h1{font-size:clamp(27px,7vw,37px)}
+ .subtitle{font-size:10px;max-width:380px}
+ .toolbox{left:10px;right:10px;bottom:10px;max-height:53vh;padding:11px 12px;border-radius:19px;background:linear-gradient(155deg,#403654f5,#29243cf5)}
+ .tool-head{font-size:7px}.swatches{gap:8px;right:10px;top:8px}.swatch{width:19px;height:19px}
+ .tool-divider{margin:8px 0}.flavor-list{gap:3px;margin:6px 0}.flavor{font-size:7px;padding:5px 2px;justify-content:center}.flavor i{width:8px;height:8px}
+ .mode{min-height:62px;border-radius:11px}.mode.active{background:linear-gradient(100deg,#b99bff2c,#ffb9d222)}
+ .canvas-hint{left:13px;bottom:calc(53vh + 18px)}.bottom-tip{bottom:calc(53vh + 3px);font-size:6px;letter-spacing:.7px}
+}
+@media(max-height:700px) and (min-width:761px){.toolbox{padding:13px}.flavor-list{margin:6px 0}.flavor{padding:5px}.mode{padding:7px}.intro{top:88px}}
