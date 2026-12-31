@@ -45,10 +45,10 @@ try {
 
   // Parcours réel du joueur jusqu’à la porte cachée, puis dans le tunnel jusqu’à la peluche.
   await page.keyboard.down('w');
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(3350);
   await page.keyboard.up('w');
   await page.keyboard.down('a');
-  await page.waitForTimeout(2350);
+  await page.waitForTimeout(2400);
   await page.keyboard.up('a');
   await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
   await page.keyboard.press('e');
