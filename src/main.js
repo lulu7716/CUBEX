@@ -818,7 +818,7 @@ function animate(now){
   let lobbyFloor=0;
   const stairX=Math.abs(player.position.x-treehouse.position.x),stairZ=player.position.z-treehouse.position.z;
   if(stairX<=1.62&&stairZ>=.1&&stairZ<=8.55){const stepIndex=clamp(Math.floor((8.55-stairZ)/.9),0,8);lobbyFloor=Math.max(lobbyFloor,(stepIndex+1)*.5);}
-  if(stairX<=3.75&&Math.abs(stairZ)<=3.25)lobbyFloor=Math.max(lobbyFloor,4.475);
+  if(stairX<=3.75&&stairZ>=-.25&&stairZ<=.95)lobbyFloor=Math.max(lobbyFloor,4.475);
   if(player.position.y<=lobbyFloor){player.position.y=lobbyFloor;velocityY=0;grounded=true;}else grounded=false;
  }
  if(started&&!ended&&!paused){
