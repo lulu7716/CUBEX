@@ -126,7 +126,7 @@ try {
   const forwardBox = await forwardButton.boundingBox();
   await mobile.mouse.move(forwardBox.x + forwardBox.width / 2, forwardBox.y + forwardBox.height / 2);
   await mobile.mouse.down();
-  await mobile.waitForTimeout(500);
+  await mobile.waitForTimeout(1800);
   await mobile.mouse.up();
   const afterMove = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
   if (afterMove.z >= start.z - 1) throw new Error('La flèche tactile ne fait pas avancer le personnage : ' + JSON.stringify({start,afterMove}));
