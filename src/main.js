@@ -494,8 +494,15 @@ claimStreak.addEventListener('click',()=>{
 });
 
 const chatPseudoKey='cubex-chat-pseudo-v1';
-let chatPseudo='JOUEUR';
-try{chatPseudo=(localStorage.getItem(chatPseudoKey)||'JOUEUR').trim().slice(0,16)||'JOUEUR';}catch{}
+const pseudoAdjectives=['Cosmique','Biscuit','Turbo','Pixel','Galactique','Pistache','Fantôme','Zigzag','Météore','Patate'];
+const pseudoNouns=['Pookie','Cornichon','Lama','Chaussette','Dragon','Nouille','Pingouin','Comète','Patapouf','Robot'];
+const makeRandomPseudo=()=>pseudoAdjectives[Math.floor(Math.random()*pseudoAdjectives.length)]+pseudoNouns[Math.floor(Math.random()*pseudoNouns.length)]+Math.floor(10+Math.random()*90);
+let chatPseudo=makeRandomPseudo();
+try{
+ const savedPseudo=localStorage.getItem(chatPseudoKey);
+ if(savedPseudo&&savedPseudo.trim())chatPseudo=savedPseudo.trim().slice(0,16);
+ else localStorage.setItem(chatPseudoKey,chatPseudo);
+}catch{}
 const chatPseudoLabel=document.querySelector('#chatPseudo');
 if(chatPseudoLabel)chatPseudoLabel.textContent=chatPseudo;
 drawPlayerName(chatPseudo);
