@@ -27,8 +27,9 @@ try {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:4173/?test=1', { waitUntil: 'domcontentloaded' });
   await page.locator('#shopOpen').waitFor();
+  await page.waitForFunction(() => Boolean(window.__CUBEX_TEST__));
   await page.waitForTimeout(1200);
 
   const expectVisible = async (selector, label) => {
@@ -43,8 +44,8 @@ try {
 
   if (!(await page.locator('#playOpen').isDisabled())) throw new Error('Le bouton JOUER doit rester désactivé');
 
-  // Parcours réel du joueur jusqu’à la porte cachée, puis dans le tunnel jusqu’à la peluche.
-  // Contourner le chalet par le côté sud : le mur ouest bloque l'accès direct.
+  // Déplacement continu au clavier, avec contrôle des coordonnées réelles du personnage.
+  await page.locator('#game canvas').click({ position: { x: 10, y: 10 } });
   await page.keyboard.down('w');
   await page.waitForTimeout(4500);
   await page.keyboard.up('w');
@@ -54,6 +55,10 @@ try {
   await page.keyboard.down('s');
   await page.waitForTimeout(1150);
   await page.keyboard.up('s');
+  const approach = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+  if (Math.hypot(approach.x + 19.25, approach.z + 13.9) >= 2.8) {
+    throw new Error('Le déplacement clavier n’atteint pas le buisson secret : ' + JSON.stringify(approach));
+  }
   await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
   await page.keyboard.press('e');
   if (!(await page.locator('#secretNotice').textContent()).includes('porte secrète s’ouvre')) {
