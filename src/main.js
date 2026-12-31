@@ -139,10 +139,10 @@ const lobbyMoon=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,18),new THREE.Mes
 lobbyMoon.position.set(-25,25,-32);lobbyMoon.visible=false;lobbyGroup.add(lobbyMoon);
 const moonGlow=new THREE.PointLight(0x9bbdff,18,42);moonGlow.position.set(-25,24,-29);moonGlow.visible=false;lobbyGroup.add(moonGlow);
 skyStars.visible=false;
-const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x8db6c9));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
-const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0xc5d5d9));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
-const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
-const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x6f9eaa));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
+const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x182b48));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
+const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x315675));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
+const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x244662));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x23445f));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
 for(let i=0;i<5;i++){const a=i*2.399,rad=25+(i%3)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.68+(i%2)*.1);}
 for(let i=0;i<6;i++){const a=i*Math.PI/3,flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*10,.2,Math.sin(a)*10);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
@@ -349,6 +349,21 @@ const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),new
 const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),new THREE.MeshStandardMaterial({color:0x3bc9d5,metalness:.3,roughness:.2,emissive:0x126a7b,emissiveIntensity:.4}));fountainWater.position.y=.75;fountain.add(fountainWater);
 const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),new THREE.MeshStandardMaterial({color:0x9bb9c8,metalness:.7,roughness:.24}));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
 const fountainOrb=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0x76fff0,emissive:0x27bba8,emissiveIntensity:1.5}));fountainOrb.position.y=2.9;fountain.add(fountainOrb);
+// Anneaux lumineux intégrés au sol : la place devient un véritable hub sci-fi.
+for(const [radius,tube,color] of [[5.15,.095,0x55e9e0],[6.05,.045,0x479cff],[8.6,.055,0x2b83bd]]){
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.82}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.075;fountain.add(ring);
+}
+const hubPylons=[];
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4,x=Math.cos(a)*11.8,z=-2+Math.sin(a)*11.8;
+ const pylon=new THREE.Group();pylon.position.set(x,0,z);lobbyGroup.add(pylon);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,3.8,6),new THREE.MeshStandardMaterial({color:0x172b49,metalness:.8,roughness:.22}));body.position.y=1.9;pylon.add(body);
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,24),new THREE.MeshBasicMaterial({color:i%2?0x58aaff:0x55e9e0}));band.rotation.x=Math.PI/2;band.position.y=2.65;pylon.add(band);
+ const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0x9afcf5,emissive:0x36d8d0,emissiveIntensity:1.6,metalness:.4}));cap.position.y=3.95;pylon.add(cap);
+ const light=new THREE.PointLight(i%2?0x58aaff:0x55e9e0,5,8);light.position.y=3.2;pylon.add(light);
+ hubPylons.push({group:pylon,phase:i*.7});
+}
 const fountainDrops=[];
 for(let i=0;i<12;i++){
  const drop=new THREE.Mesh(new THREE.SphereGeometry(.095+(i%3)*.025,8,6),new THREE.MeshStandardMaterial({color:0x9ffaff,emissive:0x36bccc,emissiveIntensity:.65,roughness:.2,metalness:.15}));
