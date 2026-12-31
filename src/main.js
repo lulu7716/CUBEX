@@ -61,6 +61,7 @@ if(new URLSearchParams(location.search).has('test')){
   getPlayerPosition:()=>({x:player.position.x,y:player.position.y,z:player.position.z}),
   getControlDiagnostics:()=>({lobbyMode,w:keys.has('KeyW'),a:keys.has('KeyA'),moving:isMoving,yaw,forward:{x:-Math.sin(yaw),z:-Math.cos(yaw)}}),
   getSecretState:()=>({doorOpen:secretDoorOpen,skinUnlocked:secretSkinUnlocked}),
+  getDrinkDiagnostics:()=>({visible:drinkCup.visible,active:performance.now()<drinkUntil,drink:servedDrinkName,armRotation:armPivots[1].rotation.x}),
   getSecretDiagnostics:()=>{const prompt=document.querySelector('#secretInteract');return {lobbyMode,player:{x:player.position.x,z:player.position.z},bush:{x:secretBush.position.x,z:secretBush.position.z},distance:Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z),plush:{x:secretPassage.position.x+plush.position.x,z:secretPassage.position.z+plush.position.z},plushDistance:Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z)),promptVisible:Boolean(prompt&&!prompt.classList.contains('hidden')&&getComputedStyle(prompt).display!=='none'),promptClass:prompt?.className,skinUnlocked:secretSkinUnlocked,doorOpen:secretDoorOpen};}
  })});
 }
@@ -97,6 +98,19 @@ for(const side of [-1,1]){
  robotPart(leg,new THREE.BoxGeometry(.32,.68,.34),pants,0,-.29,0);
  robotPart(leg,new THREE.BoxGeometry(.36,.2,.48),shoes,0,-.68,-.06);
 }
+// Gobelet virtuel servi au bar : il apparaît dans la main pendant l'animation.
+let drinkUntil=0;
+let servedDrinkName='';
+const drinkCup=new THREE.Group();
+const cupBody=new THREE.Mesh(new THREE.CylinderGeometry(.13,.105,.34,14,1,true),new THREE.MeshStandardMaterial({color:0x8be9ef,metalness:.18,roughness:.22,transparent:true,opacity:.88}));
+cupBody.position.y=-.98;drinkCup.add(cupBody);
+const cupBottom=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.035,14),new THREE.MeshStandardMaterial({color:0xd9fbff,metalness:.12,roughness:.25}));
+cupBottom.position.y=-1.16;drinkCup.add(cupBottom);
+const cupRim=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,8,18),new THREE.MeshStandardMaterial({color:0xe9ffff,metalness:.2,roughness:.2}));
+cupRim.rotation.x=Math.PI/2;cupRim.position.y=-.81;drinkCup.add(cupRim);
+const cupStraw=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.25,8),new THREE.MeshStandardMaterial({color:0xffd66e,roughness:.4}));
+cupStraw.position.set(.045,-.69,0);cupStraw.rotation.z=-.12;drinkCup.add(cupStraw);
+drinkCup.visible=false;armPivots[1].add(drinkCup);
 const playerRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,32),new THREE.MeshBasicMaterial({color:0x56f4d5}));playerRing.rotation.x=Math.PI/2;playerRing.position.y=.08;player.add(playerRing);
 
 const lobbyGroup=new THREE.Group();scene.add(lobbyGroup);
@@ -479,7 +493,13 @@ function renderStreak(){
 }
 streakOpen.addEventListener('click',()=>{closeLobbyPanels();streakPanel.classList.remove('hidden');renderStreak();});
 streakBack.addEventListener('click',()=>streakPanel.classList.add('hidden'));
-document.querySelectorAll('[data-drink]').forEach(button=>button.addEventListener('click',()=>{const price=Number(button.dataset.price);const status=document.querySelector('#barStatus');if(starCount<price){status.textContent='Pas assez de pièces pour cette boisson. Gagne des étoiles dans le jeu !';return;}starCount-=price;try{localStorage.setItem(starsKey,String(starCount));}catch{}status.textContent='🥤 '+button.dataset.drink+' commandé ! Bon rafraîchissement. Il te reste '+starCount+' ✦.';}));
+document.querySelectorAll('[data-drink]').forEach(button=>button.addEventListener('click',()=>{
+ const price=Number(button.dataset.price),status=document.querySelector('#barStatus');
+ if(starCount<price){status.textContent='Pas assez de pièces pour cette boisson. Gagne des étoiles dans le jeu !';return;}
+ starCount-=price;servedDrinkName=button.dataset.drink;drinkUntil=performance.now()+2600;
+ try{localStorage.setItem(starsKey,String(starCount));}catch{}
+ status.textContent='🥤 '+servedDrinkName+' servi ! Ton personnage le tient quelques instants. Il te reste '+starCount+' ✦.';
+}));
 claimStreak.addEventListener('click',()=>{
  if(claimedToday)return;
  const nextCount=daysSinceClaim===1?Math.max(0,streakData.count)+1:1;
@@ -673,7 +693,7 @@ function animate(now){
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
- walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
+ walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;const drinking=now<drinkUntil;armPivots[1].rotation.x=drinking?1.18:swing*.65;drinkCup.visible=drinking;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
  if(lobbyMode){
   const entranceX=secretBush.position.x,entranceZ=secretBush.position.z;
   const plushX=secretPassage.position.x+plush.position.x,plushZ=secretPassage.position.z+plush.position.z;
