@@ -505,6 +505,7 @@ const skinsPanel=document.querySelector('#skinsPanel');
 const streakPanel=document.querySelector('#streakPanel');
 const barPanel=document.querySelector('#barPanel');
 let lobbyMode=true;
+let treehouseDeckUnlocked=false;
 const closeLobbyPanels=()=>[modePanel,wheelPanel,shopPanel,skinsPanel,streakPanel,barPanel].forEach(panel=>panel.classList.add('hidden'));
 document.querySelector('#playOpen').addEventListener('click',()=>{closeLobbyPanels();modePanel.classList.remove('hidden');});
 document.querySelector('#modeBack').addEventListener('click',()=>modePanel.classList.add('hidden'));
@@ -831,7 +832,9 @@ function animate(now){
   let lobbyFloor=0;
   const stairX=Math.abs(player.position.x-treehouse.position.x),stairZ=player.position.z-treehouse.position.z;
   if(stairX<=1.62&&stairZ>=.1&&stairZ<=8.55){const stepIndex=clamp(Math.floor((8.55-stairZ)/.9),0,8);lobbyFloor=Math.max(lobbyFloor,(stepIndex+1)*.5);}
-  if(stairX<=3.75&&stairZ>=-3.25&&stairZ<=.95)lobbyFloor=Math.max(lobbyFloor,4.475);
+  if(stairX<=1.62&&stairZ>=.1&&stairZ<=.95)treehouseDeckUnlocked=true;
+  if(treehouseDeckUnlocked&&(stairX>3.75||stairZ< -3.25||stairZ>3.25))treehouseDeckUnlocked=false;
+  if(treehouseDeckUnlocked&&stairX<=3.75&&stairZ>=-3.25&&stairZ<=3.25)lobbyFloor=Math.max(lobbyFloor,4.475);
   if(player.position.y<=lobbyFloor){player.position.y=lobbyFloor;velocityY=0;grounded=true;}else grounded=false;
  }
  if(started&&!ended&&!paused){
