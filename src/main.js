@@ -83,14 +83,14 @@ function lobbyTree(x,z,scale=1){
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.32*scale,2.1*scale,7),lobbyMaterial(0x765039));
  trunk.position.set(x,1.05*scale,z);trunk.castShadow=true;lobbyGroup.add(trunk);
  for(let i=0;i<3;i++){
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.25-i*.12)*scale,1),lobbyMaterial([0x3e9b63,0x52ad70,0x34845a][i]));
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.25-i*.12)*scale,1),lobbyMaterial([0x267d79,0x369b91,0x236b70][i]));
   crown.position.set(x,(2.25+i*.55)*scale,z);crown.castShadow=true;lobbyGroup.add(crown);
  }
 }
-const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x559b68));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
-const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0xc9b58a));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
-const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0xc9b58a));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
-const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x79b77a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
+const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x18334b));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
+const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x527b91));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
+const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x28556a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
 for(let i=0;i<34;i++){const a=i*2.399,rad=18+(i%5)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.75+(i%3)*.13);}
 for(let i=0;i<16;i++){const a=i*Math.PI/8,flower=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*9.2,.24,Math.sin(a)*9.2);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
@@ -112,7 +112,7 @@ for(let i=0;i<8;i++){
  stone.position.set(Math.cos(a)*rad,.12,Math.sin(a)*rad);stone.scale.y=.55;stone.rotation.y=a;lobbyGroup.add(stone);
 }
 const cabin=new THREE.Group();cabin.position.set(-14,0,-13);lobbyGroup.add(cabin);
-const cabinWood=lobbyMaterial(0x9a6947);
+const cabinWood=new THREE.MeshStandardMaterial({color:0x344c68,metalness:.48,roughness:.38});
 const cabinWalls=[
  new THREE.Mesh(new THREE.BoxGeometry(9,4.2,.22),cabinWood),
  new THREE.Mesh(new THREE.BoxGeometry(9,4.2,.22),cabinWood),
@@ -123,11 +123,11 @@ const cabinWalls=[
 cabinWalls[0].position.set(0,2.1,3.39);cabinWalls[1].position.set(0,2.1,-3.39);cabinWalls[2].position.set(4.39,2.1,0);cabinWalls[3].position.set(-4.39,2.1,2.2);cabinWalls[4].position.set(-4.39,2.1,-2.2);
 cabinWalls.forEach(w=>{w.castShadow=true;w.receiveShadow=true;cabin.add(w);});
 const secretDoorPivot=new THREE.Group();secretDoorPivot.position.set(-4.48,0,-.9);cabin.add(secretDoorPivot);
-const secretDoor=new THREE.Mesh(new THREE.BoxGeometry(.14,2.45,1.65),lobbyMaterial(0x8e6245));secretDoor.position.set(0,1.23,.82);secretDoor.castShadow=true;secretDoorPivot.add(secretDoor);
+const secretDoor=new THREE.Mesh(new THREE.BoxGeometry(.14,2.45,1.65),new THREE.MeshStandardMaterial({color:0x314b65,metalness:.52,roughness:.34}));secretDoor.position.set(0,1.23,.82);secretDoor.castShadow=true;secretDoorPivot.add(secretDoor);
 const secretDoorHandle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),lobbyMaterial(0xd8b66d));secretDoorHandle.position.set(-.1,1.2,1.38);secretDoorPivot.add(secretDoorHandle);
 let secretDoorOpen=false;
-const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),lobbyMaterial(0x684b43));cabinRoof.rotation.y=Math.PI/4;cabinRoof.position.y=5.8;cabinRoof.castShadow=true;cabin.add(cabinRoof);
-const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),lobbyMaterial(0x49332b));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
+const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),new THREE.MeshStandardMaterial({color:0x263c59,metalness:.42,roughness:.4}));cabinRoof.rotation.y=Math.PI/4;cabinRoof.position.y=5.8;cabinRoof.castShadow=true;cabin.add(cabinRoof);
+const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),new THREE.MeshStandardMaterial({color:0x1b2c45,metalness:.55,roughness:.34}));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
 const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
 /* Passage physique derrière la petite porte camouflée sur le côté de la cabane. */
@@ -173,9 +173,9 @@ for(let i=0;i<6;i++){
  lobbyVisitors.push({group:visitor,angle,radius,phase:i*1.7,baseY:0});
 }
 const fountain=new THREE.Group();fountain.position.set(0,0,-2);lobbyGroup.add(fountain);
-const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),lobbyMaterial(0xd2dbe6));fountainBasin.position.y=.35;fountainBasin.castShadow=true;fountain.add(fountainBasin);
+const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),new THREE.MeshStandardMaterial({color:0x829eae,metalness:.62,roughness:.28}));fountainBasin.position.y=.35;fountainBasin.castShadow=true;fountain.add(fountainBasin);
 const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),new THREE.MeshStandardMaterial({color:0x3bc9d5,metalness:.3,roughness:.2,emissive:0x126a7b,emissiveIntensity:.4}));fountainWater.position.y=.75;fountain.add(fountainWater);
-const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),lobbyMaterial(0xe4e9ef));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
+const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),new THREE.MeshStandardMaterial({color:0x9bb9c8,metalness:.7,roughness:.24}));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
 const fountainOrb=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0x76fff0,emissive:0x27bba8,emissiveIntensity:1.5}));fountainOrb.position.y=2.9;fountain.add(fountainOrb);
 const fountainDrops=[];
 for(let i=0;i<12;i++){
