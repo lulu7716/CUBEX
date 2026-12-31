@@ -138,10 +138,14 @@ try {
   const jumpBox = await jumpButton.boundingBox();
   await mobile.mouse.move(jumpBox.x + jumpBox.width / 2, jumpBox.y + jumpBox.height / 2);
   await mobile.mouse.down();
-  await mobile.waitForTimeout(180);
-  await mobile.mouse.up();
-  const afterJump = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
-  if (afterJump.y < 0.25) throw new Error('Le bouton tactile SAUT ne fait pas décoller le personnage : ' + JSON.stringify(afterJump));
+  try {
+    await mobile.waitForFunction(() => window.__CUBEX_TEST__.getPlayerPosition().y > 0.25, null, { timeout: 2500 });
+  } catch {
+    const afterJump = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+    throw new Error('Le bouton tactile SAUT ne fait pas décoller le personnage : ' + JSON.stringify(afterJump));
+  } finally {
+    await mobile.mouse.up();
+  }
   await mobile.close();
 
   if (pageErrors.length) throw new Error('Erreur JavaScript navigateur : ' + pageErrors.join(' | '));
