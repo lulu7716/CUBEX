@@ -145,8 +145,8 @@ for(let i=0;i<5;i++){const a=i*2.399,rad=25+(i%3)*3;lobbyTree(Math.cos(a)*rad,Ma
 for(let i=0;i<6;i++){const a=i*Math.PI/3,flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*10,.2,Math.sin(a)*10);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
 const lobbyShrubs=[];
-for(let i=0;i<12;i++){
- const a=i*2.399,rad=12.5+(i%3)*1.15,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2,rad=14.2,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
  const shrub=new THREE.Group();shrub.position.set(x,0,z);
  const base=new THREE.Mesh(new THREE.IcosahedronGeometry(.72+(i%3)*.1,1),lobbyMaterial([0x397d50,0x478d55,0x568f62][i%3]));
  base.scale.set(1.25,.72,1);base.position.y=.48;base.castShadow=true;shrub.add(base);
@@ -156,8 +156,8 @@ for(let i=0;i<12;i++){
  }
  lobbyGroup.add(shrub);lobbyShrubs.push({group:shrub,phase:i*.7});
 }
-for(let i=0;i<8;i++){
- const a=i*2.399,rad=10.8+(i%2)*.7;
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2,rad=11.8;
  const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%3)*.045,0),lobbyMaterial(0xb6b9a2));
  stone.position.set(Math.cos(a)*rad,.12,Math.sin(a)*rad);stone.scale.y=.55;stone.rotation.y=a;lobbyGroup.add(stone);
 }
