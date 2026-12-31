@@ -181,6 +181,17 @@ try {
     const stairPosition = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
     throw new Error('Le personnage ne peut pas monter les marches de la cabane : ' + JSON.stringify(stairPosition));
   } finally { await page.keyboard.up('w'); }
+  await page.keyboard.down('s');
+  try {
+    await page.waitForFunction(() => {
+      const p = window.__CUBEX_TEST__.getPlayerPosition();
+      const place = window.__CUBEX_TEST__.getLobbyLandmarks();
+      return p.z > place.treehouseZ + 1.4 && p.y > 4.0;
+    }, null, { timeout: 5000 });
+  } catch {
+    const deckPosition = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+    throw new Error('Le personnage ne peut pas circuler sur la plateforme de la cabane : ' + JSON.stringify(deckPosition));
+  } finally { await page.keyboard.up('s'); }
 
   // Vérifie aussi les commandes du salon sur une vraie taille d'écran mobile.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
