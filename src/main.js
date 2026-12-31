@@ -383,7 +383,7 @@ const islandBase=new THREE.Mesh(new THREE.BoxGeometry(48,3.2,38),new THREE.MeshS
 islandBase.position.set(0,-1.85,0);islandBase.receiveShadow=true;lobbyGroup.add(islandBase);
 const islandEdge=new THREE.Mesh(new THREE.BoxGeometry(47.7,.28,37.7),new THREE.MeshStandardMaterial({color:0x9a8b7b,roughness:1}));
 islandEdge.position.set(0,-.12,0);islandEdge.receiveShadow=true;lobbyGroup.add(islandEdge);
-const stoneMaterials=[0xb9b8b2,0xc6c3bc,0xaead a5,0xd0cbc1].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+const stoneMaterials=[0xb9b8b2,0xc6c3bc,0xaeada5,0xd0cbc1].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
 for(let ix=0;ix<24;ix++)for(let iz=0;iz<19;iz++){
  const tile=new THREE.Mesh(new THREE.BoxGeometry(1.92,.12,1.92),stoneMaterials[(ix*7+iz*3)%stoneMaterials.length]);
  tile.position.set(-23.04+ix*2,-.01,-18.04+iz*2);tile.receiveShadow=true;lobbyGroup.add(tile);
