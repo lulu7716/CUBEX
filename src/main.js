@@ -93,6 +93,24 @@ const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0xc9b
 const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x79b77a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
 for(let i=0;i<34;i++){const a=i*2.399,rad=18+(i%5)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.75+(i%3)*.13);}
 for(let i=0;i<16;i++){const a=i*Math.PI/8,flower=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*9.2,.24,Math.sin(a)*9.2);lobbyGroup.add(flower);}
+// Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
+const lobbyShrubs=[];
+for(let i=0;i<22;i++){
+ const a=i*2.399,rad=12.5+(i%3)*1.15,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const shrub=new THREE.Group();shrub.position.set(x,0,z);
+ const base=new THREE.Mesh(new THREE.IcosahedronGeometry(.72+(i%3)*.1,1),lobbyMaterial([0x397d50,0x478d55,0x568f62][i%3]));
+ base.scale.set(1.25,.72,1);base.position.y=.48;base.castShadow=true;shrub.add(base);
+ for(let j=0;j<3;j++){
+  const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.34,1),lobbyMaterial(j%2?0x69ad69:0x79bd70));
+  leaf.position.set((j-1)*.38,.78+(j%2)*.12,(j%2?-.18:.18));leaf.castShadow=true;shrub.add(leaf);
+ }
+ lobbyGroup.add(shrub);lobbyShrubs.push({group:shrub,phase:i*.7});
+}
+for(let i=0;i<18;i++){
+ const a=i*2.399,rad=10.8+(i%2)*.7;
+ const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%3)*.045,0),lobbyMaterial(0xb6b9a2));
+ stone.position.set(Math.cos(a)*rad,.12,Math.sin(a)*rad);stone.scale.y=.55;stone.rotation.y=a;lobbyGroup.add(stone);
+}
 const cabin=new THREE.Group();cabin.position.set(-14,0,-13);lobbyGroup.add(cabin);
 const cabinWood=lobbyMaterial(0x9a6947);
 const cabinWalls=[
