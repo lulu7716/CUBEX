@@ -89,3 +89,12 @@
 .player-pseudo .text-button{padding:4px 7px;border:1px solid #65ead855;border-radius:7px;background:#102843;color:#b9fff4;font-size:9px;font-weight:800;cursor:pointer}
 .player-pseudo .text-button:hover{border-color:#65ead8;background:#183654}
 @media(max-width:520px){.player-pseudo{font-size:8px;gap:5px}.player-pseudo b{font-size:9px}}
+
+
+/* Commandes tactiles dédiées au salon */
+#lobbyTouchControls{display:none;position:absolute;z-index:9;left:14px;right:14px;bottom:18px;align-items:end;justify-content:space-between;pointer-events:none}
+#lobbyTouchControls button{pointer-events:auto;width:44px;height:44px;border:1px solid #8cefe077;border-radius:13px;background:#102843e8;color:#eaffff;font-size:17px;font-weight:900;box-shadow:0 5px 18px #0006;touch-action:none}
+.lobby-touch-pad,.lobby-touch-pad>div{display:grid;gap:6px;justify-items:center}
+.lobby-touch-pad>div{grid-template-columns:repeat(3,44px)}
+#lobbyTouchControls #lobbyJump{width:62px;height:62px;border-radius:50%;background:#4bdbc7;color:#07162a;font-size:11px;letter-spacing:.5px}
+@media(max-width:850px){#game.lobby-active #lobbyTouchControls{display:flex}}
