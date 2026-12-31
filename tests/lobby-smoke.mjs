@@ -142,6 +142,7 @@ try {
   if (skinState.coins !== 75) throw new Error('Le solde doit conserver le bonus quotidien et la série : ' + JSON.stringify(skinState));
   await page.locator('#streakOpen').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
+  await page.locator('#streakBack').click();
 
   // Une boisson achetée est réellement attachée à la main et déclenche le geste de service.
   await page.locator('#barOpen').click();
