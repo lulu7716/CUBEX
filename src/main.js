@@ -946,7 +946,7 @@ function animate(now){
   isMoving=dir.lengthSq()>0;
   if(isMoving){
    dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
-   const step=dt*8, nextX=clamp(player.position.x+dir.x*step,-39,39),nextZ=clamp(player.position.z+dir.z*step,-39,39);
+   const step=dt*8, nextX=clamp(player.position.x+dir.x*step,-22,22),nextZ=clamp(player.position.z+dir.z*step,-17,17);
    if(!playerBlockedAt(nextX,player.position.z))player.position.x=nextX;
    if(!playerBlockedAt(player.position.x,nextZ))player.position.z=nextZ;
    player.rotation.y=Math.atan2(dir.x,-dir.z);
