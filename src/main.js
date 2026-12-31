@@ -61,7 +61,7 @@ if(new URLSearchParams(location.search).has('test')){
   getPlayerPosition:()=>({x:player.position.x,y:player.position.y,z:player.position.z}),
   getControlDiagnostics:()=>({lobbyMode,w:keys.has('KeyW'),a:keys.has('KeyA'),moving:isMoving}),
   getSecretState:()=>({doorOpen:secretDoorOpen,skinUnlocked:secretSkinUnlocked}),
-  getSecretDiagnostics:()=>{const prompt=document.querySelector('#secretInteract');return {lobbyMode,player:{x:player.position.x,z:player.position.z},bush:{x:secretBush.position.x,z:secretBush.position.z},distance:Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z),promptVisible:Boolean(prompt&&!prompt.classList.contains('hidden')&&getComputedStyle(prompt).display!=='none'),promptClass:prompt?.className,skinUnlocked:secretSkinUnlocked,doorOpen:secretDoorOpen};}
+  getSecretDiagnostics:()=>{const prompt=document.querySelector('#secretInteract');return {lobbyMode,player:{x:player.position.x,z:player.position.z},bush:{x:secretBush.position.x,z:secretBush.position.z},distance:Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z),plush:{x:secretPassage.position.x+plush.position.x,z:secretPassage.position.z+plush.position.z},plushDistance:Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z)),promptVisible:Boolean(prompt&&!prompt.classList.contains('hidden')&&getComputedStyle(prompt).display!=='none'),promptClass:prompt?.className,skinUnlocked:secretSkinUnlocked,doorOpen:secretDoorOpen};}
  })});
 }
 const nameCanvas=document.createElement('canvas');nameCanvas.width=512;nameCanvas.height=128;
