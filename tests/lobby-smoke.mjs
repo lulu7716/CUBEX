@@ -32,6 +32,8 @@ try {
   await page.waitForFunction(() => Boolean(window.__CUBEX_TEST__));
   await page.waitForTimeout(1200);
 
+  const initialPseudo = (await page.locator('#chatPseudo').textContent()).trim();
+  if (!initialPseudo || initialPseudo === 'JOUEUR') throw new Error('Un pseudo aléatoire doit être attribué automatiquement, sans inscription');
   const expectVisible = async (selector, label) => {
     if (!(await page.locator(selector).isVisible())) throw new Error(label + ' ne s’ouvre pas');
   };
@@ -110,6 +112,7 @@ try {
   await page.locator('#claimStreak').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne reste récupérable après validation');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  if ((await page.locator('#chatPseudo').textContent()).trim() !== initialPseudo) throw new Error('Le pseudo automatique doit être conservé sans compte');
   await page.locator('#streakOpen').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
 
