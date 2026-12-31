@@ -182,3 +182,47 @@
  #game.lobby-active .lobby-left{bottom:100px}
  #game.lobby-active .lobby-nav{min-width:108px;padding:7px}
 }
+
+
+/* Deuxième passe : hiérarchie visuelle du lobby et finitions d'interface */
+#game.lobby-active .lobby-game-hud{gap:7px}
+#game.lobby-active .lobby-wallet,#game.lobby-active .lobby-server,
+#game.lobby-active .lobby-challenges,#game.lobby-active .lobby-chat,
+#game.lobby-active .lobby-player,#game.lobby-active .lobby-region{
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#game.lobby-active .lobby-wallet{min-width:178px;border-left:4px solid #f4c94f}
+#game.lobby-active .lobby-server{border-left:4px solid #63dba2}
+#game.lobby-active .lobby-challenges{border-top:3px solid #f2c95e}
+#game.lobby-active .lobby-chat{border-top:3px solid #65c9e8;min-height:36px}
+#game.lobby-active .lobby-left{width:178px}
+#game.lobby-active .lobby-nav{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;transition:transform .16s ease,background .16s ease,border-color .16s ease}
+#game.lobby-active .lobby-nav:hover{transform:translateX(5px);background:#263c5deF;border-color:#f4d36e}
+#game.lobby-active .lobby-nav b{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#ffffff17;font-size:15px}
+#game.lobby-active .lobby-nav span{font-size:10px;font-weight:900;letter-spacing:.65px}
+#game.lobby-active .lobby-nav em{font-size:8px;color:#f5d17c;font-style:normal}
+#game.lobby-active .lobby-bottom{pointer-events:none}
+#game.lobby-active .lobby-bottom>*{pointer-events:auto}
+#game.lobby-active .lobby-player{padding:11px 14px;border-radius:11px;min-width:205px}
+#game.lobby-active .player-dot{box-shadow:0 0 0 4px #63dba222,0 0 12px #63dba2}
+#game.lobby-active .play-button{position:relative;isolation:isolate;transition:transform .16s ease,filter .16s ease}
+#game.lobby-active .play-button:not(:disabled):hover{transform:translateY(-3px);filter:brightness(1.08)}
+#game.lobby-active .play-button:before{content:'';position:absolute;inset:5px;border:1px solid #ffffff65;border-radius:7px;pointer-events:none}
+#game.lobby-active .lobby-region{padding:12px 15px;border-radius:10px}
+#game.lobby-active .lobby-online{border-radius:8px;padding:8px 12px;font-size:9px;letter-spacing:.5px}
+#game.lobby-active .lobby-online i{box-shadow:0 0 0 4px #63dba222,0 0 10px #63dba2}
+#game.lobby-active .lobby-top .brand{display:none}
+#game.lobby-active .lobby-welcome{display:none}
+#game.lobby-active .lobby-touch-pad{opacity:.82}
+#game.lobby-active .lobby-touch-pad button{box-shadow:0 3px 0 #11182766}
+@media(max-width:850px){
+ #game.lobby-active .lobby-left{width:150px}
+ #game.lobby-active .lobby-player{min-width:0;padding:8px}
+ #game.lobby-active .lobby-region{padding:8px}
+}
+@media(max-width:560px){
+ #game.lobby-active .lobby-left{width:122px}
+ #game.lobby-active .lobby-nav{grid-template-columns:24px 1fr;padding:7px}
+ #game.lobby-active .lobby-nav em{display:none}
+ #game.lobby-active .lobby-player{min-width:0}
+}
