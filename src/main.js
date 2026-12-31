@@ -192,7 +192,7 @@ for(const x of [-5.85,5.85]){const side=new THREE.Mesh(new THREE.BoxGeometry(.3,
 for(const x of [-4.45,4.45]){const front=new THREE.Mesh(new THREE.BoxGeometry(3.1,4.6,.3),chaletFrame);front.position.set(x,2.5,4.35);chalet.add(front);}
 for(const x of [-2.5,2.5]){const pane=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.12),chaletGlass);pane.position.set(x,2.65,4.18);chalet.add(pane);}
 const chaletRoof=new THREE.Mesh(new THREE.BoxGeometry(13,.45,10),new THREE.MeshStandardMaterial({color:0x1d304b,metalness:.62,roughness:.32}));chaletRoof.position.y=4.95;chalet.add(chaletRoof);
-const barSign=makeLobbySign(chalet,'BAR CUBEX',0x22bdb5,4.2);barSign.position.set(0,4.15,4.58);
+const barSign=new THREE.Mesh(new THREE.BoxGeometry(4.2,.72,.16),new THREE.MeshStandardMaterial({color:0x173b4c,emissive:0x22bdb5,emissiveIntensity:1.2,metalness:.3}));barSign.position.set(0,4.15,4.58);chalet.add(barSign);
 const barLight=new THREE.PointLight(0x4cebdc,18,18);barLight.position.set(0,3.5,2.2);chalet.add(barLight);
 function makeLobbySign(parent,label,accent,width=4.8){
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
@@ -203,6 +203,7 @@ function makeLobbySign(parent,label,accent,width=4.8){
  const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,1.2),new THREE.MeshBasicMaterial({map:texture,transparent:true}));
  panel.position.set(0,3.45,3.18);parent.add(panel);return panel;
 }
+const barSignText=makeLobbySign(chalet,'BAR CUBEX',0x22bdb5,4.2);barSignText.position.set(0,4.15,4.58);
 function makeLobbyShop(x,z,label,accent){
  const group=new THREE.Group();group.position.set(x,0,z);lobbyGroup.add(group);
  const frame=lobbyMaterial(0x263e5a);frame.metalness=.42;frame.roughness=.38;
