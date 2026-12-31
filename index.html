@@ -87,6 +87,13 @@
       <div class="pad"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
       <div class="mobile-actions"><button id="jump">SAUT</button><button id="fireTouch">TIR</button><button id="grenadeTouch">GRENADE</button><button id="blockTouch">BLOC</button><button id="rampTouch">RAMPE</button></div>
     </div>
+    <div id="lobbyTouchControls" aria-label="Commandes tactiles du salon">
+      <div class="lobby-touch-pad">
+        <button type="button" data-lobby-key="KeyW" aria-label="Avancer">▲</button>
+        <div><button type="button" data-lobby-key="KeyA" aria-label="Aller à gauche">◀</button><button type="button" data-lobby-key="KeyS" aria-label="Reculer">▼</button><button type="button" data-lobby-key="KeyD" aria-label="Aller à droite">▶</button></div>
+      </div>
+      <button id="lobbyJump" type="button" data-lobby-key="Space" aria-label="Sauter">SAUT</button>
+    </div>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
