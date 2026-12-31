@@ -629,7 +629,7 @@ function animate(now){
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
  walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
  if(lobbyMode){
-  const entranceX=cabin.position.x-4.9,entranceZ=cabin.position.z-.9;
+  const entranceX=secretBush.position.x,entranceZ=secretBush.position.z;
   const plushX=secretPassage.position.x+plush.position.x,plushZ=secretPassage.position.z+plush.position.z;
   const nearDoor=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.8;
   const nearPlush=Math.hypot(player.position.x-plushX,player.position.z-plushZ)<2.8;
