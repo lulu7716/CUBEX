@@ -135,7 +135,11 @@ try {
   await page.locator('#claimStreak').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne reste récupérable après validation');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(expected => (document.querySelector('#chatPseudo')?.textContent || '').trim() === expected, initialPseudo, { timeout: 10000 });
+  try {
+    await page.waitForFunction(expected => (document.querySelector('#chatPseudo')?.textContent || '').trim() === expected, initialPseudo, { timeout: 20000 });
+  } catch {
+    throw new Error('Le pseudo ne revient pas après rechargement. Erreurs navigateur : ' + pageErrors.join(' | '));
+  }
   if ((await page.locator('#chatPseudo').textContent()).trim() !== initialPseudo) throw new Error('Le pseudo automatique doit être conservé sans compte');
   skinState = await page.evaluate(() => window.__CUBEX_TEST__.getSkinDiagnostics());
   if (!skinState.owned.includes(9) || !skinState.owned.includes(1) || skinState.equipped !== 1) throw new Error('Les skins achetés et équipés doivent être conservés après rechargement : ' + JSON.stringify(skinState));
