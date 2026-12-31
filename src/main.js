@@ -164,7 +164,7 @@ for(let i=0;i<4;i++){
  stone.position.set(Math.cos(a)*rad,.12,Math.sin(a)*rad);stone.scale.y=.55;stone.rotation.y=a;lobbyGroup.add(stone);
 }
 const cabin=new THREE.Group();cabin.position.set(-14,0,-13);lobbyGroup.add(cabin);
-const cabinWood=new THREE.MeshStandardMaterial({color:0x344c68,metalness:.48,roughness:.38});
+const cabinWood=new THREE.MeshStandardMaterial({color:0xe9c99e,metalness:0,roughness:.92});
 const cabinWalls=[
  new THREE.Mesh(new THREE.BoxGeometry(9,4.2,.22),cabinWood),
  new THREE.Mesh(new THREE.BoxGeometry(9,4.2,.22),cabinWood),
@@ -178,9 +178,9 @@ const secretDoorPivot=new THREE.Group();secretDoorPivot.position.set(-4.48,0,-.9
 const secretDoor=new THREE.Mesh(new THREE.BoxGeometry(.14,2.45,1.65),new THREE.MeshStandardMaterial({color:0x314b65,metalness:.52,roughness:.34}));secretDoor.position.set(0,1.23,.82);secretDoor.castShadow=true;secretDoorPivot.add(secretDoor);
 const secretDoorHandle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),lobbyMaterial(0xd8b66d));secretDoorHandle.position.set(-.1,1.2,1.38);secretDoorPivot.add(secretDoorHandle);
 let secretDoorOpen=false,secretRoomMode=false;
-const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),new THREE.MeshStandardMaterial({color:0x263c59,metalness:.42,roughness:.4}));cabinRoof.rotation.y=Math.PI/4;cabinRoof.position.y=5.8;cabinRoof.castShadow=true;cabin.add(cabinRoof);
-const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),new THREE.MeshStandardMaterial({color:0x1b2c45,metalness:.55,roughness:.34}));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
-const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
+const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),new THREE.MeshStandardMaterial({color:0xb96e4d,metalness:0,roughness:.9}));cabinRoof.rotation.y=Math.PI/4;cabinRoof.position.y=5.8;cabinRoof.castShadow=true;cabin.add(cabinRoof);
+const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),new THREE.MeshStandardMaterial({color:0x8a583e,metalness:0,roughness:.85}));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
+const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9fd9e7,roughness:.25,metalness:0});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
 
 // Entrée secrète invisible : aucune porte, aucun buisson ni indice visuel.
@@ -190,18 +190,18 @@ lobbyGroup.add(secretBush);
 secretBush.visible=false;
 // Grand chalet futuriste du bar, séparé de la petite cabane.
 const chalet=new THREE.Group();chalet.position.set(14,0,-13);lobbyGroup.add(chalet);
-const chaletFrame=lobbyMaterial(0x314b65);chaletFrame.metalness=.45;chaletFrame.roughness=.38;
-const chaletGlass=new THREE.MeshStandardMaterial({color:0x79dce8,metalness:.28,roughness:.2,transparent:true,opacity:.48,emissive:0x155d70,emissiveIntensity:.55});
-const chaletBase=new THREE.Mesh(new THREE.BoxGeometry(12,.45,9),lobbyMaterial(0x253d55));chaletBase.position.y=.22;chalet.add(chaletBase);
+const chaletFrame=lobbyMaterial(0xf0d4ad);
+const chaletGlass=new THREE.MeshStandardMaterial({color:0x9fd9e7,metalness:0,roughness:.22,transparent:true,opacity:.48});
+const chaletBase=new THREE.Mesh(new THREE.BoxGeometry(12,.45,9),lobbyMaterial(0xd8b78f));chaletBase.position.y=.22;chalet.add(chaletBase);
 const chaletBack=new THREE.Mesh(new THREE.BoxGeometry(12,4.6,.3),chaletFrame);chaletBack.position.set(0,2.5,-4.35);chalet.add(chaletBack);
 for(const x of [-5.85,5.85]){const side=new THREE.Mesh(new THREE.BoxGeometry(.3,4.6,8.7),chaletFrame);side.position.set(x,2.5,0);chalet.add(side);}
 for(const x of [-4.45,4.45]){const front=new THREE.Mesh(new THREE.BoxGeometry(3.1,4.6,.3),chaletFrame);front.position.set(x,2.5,4.35);chalet.add(front);}
 for(const x of [-2.5,2.5]){const pane=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.12),chaletGlass);pane.position.set(x,2.65,4.18);chalet.add(pane);}
-const chaletRoof=new THREE.Mesh(new THREE.BoxGeometry(13,.45,10),new THREE.MeshStandardMaterial({color:0x1d304b,metalness:.62,roughness:.32}));chaletRoof.position.y=4.95;chalet.add(chaletRoof);
+const chaletRoof=new THREE.Mesh(new THREE.ConeGeometry(9.2,2.4,4),new THREE.MeshStandardMaterial({color:0xc87856,metalness:0,roughness:.9}));chaletRoof.rotation.y=Math.PI/4;chaletRoof.position.y=5.45;chalet.add(chaletRoof);
 const barSign=new THREE.Mesh(new THREE.BoxGeometry(4.2,.72,.16),new THREE.MeshStandardMaterial({color:0x173b4c,emissive:0x22bdb5,emissiveIntensity:1.2,metalness:.3}));barSign.position.set(0,4.15,4.58);chalet.add(barSign);
 const barLight=new THREE.PointLight(0x4cebdc,18,18);barLight.position.set(0,3.5,2.2);chalet.add(barLight);
 // Chalet aménagé : comptoir, étagères de boissons, tabourets, tables et serveur.
-const barWood=lobbyMaterial(0x76513b),barMetal=lobbyMaterial(0x263e58),barGlow=new THREE.MeshStandardMaterial({color:0x5ce8d8,emissive:0x167f79,emissiveIntensity:.7,metalness:.25,roughness:.24});
+const barWood=lobbyMaterial(0x9a6948),barMetal=lobbyMaterial(0xd8b78f),barGlow=lobbyMaterial(0xf2d9a8);
 const barCounter=new THREE.Mesh(new THREE.BoxGeometry(7.4,1.25,1.05),barWood);barCounter.position.set(0,.82,-1.15);barCounter.castShadow=true;chalet.add(barCounter);
 const counterTop=new THREE.Mesh(new THREE.BoxGeometry(7.65,.16,1.2),barMetal);counterTop.position.set(0,1.53,-1.15);chalet.add(counterTop);
 const counterStrip=new THREE.Mesh(new THREE.BoxGeometry(7.3,.09,.06),barGlow);counterStrip.position.set(0,1.12,-.59);chalet.add(counterStrip);
@@ -262,8 +262,8 @@ function addNeoFacade(building,{width,depth,height,accent,label}){
  const sign=makeLobbySign(building,label,accent,height+.9);sign.position.set(0,height+.82,depth/2+.28);
  const lamp=new THREE.PointLight(accent,22,22);lamp.position.set(0,height-.4,depth/2+1.5);building.add(lamp);
 }
-addNeoFacade(cabin,{width:9,depth:7,height:5.8,accent:0x53e8df,label:'NEXUS HOUSE'});
-addNeoFacade(chalet,{width:12,depth:9,height:5.2,accent:0x5daaff,label:'NEON LOUNGE'});
+// Façade traditionnelle, sans éléments holographiques.
+
 
  // Pavillons organiques : silhouettes elliptiques, coques bombées et portiques courbes.
  const podShell=(group,{radiusX,radiusZ,height,accent})=>{
@@ -315,7 +315,7 @@ const ferrisGround=new THREE.Group();ferrisGround.position.set(27,0,-28);ferrisG
 const ferrisBase=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.7,.45,32),lobbyMaterial(0xf0e3d1));ferrisBase.position.y=.23;ferrisGround.add(ferrisBase);
 const ferrisWheel=new THREE.Group();ferrisGround.add(ferrisWheel);
 const ferrisRadius=6.2,ferrisCenterY=7.6;
-const ferrisRing=new THREE.Mesh(new THREE.TorusGeometry(ferrisRadius,.2,12,72),new THREE.MeshStandardMaterial({color:0x65e9dc,emissive:0x188d89,emissiveIntensity:1.2,metalness:.35,roughness:.28}));ferrisRing.position.y=ferrisCenterY;ferrisWheel.add(ferrisRing);
+const ferrisRing=new THREE.Mesh(new THREE.TorusGeometry(ferrisRadius,.2,12,72),new THREE.MeshStandardMaterial({color:0xd9a66c,metalness:0,roughness:.75}));ferrisRing.position.y=ferrisCenterY;ferrisWheel.add(ferrisRing);
 const ferrisHub=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.9,16),new THREE.MeshStandardMaterial({color:0xd9eaff,metalness:.7,roughness:.22,emissive:0x427b9d,emissiveIntensity:.6}));ferrisHub.rotation.x=Math.PI/2;ferrisHub.position.set(0,ferrisCenterY,0);ferrisWheel.add(ferrisHub);
 for(let i=0;i<12;i++){const a=i*Math.PI/6;const spoke=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,ferrisRadius,8),lobbyMaterial(0x9ab7c8));spoke.position.set(Math.cos(a)*ferrisRadius/2,ferrisCenterY+Math.sin(a)*ferrisRadius/2,0);spoke.rotation.z=a-Math.PI/2;ferrisWheel.add(spoke);}
 for(let i=0;i<8;i++){const a=i*Math.PI/4;const gondola=new THREE.Group();gondola.position.set(Math.cos(a)*ferrisRadius,ferrisCenterY+Math.sin(a)*ferrisRadius,.12);const seat=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.82),new THREE.MeshStandardMaterial({color:[0xffbd69,0x6edfcf,0x9b83ed,0x79aef5][i%4],metalness:.2,roughness:.35,emissive:[0x7d4217,0x146e62,0x493276,0x244d7d][i%4],emissiveIntensity:.4}));seat.position.y=-.55;gondola.add(seat);const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.2,.16,1),lobbyMaterial(0xe4edf7));canopy.position.y=-.08;gondola.add(canopy);const hanger=new THREE.Mesh(new THREE.BoxGeometry(.08,.72,.08),lobbyMaterial(0xb9cbd7));hanger.position.y=-.12;gondola.add(hanger);ferrisWheel.add(gondola);}
@@ -401,7 +401,7 @@ for(let i=0;i<12;i++){
 for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0xd8c6ad));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
 arenaGroup.visible=false;lobbyGroup.visible=true;
-scene.background=new THREE.Color(0xf5dfc7);scene.fog=new THREE.Fog(0xf5dfc7,75,165);
+scene.background=new THREE.Color(0xb9d9ed);scene.fog=new THREE.Fog(0xc8dfeb,90,190);
 root.classList.add('lobby-active');
 player.position.set(0,0,13);camera.position.set(0,7,23);camera.lookAt(0,1,0);
 
