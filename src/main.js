@@ -81,25 +81,40 @@ function drawPlayerName(value){
  nameContext.shadowColor='#36e9dc';nameContext.shadowBlur=12;nameContext.fillStyle='#ffffff';
  nameContext.fillText(value,256,66,440);nameContext.shadowBlur=0;nameTexture.needsUpdate=true;
 }
-// Personnage humain stylisé en blocs, dans l'esprit des avatars Roblox.
+// Avatar CUBEX : proportions humaines stylisées, volumes doux et visage expressif.
 const skin=mat(0xe6b58c,.82,0),shirt=mat(0x397be8,.72,0),pants=mat(0x263b68,.78,0),shoes=mat(0x202633,.8,0),hair=mat(0x34251f,.9,0),face=mat(0x202633,.7,0);
+const eyeWhite=mat(0xffffff,.45,0),iris=mat(0x354b67,.35,0),sole=mat(0xf4f0e8,.7,0);
 function robotPart(parent,geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
-const body=robotPart(player,new THREE.BoxGeometry(.78,.92,.42),shirt,0,1.05,0);
-const neck=robotPart(player,new THREE.BoxGeometry(.22,.18,.22),skin,0,1.58,0);
-const head=robotPart(player,new THREE.BoxGeometry(.62,.62,.58),skin,0,1.98,0);
-const hairCap=robotPart(player,new THREE.BoxGeometry(.66,.16,.62),hair,0,2.29,.015);
-robotPart(player,new THREE.BoxGeometry(.12,.07,.035),face,-.14,2.02,-.302);
-robotPart(player,new THREE.BoxGeometry(.12,.07,.035),face,.14,2.02,-.302);
-robotPart(player,new THREE.BoxGeometry(.22,.045,.035),face,0,1.84,-.302);
-const chestCore=robotPart(player,new THREE.BoxGeometry(.16,.16,.035),mat(0xffd45c,.5,0),0,1.12,-.225);
+function softSphere(parent,material,x,y,z,sx,sy,sz){const m=robotPart(parent,new THREE.SphereGeometry(1,20,16),material,x,y,z);m.scale.set(sx,sy,sz);return m;}
+const body=softSphere(player,shirt,0,1.08,0,.43,.53,.27);
+const collar=robotPart(player,new THREE.TorusGeometry(.19,.055,8,24),mat(0xf1dfc4,.75,0),0,1.49,-.015);collar.rotation.x=Math.PI/2;
+const neck=softSphere(player,skin,0,1.59,0,.14,.16,.14);
+const head=softSphere(player,skin,0,2.02,0,.34,.38,.31);
+const earL=softSphere(player,skin,-.34,2.02,0,.09,.13,.09),earR=softSphere(player,skin,.34,2.02,0,.09,.13,.09);
+const hairCap=softSphere(player,hair,0,2.32,.015,.36,.19,.33);
+softSphere(player,hair,-.22,2.22,-.12,.16,.2,.23);softSphere(player,hair,.2,2.22,-.12,.16,.2,.23);
+softSphere(player,hair,0,2.37,-.2,.23,.12,.19);
+for(const x of [-.135,.135]){
+ softSphere(player,eyeWhite,x,2.055,-.285,.075,.09,.035);
+ softSphere(player,iris,x+.012,2.05,-.318,.036,.05,.018);
+ softSphere(player,face,x+.02,2.05,-.333,.015,.025,.009);
+}
+const browMat=mat(0x49352c,.9,0);
+for(const x of [-.14,.14]){const brow=robotPart(player,new THREE.BoxGeometry(.12,.035,.035),browMat,x,2.17,-.29);brow.rotation.z=x<0?-.12:.12;}
+softSphere(player,skin,0,1.96,-.31,.055,.045,.045);
+const mouth=robotPart(player,new THREE.TorusGeometry(.055,.012,6,16),face,0,1.9,-.31);mouth.rotation.x=Math.PI/2;
+const chestCore=robotPart(player,new THREE.SphereGeometry(.09,16,12),mat(0xffd45c,.5,0),0,1.15,-.255);
+const belt=robotPart(player,new THREE.BoxGeometry(.55,.09,.32),mat(0x35445b,.65,0),0,.72,0);
 const armPivots=[],legPivots=[];
 for(const side of [-1,1]){
- const arm=new THREE.Group();arm.position.set(side*.48,1.43,0);player.add(arm);armPivots.push(arm);
- robotPart(arm,new THREE.BoxGeometry(.28,.72,.3),skin,0,-.34,0);
- const hand=robotPart(arm,new THREE.BoxGeometry(.27,.22,.28),skin,0,-.77,0);
- const leg=new THREE.Group();leg.position.set(side*.2,.62,0);player.add(leg);legPivots.push(leg);
- robotPart(leg,new THREE.BoxGeometry(.32,.68,.34),pants,0,-.29,0);
- robotPart(leg,new THREE.BoxGeometry(.36,.2,.48),shoes,0,-.68,-.06);
+ const arm=new THREE.Group();arm.position.set(side*.43,1.43,0);player.add(arm);armPivots.push(arm);
+ softSphere(arm,shirt,0,-.18,0,.19,.29,.2);
+ softSphere(arm,skin,0,-.48,-.005,.145,.16,.15);
+ robotPart(arm,new THREE.TorusGeometry(.145,.035,7,18),mat(0xf0dfc8,.75,0),0,-.39,0);
+ const leg=new THREE.Group();leg.position.set(side*.21,.65,0);player.add(leg);legPivots.push(leg);
+ softSphere(leg,pants,0,-.27,0,.18,.34,.19);
+ softSphere(leg,shoes,0,-.59,-.075,.2,.13,.29);
+ robotPart(leg,new THREE.BoxGeometry(.31,.045,.025),sole,0,-.68,-.22);
 }
 // Gobelet virtuel servi au bar : il apparaît dans la main pendant l'animation.
 let drinkUntil=0;
