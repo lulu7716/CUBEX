@@ -1,14 +1,15 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
+const testMode=new URLSearchParams(location.search).has('test');
 const root=document.querySelector('#game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x10172d);
 scene.fog=new THREE.Fog(0x10172d,34,88);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,140);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(testMode?1:Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!testMode;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 root.prepend(renderer.domElement);
