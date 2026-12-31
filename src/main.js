@@ -405,7 +405,7 @@ document.querySelector('#playOpen').addEventListener('click',()=>{closeLobbyPane
 document.querySelector('#modeBack').addEventListener('click',()=>modePanel.classList.add('hidden'));
 document.querySelector('#soloStart').addEventListener('click',()=>{modePanel.classList.add('hidden');landing.classList.add('hidden');intro.classList.remove('hidden');});
 document.querySelector('#multiStart').addEventListener('click',()=>{
- document.querySelector('#multiNotice').textContent='Match prévu : 10 équipes de 3 (30 joueurs). Le matchmaking et les serveurs partagés sont encore à connecter.';
+ document.querySelector('#multiNotice').textContent='Match prévu : 3 équipes de 10 (30 joueurs). Le matchmaking et les serveurs partagés sont encore à connecter.';
 });
 document.querySelector('#shopOpen').addEventListener('click',()=>{closeLobbyPanels();shopPanel.classList.remove('hidden');});
 document.querySelector('#barOpen').addEventListener('click',()=>{closeLobbyPanels();barPanel.classList.remove('hidden');document.querySelector('#barStatus').textContent='TES PIÈCES : '+starCount+' ✦';});
