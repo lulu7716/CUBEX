@@ -119,10 +119,10 @@ const playerRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,32),new THREE
 const lobbyGroup=new THREE.Group();scene.add(lobbyGroup);
 function lobbyMaterial(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness});}
 function lobbyTree(x,z,scale=1){
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.32*scale,2.1*scale,7),lobbyMaterial(0x765039));
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.32*scale,2.1*scale,7),lobbyMaterial(0xb78b67));
  trunk.position.set(x,1.05*scale,z);trunk.castShadow=true;lobbyGroup.add(trunk);
  for(let i=0;i<3;i++){
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.25-i*.12)*scale,1),lobbyMaterial([0x267d79,0x369b91,0x236b70][i]));
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.25-i*.12)*scale,1),lobbyMaterial([0x65b98c,0x8bcf9d,0x4e9f82][i]));
   crown.position.set(x,(2.25+i*.55)*scale,z);crown.castShadow=true;lobbyGroup.add(crown);
  }
 }
@@ -139,10 +139,10 @@ const lobbyMoon=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,18),new THREE.Mes
 lobbyMoon.position.set(-25,25,-32);lobbyMoon.visible=false;lobbyGroup.add(lobbyMoon);
 const moonGlow=new THREE.PointLight(0x9bbdff,18,42);moonGlow.position.set(-25,24,-29);moonGlow.visible=false;lobbyGroup.add(moonGlow);
 skyStars.visible=false;
-const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x182b48));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
-const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x315675));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
-const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x244662));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
-const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x23445f));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
+const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0xe9dfca));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
+// Aucun grand chemin rectiligne : la place reste ouverte et continue.
+// Pas de croisement artificiel au sol.
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0xfaf1e2));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
 for(let i=0;i<5;i++){const a=i*2.399,rad=25+(i%3)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.68+(i%2)*.1);}
 for(let i=0;i<6;i++){const a=i*Math.PI/3,flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*10,.2,Math.sin(a)*10);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
@@ -268,8 +268,8 @@ addNeoFacade(chalet,{width:12,depth:9,height:5.2,accent:0x5daaff,label:'NEON LOU
  // Pavillons organiques : silhouettes elliptiques, coques bombées et portiques courbes.
  const podShell=(group,{radiusX,radiusZ,height,accent})=>{
   const shellMat=new THREE.MeshPhysicalMaterial({color:0x183754,metalness:.72,roughness:.2,clearcoat:1,clearcoatRoughness:.12});
-  const glassMat=new THREE.MeshPhysicalMaterial({color:accent,metalness:.35,roughness:.14,transparent:true,opacity:.22,emissive:accent,emissiveIntensity:.28,clearcoat:1});
-  const trimMat=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:1.55,metalness:.45,roughness:.2});
+  const glassMat=new THREE.MeshPhysicalMaterial({color:accent,metalness:.12,roughness:.16,transparent:true,opacity:.3,emissive:accent,emissiveIntensity:.38,clearcoat:1});
+  const trimMat=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.8,metalness:.22,roughness:.24});
   const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radiusX*.76,0),new THREE.Vector2(radiusX*.94,.28),new THREE.Vector2(radiusX,height*.55),new THREE.Vector2(radiusX*.88,height*.83),new THREE.Vector2(radiusX*.62,height),new THREE.Vector2(0,height*1.04)];
   const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,64),shellMat);shell.scale.z=radiusZ/radiusX;shell.position.y=.12;shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
   const canopy=new THREE.Mesh(new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2),shellMat);
@@ -401,7 +401,7 @@ for(let i=0;i<12;i++){
 for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0x46566c));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
 arenaGroup.visible=false;lobbyGroup.visible=true;
-scene.background=new THREE.Color(0x0b1530);scene.fog=new THREE.Fog(0x101b3b,65,150);
+scene.background=new THREE.Color(0xf5dfc7);scene.fog=new THREE.Fog(0xf5dfc7,75,165);
 root.classList.add('lobby-active');
 player.position.set(0,0,13);camera.position.set(0,7,23);camera.lookAt(0,1,0);
 
@@ -778,7 +778,7 @@ document.querySelector('#endToLobby').addEventListener('click',()=>document.quer
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
 document.querySelector('#resume').addEventListener('click',()=>{setPause(false);renderer.domElement.requestPointerLock?.();});
-document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;lobbyMode=true;keys.clear();touchKeys.clear();pauseOverlay.classList.add('hidden');end.classList.add('hidden');arenaGroup.remove(player);lobbyGroup.add(player);arenaGroup.visible=false;lobbyGroup.visible=true;player.position.set(0,0,13);yaw=0;pitch=.12;scene.background=new THREE.Color(0x0b1530);scene.fog=new THREE.Fog(0x101b3b,65,150);root.classList.add('lobby-active');landing.classList.remove('hidden');});
+document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;lobbyMode=true;keys.clear();touchKeys.clear();pauseOverlay.classList.add('hidden');end.classList.add('hidden');arenaGroup.remove(player);lobbyGroup.add(player);arenaGroup.visible=false;lobbyGroup.visible=true;player.position.set(0,0,13);yaw=0;pitch=.12;scene.background=new THREE.Color(0xf5dfc7);scene.fog=new THREE.Fog(0xf5dfc7,75,165);root.classList.add('lobby-active');landing.classList.remove('hidden');});
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&lobbyMode){document.exitPointerLock?.();return;}
  if(e.code==='Escape'&&started&&!ended){setPause(!paused);return;}
