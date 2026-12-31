@@ -130,6 +130,20 @@ const cabinRoof=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.8,4),new THREE.MeshS
 const cabinDoor=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.5,.15),new THREE.MeshStandardMaterial({color:0x1b2c45,metalness:.55,roughness:.34}));cabinDoor.position.set(0,1.25,3.58);cabin.add(cabinDoor);
 const cabinWindowMat=new THREE.MeshStandardMaterial({color:0x9ce8e7,emissive:0x397e86,emissiveIntensity:.6});
 for(const x of [-2.7,2.7]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.25,.12),cabinWindowMat);win.position.set(x,2.55,3.6);cabin.add(win);}
+
+// Buisson discret placé devant l'entrée secrète : l'interaction se déclenche à proximité.
+const secretBush=new THREE.Group();
+secretBush.position.set(cabin.position.x-5.25,0,cabin.position.z-.9);
+lobbyGroup.add(secretBush);
+const bushCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.82,1),lobbyMaterial(0x174d45));
+bushCore.position.y=.7;bushCore.scale.set(1.35,1,1.05);bushCore.castShadow=true;secretBush.add(bushCore);
+for(let i=0;i<7;i++){
+ const a=i*Math.PI*2/7;
+ const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.43,1),lobbyMaterial(i%2?0x24745c:0x328768));
+ leaf.position.set(Math.cos(a)*.58,.72+(i%3)*.22,Math.sin(a)*.48);
+ leaf.castShadow=true;secretBush.add(leaf);
+}
+const bushGlow=new THREE.PointLight(0x9d79ff,1.2,4);bushGlow.position.set(0,1.2,0);secretBush.add(bushGlow);
 // Grand chalet futuriste du bar, séparé de la petite cabane.
 const chalet=new THREE.Group();chalet.position.set(14,0,-13);lobbyGroup.add(chalet);
 const chaletFrame=lobbyMaterial(0x314b65);chaletFrame.metalness=.45;chaletFrame.roughness=.38;
@@ -346,7 +360,7 @@ document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('cl
 
 function interactSecret(){
  if(!lobbyMode)return;
- const entranceX=cabin.position.x-4.9,entranceZ=cabin.position.z-.9;
+ const entranceX=secretBush.position.x,entranceZ=secretBush.position.z;
  const plushX=secretPassage.position.x+plush.position.x,plushZ=secretPassage.position.z+plush.position.z;
  const nearDoor=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.8;
  const nearPlush=Math.hypot(player.position.x-plushX,player.position.z-plushZ)<2.8;
@@ -620,7 +634,7 @@ function animate(now){
   const nearDoor=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.8;
   const nearPlush=Math.hypot(player.position.x-plushX,player.position.z-plushZ)<2.8;
   const prompt=document.querySelector('#secretInteract');
-  if(prompt){prompt.classList.toggle('hidden',secretSkinUnlocked||(!nearPlush&&!(nearDoor&&!secretDoorOpen)));prompt.textContent=nearDoor&&!secretDoorOpen?'🔎 OUVRIR LE PASSAGE · E':'🧸 INTERAGIR · E';}
+  if(prompt){prompt.classList.toggle('hidden',secretSkinUnlocked||(!nearPlush&&!(nearDoor&&!secretDoorOpen)));prompt.textContent='🌿 INTERAGIR · E';}
  const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
