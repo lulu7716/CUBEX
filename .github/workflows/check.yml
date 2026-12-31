@@ -247,5 +247,6 @@ jobs:
             else
               echo "Au moins un contrôle a échoué ou a été ignoré. Consulter son journal."
             fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Rapport Bot 0 ajouté au résumé GitHub."
           exit "$failed"
