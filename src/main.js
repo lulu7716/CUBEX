@@ -378,14 +378,30 @@ for(let i=0;i<12;i++){
 }
 for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0xd8c6ad));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
-// Petit lobby compact sur une île ronde.
-const islandBase=new THREE.Mesh(new THREE.CylinderGeometry(43,39,3.2,64),new THREE.MeshStandardMaterial({color:0x9b805f,roughness:1}));
+// Petite île rectangulaire compacte, avec bord en terre et pavage en dalles de pierre.
+const islandBase=new THREE.Mesh(new THREE.BoxGeometry(48,3.2,38),new THREE.MeshStandardMaterial({color:0x806d5d,roughness:1}));
 islandBase.position.set(0,-1.85,0);islandBase.receiveShadow=true;lobbyGroup.add(islandBase);
-const islandGrass=new THREE.Mesh(new THREE.CircleGeometry(42.7,64),new THREE.MeshStandardMaterial({color:0x83b879,roughness:1}));
-islandGrass.rotation.x=-Math.PI/2;islandGrass.position.y=-.18;islandGrass.receiveShadow=true;lobbyGroup.add(islandGrass);
+const islandEdge=new THREE.Mesh(new THREE.BoxGeometry(47.7,.28,37.7),new THREE.MeshStandardMaterial({color:0x9a8b7b,roughness:1}));
+islandEdge.position.set(0,-.12,0);islandEdge.receiveShadow=true;lobbyGroup.add(islandEdge);
+const stoneMaterials=[0xb9b8b2,0xc6c3bc,0xaead a5,0xd0cbc1].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+for(let ix=0;ix<24;ix++)for(let iz=0;iz<19;iz++){
+ const tile=new THREE.Mesh(new THREE.BoxGeometry(1.92,.12,1.92),stoneMaterials[(ix*7+iz*3)%stoneMaterials.length]);
+ tile.position.set(-23.04+ix*2,-.01,-18.04+iz*2);tile.receiveShadow=true;lobbyGroup.add(tile);
+}
+// Petites îles voisines, visibles au loin comme d'autres salons.
+const neighborIslands=[];
+for(const [x,z,scale] of [[-34,-25,.42],[34,-25,.42],[-36,25,.36],[36,25,.36]]){
+ const island=new THREE.Group();island.position.set(x,-.8,z);island.scale.setScalar(scale);lobbyGroup.add(island);
+ const land=new THREE.Mesh(new THREE.BoxGeometry(27,2,20),new THREE.MeshStandardMaterial({color:0x92785d,roughness:1}));land.position.y=-.8;island.add(land);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(26.7,.2,19.7),new THREE.MeshStandardMaterial({color:0xbdbab1,roughness:1}));top.position.y=.3;island.add(top);
+ neighborIslands.push(island);
+}
 // Panneau TV traversable : la zone centrale déclenche le choix des deux modes.
 const gameTv=new THREE.Group();gameTv.position.set(0,0,7.2);lobbyGroup.add(gameTv);
-const tvFrame=new THREE.Mesh(new THREE.BoxGeometry(12,5.2,.42),new THREE.MeshStandardMaterial({color:0x5b4636,roughness:.72}));tvFrame.position.y=3.65;gameTv.add(tvFrame);
+const tvFrame=new THREE.Mesh(new THREE.BoxGeometry(12,5.2,.42),new THREE.MeshStandardMaterial({color:0x6d513b,roughness:.62}));tvFrame.position.y=3.65;gameTv.add(tvFrame);
+const tvTrim=new THREE.Mesh(new THREE.BoxGeometry(12.28,5.48,.16),new THREE.MeshStandardMaterial({color:0xe6c18a,metalness:.18,roughness:.48}));tvTrim.position.set(0,3.65,-.22);gameTv.add(tvTrim);
+const tvTopSign=new THREE.Mesh(new THREE.BoxGeometry(5.4,.62,.22),new THREE.MeshStandardMaterial({color:0x557b59,roughness:.7}));tvTopSign.position.set(0,6.52,0);gameTv.add(tvTopSign);
+const tvGlow=new THREE.Mesh(new THREE.BoxGeometry(11.45,.09,.08),new THREE.MeshBasicMaterial({color:0xf5d58b}));tvGlow.position.set(0,6.25,.25);gameTv.add(tvGlow);
 const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(11.25,4.45),new THREE.MeshBasicMaterial({color:0x314d60}));tvScreen.position.set(0,3.68,.23);gameTv.add(tvScreen);
 const tvCanvas=document.createElement('canvas');tvCanvas.width=1024;tvCanvas.height=400;
 const tvctx=tvCanvas.getContext('2d');tvctx.fillStyle='#e7c98f';tvctx.fillRect(0,0,1024,400);
@@ -407,7 +423,7 @@ treehouse.visible=false;
 cabin.visible=false;chalet.visible=false;
 scene.background=new THREE.Color(0xb9d9ed);scene.fog=new THREE.Fog(0xc8dfeb,90,190);
 root.classList.add('lobby-active');
-player.position.set(0,0,13);camera.position.set(0,1.65,4.8);camera.lookAt(0,.35,0);
+player.position.set(0,0,13);camera.position.set(0,1.55,4.15);camera.lookAt(0,.65,0);
 
 const pickups=[];
 for(let i=0;i<15;i++){const a=i*2.399,r=5+(i%4)*2.5;const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshStandardMaterial({color:0x66f5dc,emissive:0x19bca2,emissiveIntensity:1.5,metalness:.25,roughness:.25}));orb.position.set(Math.cos(a)*r,.95+(i%3)*.35,Math.sin(a)*r);orb.castShadow=true;arenaGroup.add(orb);pickups.push({mesh:orb,baseY:orb.position.y,phase:i});}
@@ -904,7 +920,7 @@ function updateProjectiles(dt){
 const clock=new THREE.Clock();
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=now*.001;
- beacon.rotation.z+=dt*.32;ferrisWheel.rotation.z+=dt*.085;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;fountainDrops.forEach(d=>{const a=d.phase+t*d.speed;d.mesh.position.x=Math.cos(a)*d.radius;d.mesh.position.z=Math.sin(a)*d.radius;d.mesh.position.y=d.level+Math.sin(t*3+d.phase)*.28;d.mesh.scale.y=.8+Math.abs(Math.sin(t*3+d.phase))*.7;});plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
+ beacon.rotation.z+=dt*.32;ferrisWheel.rotation.z+=dt*.085;gameTv.position.y=Math.sin(t*1.35)*.045;tvGlow.material.opacity=.65+Math.sin(t*2.4)*.3;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;fountainDrops.forEach(d=>{const a=d.phase+t*d.speed;d.mesh.position.x=Math.cos(a)*d.radius;d.mesh.position.z=Math.sin(a)*d.radius;d.mesh.position.y=d.level+Math.sin(t*3+d.phase)*.28;d.mesh.scale.y=.8+Math.abs(Math.sin(t*3+d.phase))*.7;});plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
 
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
