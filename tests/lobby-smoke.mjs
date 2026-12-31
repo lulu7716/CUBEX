@@ -68,7 +68,11 @@ try {
   if (Math.hypot(approach.x + 19.25, approach.z + 13.9) >= 2.8) {
     throw new Error('Le déplacement clavier n’atteint pas le buisson secret : ' + JSON.stringify(approach));
   }
-  await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
+  try {
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getSecretDiagnostics().promptVisible, { timeout: 3000 });
+  } catch {
+    throw new Error('Invite du passage absente : ' + JSON.stringify(await page.evaluate(() => window.__CUBEX_TEST__.getSecretDiagnostics())));
+  }
   await page.keyboard.press('e');
   if (!(await page.locator('#secretNotice').textContent()).includes('porte secrète s’ouvre')) {
     throw new Error('La porte secrète ne s’ouvre pas à proximité');
