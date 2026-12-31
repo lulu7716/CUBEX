@@ -122,7 +122,7 @@ try {
   const lobbyControls = mobile.locator('#lobbyTouchControls');
   if (!(await lobbyControls.isVisible())) throw new Error('Les commandes tactiles du salon ne sont pas visibles sur mobile');
   const start = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
-  const forwardButton = mobile.locator('[data-lobby-key="KeyW"]');
+  const forwardButton = lobbyControls.locator('[data-lobby-key="KeyW"]');
   const forwardBox = await forwardButton.boundingBox();
   await mobile.mouse.move(forwardBox.x + forwardBox.width / 2, forwardBox.y + forwardBox.height / 2);
   await mobile.mouse.down();
@@ -130,7 +130,7 @@ try {
   await mobile.mouse.up();
   const afterMove = await mobile.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
   if (afterMove.z >= start.z - 1) throw new Error('La flèche tactile ne fait pas avancer le personnage : ' + JSON.stringify({start,afterMove}));
-  const jumpButton = mobile.locator('#lobbyJump');
+  const jumpButton = lobbyControls.locator('#lobbyJump');
   const jumpBox = await jumpButton.boundingBox();
   await mobile.mouse.move(jumpBox.x + jumpBox.width / 2, jumpBox.y + jumpBox.height / 2);
   await mobile.mouse.down();
