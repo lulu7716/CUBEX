@@ -415,6 +415,33 @@ function canPlacePiece(x,z,halfX,halfZ,angle=0){
 }
 function playerBlockedAt(x,z){
  const solids=[
+  ...(lobbyMode&&!secretRoomMode?[
+   // Murs de la cabane : une ouverture étroite reste prévue côté entrée.
+   {x:-14,z:-9.61,halfX:4.5,halfZ:.13,topY:4.2},
+   {x:-14,z:-16.39,halfX:4.5,halfZ:.13,topY:4.2},
+   {x:-9.61,z:-13,halfX:.13,halfZ:3.5,topY:4.2},
+   {x:-18.39,z:-14.9,halfX:.13,halfZ:1.3,topY:4.2},
+   {x:-18.39,z:-11.1,halfX:.13,halfZ:1.3,topY:4.2},
+   // Parois du bar.
+   {x:14,z:-17.35,halfX:5.85,halfZ:.15,topY:4.6},
+   {x:8.15,z:-13,halfX:.15,halfZ:4.35,topY:4.6},
+   {x:19.85,z:-13,halfX:.15,halfZ:4.35,topY:4.6},
+   {x:9.55,z:-8.65,halfX:1.55,halfZ:.15,topY:4.6},
+   {x:18.45,z:-8.65,halfX:1.55,halfZ:.15,topY:4.6},
+   // Boutique : murs latéraux et arrière.
+   {x:-15.5,z:11.05,halfX:3.9,halfZ:.13,topY:4.2},
+   {x:-11.62,z:14.2,halfX:.13,halfZ:3.1,topY:4.2},
+   {x:-19.38,z:14.2,halfX:.13,halfZ:3.1,topY:4.2},
+   // Salle secrète : quatre murs infranchissables, sous le niveau du salon.
+   ...(secretRoomMode?[
+    {x:0,z:-50.35,halfX:6.5,halfZ:.2,topY:-40.5},
+    {x:0,z:-39.65,halfX:6.5,halfZ:.2,topY:-40.5},
+    {x:-6.35,z:-45,halfX:.2,halfZ:5.5,topY:-40.5},
+    {x:6.35,z:-45,halfX:.2,halfZ:5.5,topY:-40.5}
+   ]:[]
+   )
+  ]:[]),
+
   ...pillars.map(p=>({x:p.position.x,z:p.position.z,halfX:1.1,halfZ:1.1,topY:3.2})),
   {x:centerPlatform.position.x,z:centerPlatform.position.z,halfX:3.5,halfZ:3.5,topY:.7},
   {x:platform.position.x,z:platform.position.z,halfX:4.5,halfZ:2.5,topY:3.3},
@@ -840,7 +867,13 @@ function animate(now){
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
   isMoving=dir.lengthSq()>0;
-  if(isMoving){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.x=clamp(player.position.x+dir.x*dt*8,-39,39);player.position.z=clamp(player.position.z+dir.z*dt*8,-39,39);player.rotation.y=Math.atan2(dir.x,-dir.z);}
+  if(isMoving){
+   dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+   const step=dt*8, nextX=clamp(player.position.x+dir.x*step,-39,39),nextZ=clamp(player.position.z+dir.z*step,-39,39);
+   if(!playerBlockedAt(nextX,player.position.z))player.position.x=nextX;
+   if(!playerBlockedAt(player.position.x,nextZ))player.position.z=nextZ;
+   player.rotation.y=Math.atan2(dir.x,-dir.z);
+  }
   if((keys.has('Space')||touchKeys.has('Space'))&&grounded){velocityY=7.2;grounded=false;}
   velocityY-=18*dt;player.position.y+=velocityY*dt;
   let lobbyFloor=secretRoomMode?-44.7:0;
