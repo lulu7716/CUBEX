@@ -141,7 +141,7 @@ const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x
 const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x527b91));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
 const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
 const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x28556a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
-for(let i=0;i<34;i++){if([1,3,16,19].includes(i))continue;const a=i*2.399,rad=18+(i%5)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.75+(i%3)*.13);}
+for(let i=0;i<10;i++){const a=i*2.399,rad=23+(i%4)*2.5;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.72+(i%2)*.12);}
 for(let i=0;i<16;i++){const a=i*Math.PI/8,flower=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*9.2,.24,Math.sin(a)*9.2);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
 const lobbyShrubs=[];
@@ -206,11 +206,30 @@ for(const x of [-2.5,2.5]){const pane=new THREE.Mesh(new THREE.BoxGeometry(3.5,3
 const chaletRoof=new THREE.Mesh(new THREE.BoxGeometry(13,.45,10),new THREE.MeshStandardMaterial({color:0x1d304b,metalness:.62,roughness:.32}));chaletRoof.position.y=4.95;chalet.add(chaletRoof);
 const barSign=new THREE.Mesh(new THREE.BoxGeometry(4.2,.72,.16),new THREE.MeshStandardMaterial({color:0x173b4c,emissive:0x22bdb5,emissiveIntensity:1.2,metalness:.3}));barSign.position.set(0,4.15,4.58);chalet.add(barSign);
 const barLight=new THREE.PointLight(0x4cebdc,18,18);barLight.position.set(0,3.5,2.2);chalet.add(barLight);
+// Chalet aménagé : comptoir, étagères de boissons, tabourets, tables et serveur.
+const barWood=lobbyMaterial(0x76513b),barMetal=lobbyMaterial(0x263e58),barGlow=new THREE.MeshStandardMaterial({color:0x5ce8d8,emissive:0x167f79,emissiveIntensity:.7,metalness:.25,roughness:.24});
+const barCounter=new THREE.Mesh(new THREE.BoxGeometry(7.4,1.25,1.05),barWood);barCounter.position.set(0,.82,-1.15);barCounter.castShadow=true;chalet.add(barCounter);
+const counterTop=new THREE.Mesh(new THREE.BoxGeometry(7.65,.16,1.2),barMetal);counterTop.position.set(0,1.53,-1.15);chalet.add(counterTop);
+const counterStrip=new THREE.Mesh(new THREE.BoxGeometry(7.3,.09,.06),barGlow);counterStrip.position.set(0,1.12,-.59);chalet.add(counterStrip);
+const shelf=new THREE.Mesh(new THREE.BoxGeometry(5.8,1.7,.22),barWood);shelf.position.set(0,3.15,-4.08);chalet.add(shelf);
+for(let row=0;row<2;row++)for(let col=0;col<6;col++){const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.52,10),lobbyMaterial([0x55d6ce,0xffbd69,0x9b8cff,0x7bb5ff][(row+col)%4]));bottle.position.set(-2.35+col*.94,2.65+row*.65,-3.91);chalet.add(bottle);}
+function addBarStool(x,z){const g=new THREE.Group();g.position.set(x,0,z);chalet.add(g);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,.72,12),barMetal);stem.position.y=.43;g.add(stem);const foot=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.1,16),barMetal);foot.position.y=.09;g.add(foot);const seat=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.18,16),barWood);seat.position.y=.86;seat.castShadow=true;g.add(seat);}
+for(const x of [-2.7,-.9,.9,2.7])addBarStool(x,.05);
+function addBarTable(x,z){const g=new THREE.Group();g.position.set(x,0,z);chalet.add(g);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,.9,12),barMetal);leg.position.y=.48;g.add(leg);const top=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.16,24),barWood);top.position.y=.98;top.castShadow=true;g.add(top);for(const a of [0,Math.PI]){const chair=new THREE.Group();chair.position.set(Math.cos(a)*1.3,0,Math.sin(a)*1.3);chair.rotation.y=-a;g.add(chair);const seat=new THREE.Mesh(new THREE.BoxGeometry(.78,.16,.78),barWood);seat.position.y=.52;chair.add(seat);const back=new THREE.Mesh(new THREE.BoxGeometry(.78,.9,.14),barMetal);back.position.set(0,1,.34);chair.add(back);for(const [cx,cz] of [[-.28,-.28],[.28,-.28],[-.28,.28],[.28,.28]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.09,.5,.09),barMetal);l.position.set(cx,.25,cz);chair.add(l);}}}
+addBarTable(-3.9,2.35);addBarTable(3.9,2.35);
+const bartender=new THREE.Group();bartender.position.set(0,0,-2.35);chalet.add(bartender);
+const bartenderSkin=lobbyMaterial(0xe4b28e),bartenderCoat=lobbyMaterial(0x1e5262),bartenderHair=lobbyMaterial(0x302a35);
+const bartenderBody=new THREE.Mesh(new THREE.BoxGeometry(.72,1.05,.42),bartenderCoat);bartenderBody.position.y=1.2;bartenderBody.castShadow=true;bartender.add(bartenderBody);
+const bartenderHead=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),bartenderSkin);bartenderHead.position.y=2.02;bartenderHead.castShadow=true;bartender.add(bartenderHead);
+const bartenderCap=new THREE.Mesh(new THREE.SphereGeometry(.39,16,10,0,Math.PI*2,0,Math.PI*.52),bartenderHair);bartenderCap.position.y=2.12;bartender.add(bartenderCap);
+for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),lobbyMaterial(0x17263b));eye.position.set(x,2.04,.34);bartender.add(eye);}
+const menuBoard=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.15,.12),barMetal);menuBoard.position.set(0,3.15,-4.13);chalet.add(menuBoard);
+const menuAccent=new THREE.Mesh(new THREE.BoxGeometry(2.2,.06,.04),barGlow);menuAccent.position.set(0,3.45,-4.04);chalet.add(menuAccent);
 function makeLobbySign(parent,label,accent,width=4.8){
  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
  const ctx=canvas.getContext('2d');ctx.fillStyle='#10243b';ctx.fillRect(0,0,768,192);
  ctx.strokeStyle='#'+accent.toString(16).padStart(6,'0');ctx.lineWidth=12;ctx.strokeRect(8,8,752,176);
- ctx.font='900 72px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#'+accent.toString(16).padStart(6,'0');ctx.shadowBlur=20;ctx.fillText(label,384,100,700);
+ ctx.font='900 72px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#'+accent.toString(16).padStart(6,'0');ctx.shadowBlur=20;ctx.fillText(label,384,100,660);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,1.2),new THREE.MeshBasicMaterial({map:texture,transparent:true}));
  panel.position.set(0,3.45,3.18);parent.add(panel);return panel;
@@ -232,12 +251,12 @@ function makeLobbyShop(x,z,label,accent){
  const glow=new THREE.PointLight(accent,12,15);glow.position.set(0,3.2,1.4);group.add(glow);
  return group;
 }
-const boutiqueBuilding=makeLobbyShop(-15.5,14.2,'BOUTIQUE',0x69e8dc);
-const toysBuilding=makeLobbyShop(16.3,13.3,'BOUTIQUE',0xffc56d);
+const boutiqueBuilding=makeLobbyShop(-15.5,14.2,'MAISON',0x69e8dc);
+const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);
 
 const treehouse=new THREE.Group();treehouse.position.set(16.5,0,21.4);lobbyGroup.add(treehouse);
 const treehouseTrunk=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.45,9,10),lobbyMaterial(0x765039));treehouseTrunk.position.set(0,4.1,-.25);treehouseTrunk.castShadow=true;treehouse.add(treehouseTrunk);
-for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.35-i*.12,1),lobbyMaterial([0x267d79,0x369b91,0x236b70][i%3]));crown.position.set(Math.cos(i*1.25)*1.1,7.1+(i%2)*.7,Math.sin(i*1.25)*1.1);crown.castShadow=true;treehouse.add(crown);}
+for(let i=0;i<2;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.2-i*.18,1),lobbyMaterial([0x267d79,0x369b91][i]));crown.position.set((i?1:-1)*1.1,7.25+i*.5,-.2);crown.castShadow=true;treehouse.add(crown);}
 const treehouseDeck=new THREE.Mesh(new THREE.BoxGeometry(7.5,.45,6.5),lobbyMaterial(0x70533c));treehouseDeck.position.set(0,4.25,0);treehouseDeck.castShadow=true;treehouse.add(treehouseDeck);
 const treehouseHouse=new THREE.Mesh(new THREE.BoxGeometry(5.2,3.1,4.5),lobbyMaterial(0x405b72));treehouseHouse.position.set(0,6.05,-.65);treehouseHouse.castShadow=true;treehouse.add(treehouseHouse);
 const treehouseRoof=new THREE.Mesh(new THREE.ConeGeometry(4.2,2.5,4),new THREE.MeshStandardMaterial({color:0x263d58,metalness:.38,roughness:.42}));treehouseRoof.rotation.y=Math.PI/4;treehouseRoof.position.set(0,8.85,-.65);treehouse.add(treehouseRoof);
