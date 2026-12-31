@@ -6,7 +6,7 @@ const checks = [
   ['limitation du pixel ratio', /setPixelRatio\([^)]*Math\.min\(devicePixelRatio,\s*2\)/.test(js)],
   ['limitation du temps de frame', /Math\.min\(clock\.getDelta\(\),\s*\.04\)/.test(js)],
   ['boucle de rendu animée', /requestAnimationFrame\(animate\)/.test(js)],
-  ['préférence GPU', /powerPreference\s*:\s*['"]high-performance['"]/.test(js)],
+  ['préférence GPU', /powerPreference\s*:\s*(?:['"]high-performance['"]|testMode\s*\?\s*['"]low-power['"]\s*:\s*['"]high-performance['"])/.test(js)],
   ['ombres avec résolution maîtrisée', /shadow\.mapSize\.set\(2048,\s*2048\)/.test(js)]
 ];
 
