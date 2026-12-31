@@ -80,7 +80,11 @@ try {
   await page.keyboard.down('a');
   await page.waitForTimeout(1650);
   await page.keyboard.up('a');
-  await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
+  try {
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getSecretDiagnostics().promptVisible, null, { timeout: 3000 });
+  } catch {
+    throw new Error('Invite de la peluche absente : ' + JSON.stringify(await page.evaluate(() => window.__CUBEX_TEST__.getSecretDiagnostics())));
+  }
   await page.keyboard.press('e');
   if (!(await page.locator('#secretNotice').textContent()).includes('GARDIEN DE LA PELUCHE')) {
     throw new Error('La peluche ne débloque pas le skin secret');
