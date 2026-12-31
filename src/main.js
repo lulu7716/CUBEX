@@ -401,6 +401,10 @@ for(const x of [-4.7,4.7]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.32,2.
 let tvTriggerOpen=false;
 arenaGroup.visible=false;lobbyGroup.visible=true;
 lobbyGroup.scale.setScalar(.2);
+lobbyGround.visible=false;
+ferrisGround.visible=false;
+treehouse.visible=false;
+cabin.visible=false;chalet.visible=false;
 scene.background=new THREE.Color(0xb9d9ed);scene.fog=new THREE.Fog(0xc8dfeb,90,190);
 root.classList.add('lobby-active');
 player.position.set(0,0,13);camera.position.set(0,1.65,4.8);camera.lookAt(0,.35,0);
