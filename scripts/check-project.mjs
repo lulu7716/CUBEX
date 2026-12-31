@@ -34,8 +34,8 @@ const checks = [
 checks.push(
   ['bouton JOUER désactivé dans le salon', /id=["']playOpen["'][^>]*disabled/.test(html)],
   ['boutique accessible depuis le salon', /id=["']shopOpen["']/.test(html) && /#shopOpen['"]?\)?\.addEventListener/.test(js)],
-  ['collection de dix skins', [...html.matchAll(/data-lobby-skin=/g)].length >= 10],
-  ['récompense quotidienne avec ticket gratuit', /id=["']spinWheel["']/.test(html) && /ticketKey/.test(js)],
+  ['collection de dix skins achetables et équipables', /const skinPalettes=\[/.test(js) && (js.match(/\{name:'/g)||[]).length >= 10 && /const skinPrices=\[0,100,200,300,400,500,600,700,800,3000\]/.test(js) && /ownedSkinsKey/.test(js)],
+  ['bonus quotidien garanti sans tirage aléatoire', /id=["']spinWheel["']/.test(html) && /dailyBonusKey/.test(js) && /starCount\+=50/.test(js) && /sans tirage aléatoire/.test(html)],
   ['série quotidienne et récupération', /id=["']claimStreak["']/.test(html) && /streakKey/.test(js)],
   ['chat local sans prétendre être connecté', /APERÇU LOCAL/.test(html) && /id=["']chatForm["']/.test(html) && /chatForm['"]?\)?\.addEventListener/.test(js)],
   ['passage secret et peluche présents', /secretPassage/.test(js) && /plush/.test(js) && /function interactSecret\(/.test(js)],
