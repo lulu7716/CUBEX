@@ -371,7 +371,7 @@ const ownedSkinsKey='cubex-owned-skins-v1';
 const equippedSkinKey='cubex-equipped-skin-v1';
 const skinPrices=[0,100,200,300,400,500,600,700,800,3000];
 let ownedSkins=new Set([0]);
-try{const stored=JSON.parse(localStorage.getItem(ownedSkinsKey)||'[0]');if(Array.isArray(stored))stored.forEach(i=>{if(Number.isInteger(i)&&i>=0&&i<=8)ownedSkins.add(i);});}catch{}
+try{const stored=JSON.parse(localStorage.getItem(ownedSkinsKey)||'[0]');if(Array.isArray(stored))stored.forEach(i=>{if(Number.isInteger(i)&&i>=0&&(i<=8||(i===9&&secretSkinUnlocked)))ownedSkins.add(i);});}catch{}
 selectedSkin=0;
 try{const saved=Number(localStorage.getItem(equippedSkinKey));if(ownedSkins.has(saved))selectedSkin=saved;}catch{}
 const persistOwnedSkins=()=>{try{localStorage.setItem(ownedSkinsKey,JSON.stringify([...ownedSkins]));}catch{}};
