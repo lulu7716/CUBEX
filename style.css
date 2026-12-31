@@ -81,3 +81,11 @@
 .streak-balance{padding:11px;border-radius:10px;background:#ffffff0d;color:#c4d5ef;font-size:12px;letter-spacing:1px}
 .streak-balance b{color:#ffe28a;font-size:20px}
 @media(max-width:520px){.streak-days{gap:4px}.streak-day{padding:9px 2px}.streak-day b{font-size:8px}.streak-day small{font-size:7px}.streak-panel{padding:16px}}
+
+
+/* Pseudo du personnage dans le panneau du salon */
+.player-pseudo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;color:#a9c1df;font-size:10px;letter-spacing:.8px}
+.player-pseudo b{color:#8ff6e4;font-size:11px;text-shadow:0 0 10px #42e7d077}
+.player-pseudo .text-button{padding:4px 7px;border:1px solid #65ead855;border-radius:7px;background:#102843;color:#b9fff4;font-size:9px;font-weight:800;cursor:pointer}
+.player-pseudo .text-button:hover{border-color:#65ead8;background:#183654}
+@media(max-width:520px){.player-pseudo{font-size:8px;gap:5px}.player-pseudo b{font-size:9px}}
