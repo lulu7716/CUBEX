@@ -45,7 +45,7 @@ try {
   if (!(await page.locator('#playOpen').isDisabled())) throw new Error('Le bouton JOUER doit rester désactivé');
 
   // Déplacement continu au clavier, guidé par les coordonnées réelles (sans téléportation).
-  await page.locator('#game canvas').click({ position: { x: 10, y: 10 } });
+  await page.bringToFront();
   await page.keyboard.down('w');
   try {
     await page.waitForFunction(() => {
