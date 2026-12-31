@@ -64,7 +64,7 @@ try {
     await page.waitForFunction(() => {
       const p = window.__CUBEX_TEST__.getPlayerPosition();
       return p.x <= -17.5 && p.x >= -20.8;
-    }, { timeout: 6500 });
+    }, null, { timeout: 25000 });
   } finally {
     await page.keyboard.up('a');
   }
