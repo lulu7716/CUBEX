@@ -44,12 +44,16 @@ try {
   if (!(await page.locator('#playOpen').isDisabled())) throw new Error('Le bouton JOUER doit rester désactivé');
 
   // Parcours réel du joueur jusqu’à la porte cachée, puis dans le tunnel jusqu’à la peluche.
+  // Contourner le chalet par le côté sud : le mur ouest bloque l'accès direct.
   await page.keyboard.down('w');
-  await page.waitForTimeout(3350);
+  await page.waitForTimeout(4500);
   await page.keyboard.up('w');
   await page.keyboard.down('a');
   await page.waitForTimeout(2400);
   await page.keyboard.up('a');
+  await page.keyboard.down('s');
+  await page.waitForTimeout(1150);
+  await page.keyboard.up('s');
   await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
   await page.keyboard.press('e');
   if (!(await page.locator('#secretNotice').textContent()).includes('porte secrète s’ouvre')) {
