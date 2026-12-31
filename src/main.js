@@ -414,55 +414,45 @@ function canPlacePiece(x,z,halfX,halfZ,angle=0){
  return !occupiedBuildRects().some(rect=>rectsOverlap(candidate,rect,.18));
 }
 function playerBlockedAt(x,z){
- const solids=[
-  ...(lobbyMode&&!secretRoomMode?[
-   // Murs de la cabane : une ouverture étroite reste prévue côté entrée.
-   {x:-14,z:-9.61,halfX:4.5,halfZ:.13,topY:4.2},
-   {x:-14,z:-16.39,halfX:4.5,halfZ:.13,topY:4.2},
-   {x:-9.61,z:-13,halfX:.13,halfZ:3.5,topY:4.2},
-   {x:-18.39,z:-14.9,halfX:.13,halfZ:1.3,topY:4.2},
-   {x:-18.39,z:-11.1,halfX:.13,halfZ:1.3,topY:4.2},
-   // Parois du bar.
-   {x:14,z:-17.35,halfX:5.85,halfZ:.15,topY:4.6},
-   {x:8.15,z:-13,halfX:.15,halfZ:4.35,topY:4.6},
-   {x:19.85,z:-13,halfX:.15,halfZ:4.35,topY:4.6},
-   {x:9.55,z:-8.65,halfX:1.55,halfZ:.15,topY:4.6},
-   {x:18.45,z:-8.65,halfX:1.55,halfZ:.15,topY:4.6},
-   // Boutique : murs latéraux et arrière.
-   {x:-15.5,z:11.05,halfX:3.9,halfZ:.13,topY:4.2},
-   {x:-11.62,z:14.2,halfX:.13,halfZ:3.1,topY:4.2},
-   {x:-19.38,z:14.2,halfX:.13,halfZ:3.1,topY:4.2},
-   // Salle secrète : quatre murs infranchissables, sous le niveau du salon.
-   ...(secretRoomMode?[
-    {x:0,z:-50.35,halfX:6.5,halfZ:.2,topY:-40.5},
-    {x:0,z:-39.65,halfX:6.5,halfZ:.2,topY:-40.5},
-    {x:-6.35,z:-45,halfX:.2,halfZ:5.5,topY:-40.5},
-    {x:6.35,z:-45,halfX:.2,halfZ:5.5,topY:-40.5}
-   ]:[]
-   )
-  ]:[]),
-
+ const lobbySolids=lobbyMode?[
+  {x:-14,z:-9.61,halfX:4.5,halfZ:.13,topY:4.2},
+  {x:-14,z:-16.39,halfX:4.5,halfZ:.13,topY:4.2},
+  {x:-9.61,z:-13,halfX:.13,halfZ:3.5,topY:4.2},
+  {x:-18.39,z:-14.9,halfX:.13,halfZ:1.3,topY:4.2},
+  {x:-18.39,z:-11.1,halfX:.13,halfZ:1.3,topY:4.2},
+  {x:14,z:-17.35,halfX:5.85,halfZ:.15,topY:4.6},
+  {x:8.15,z:-13,halfX:.15,halfZ:4.35,topY:4.6},
+  {x:19.85,z:-13,halfX:.15,halfZ:4.35,topY:4.6},
+  {x:9.55,z:-8.65,halfX:1.55,halfZ:.15,topY:4.6},
+  {x:18.45,z:-8.65,halfX:1.55,halfZ:.15,topY:4.6},
+  ...(secretRoomMode?[
+   {x:0,z:-50.35,halfX:6.5,halfZ:.2,topY:-40.5},
+   {x:0,z:-39.65,halfX:6.5,halfZ:.2,topY:-40.5},
+   {x:-6.35,z:-45,halfX:.2,halfZ:5.5,topY:-40.5},
+   {x:6.35,z:-45,halfX:.2,halfZ:5.5,topY:-40.5}
+  ]:[])
+ ]:[
   ...pillars.map(p=>({x:p.position.x,z:p.position.z,halfX:1.1,halfZ:1.1,topY:3.2})),
   {x:centerPlatform.position.x,z:centerPlatform.position.z,halfX:3.5,halfZ:3.5,topY:.7},
   {x:platform.position.x,z:platform.position.z,halfX:4.5,halfZ:2.5,topY:3.3},
   ...hazards.map(h=>({x:h.mesh.position.x,z:h.mesh.position.z,halfX:1.05,halfZ:1.05,topY:1.0})),
   ...built.filter(o=>o.userData.solid).map(o=>({x:o.position.x,z:o.position.z,halfX:o.userData.solid.halfX,halfZ:o.userData.solid.halfZ,topY:o.userData.solid.topY}))
  ];
- for(const solid of solids){
+ for(const solid of lobbySolids){
   if(player.position.y>=solid.topY-.05)continue;
   const closestX=clamp(x,solid.x-solid.halfX,solid.x+solid.halfX);
   const closestZ=clamp(z,solid.z-solid.halfZ,solid.z+solid.halfZ);
   const dx=x-closestX,dz=z-closestZ;
   if(dx*dx+dz*dz<PLAYER_RADIUS*PLAYER_RADIUS)return true;
  }
- // Ramp side rails block the player without blocking the walkable deck.
- for(const ramp of ramps){
-  if(player.position.y>1.05||player.position.y+1.75<.59)continue;
-  const dx=x-ramp.group.position.x,dz=z-ramp.group.position.z;
-  const c=Math.cos(ramp.group.rotation.y),sn=Math.sin(ramp.group.rotation.y);
-  const lx=c*dx-sn*dz,lz=sn*dx+c*dz;
-  if(Math.abs(lz)<=ramp.halfLength+PLAYER_RADIUS&&
-     Math.abs(Math.abs(lx)-1.55)<.08+PLAYER_RADIUS)return true;
+ if(!lobbyMode){
+  for(const ramp of ramps){
+   if(player.position.y>1.05||player.position.y+1.75<.59)continue;
+   const dx=x-ramp.group.position.x,dz=z-ramp.group.position.z;
+   const c=Math.cos(ramp.group.rotation.y),sn=Math.sin(ramp.group.rotation.y);
+   const lx=c*dx-sn*dz,lz=sn*dx+c*dz;
+   if(Math.abs(lz)<=ramp.halfLength+PLAYER_RADIUS&&Math.abs(Math.abs(lx)-1.55)<.08+PLAYER_RADIUS)return true;
+  }
  }
  return false;
 }
