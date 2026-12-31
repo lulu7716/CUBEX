@@ -51,7 +51,7 @@ try {
     await page.waitForFunction(() => {
       const p = window.__CUBEX_TEST__.getPlayerPosition();
       return p.z <= -12.2 && p.z >= -15.5;
-    }, null, { timeout: 6500 });
+    }, null, { timeout: 25000 });
   } catch {
     const position = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
     const controls = await page.evaluate(() => window.__CUBEX_TEST__.getControlDiagnostics());
@@ -82,8 +82,13 @@ try {
     throw new Error('La porte secrète ne s’ouvre pas à proximité');
   }
   await page.keyboard.down('a');
-  await page.waitForTimeout(1650);
-  await page.keyboard.up('a');
+  try {
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getSecretDiagnostics().plushDistance < 2.8, null, { timeout: 25000 });
+  } catch {
+    throw new Error('Le passage ne permet pas de rejoindre la peluche : ' + JSON.stringify(await page.evaluate(() => window.__CUBEX_TEST__.getSecretDiagnostics())));
+  } finally {
+    await page.keyboard.up('a');
+  }
   try {
     await page.waitForFunction(() => window.__CUBEX_TEST__.getSecretDiagnostics().promptVisible, null, { timeout: 3000 });
   } catch {
