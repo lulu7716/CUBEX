@@ -125,6 +125,18 @@ function lobbyTree(x,z,scale=1){
   crown.position.set(x,(2.25+i*.55)*scale,z);crown.castShadow=true;lobbyGroup.add(crown);
  }
 }
+const skyStarsGeometry=new THREE.BufferGeometry();
+const skyStarPositions=[];
+for(let i=0;i<220;i++){
+ const a=i*12.9898,b=i*78.233;
+ skyStarPositions.push(Math.sin(a)*42,17+(Math.sin(a+b)*.5+.5)*22,Math.cos(b)*42);
+}
+skyStarsGeometry.setAttribute('position',new THREE.Float32BufferAttribute(skyStarPositions,3));
+const skyStars=new THREE.Points(skyStarsGeometry,new THREE.PointsMaterial({color:0xc9e6ff,size:.14,transparent:true,opacity:.82,sizeAttenuation:true}));
+lobbyGroup.add(skyStars);
+const lobbyMoon=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,18),new THREE.MeshStandardMaterial({color:0xd9eaff,emissive:0x789bc9,emissiveIntensity:.75,roughness:.7}));
+lobbyMoon.position.set(-25,25,-32);lobbyGroup.add(lobbyMoon);
+const moonGlow=new THREE.PointLight(0x9bbdff,18,42);moonGlow.position.set(-25,24,-29);lobbyGroup.add(moonGlow);
 const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x18334b));lobbyGround.rotation.x=-Math.PI/2;lobbyGround.position.y=-.05;lobbyGround.receiveShadow=true;lobbyGroup.add(lobbyGround);
 const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x527b91));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
 const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
@@ -308,7 +320,7 @@ for(let i=0;i<12;i++){
 for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0x46566c));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
 arenaGroup.visible=false;lobbyGroup.visible=true;
-scene.background=new THREE.Color(0x9bd5ed);scene.fog=new THREE.Fog(0x9bd5ed,65,150);
+scene.background=new THREE.Color(0x0b1530);scene.fog=new THREE.Fog(0x101b3b,65,150);
 root.classList.add('lobby-active');
 player.position.set(0,0,13);camera.position.set(0,7,23);camera.lookAt(0,1,0);
 
@@ -674,7 +686,7 @@ document.querySelector('#endToLobby').addEventListener('click',()=>document.quer
 function setPause(v){if(!started||ended)return;paused=v;pauseOverlay.classList.toggle('hidden',!paused);if(paused){keys.clear();touchKeys.clear();document.exitPointerLock?.();}}
 document.querySelector('#pause').addEventListener('click',()=>setPause(true));
 document.querySelector('#resume').addEventListener('click',()=>{setPause(false);renderer.domElement.requestPointerLock?.();});
-document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;lobbyMode=true;keys.clear();touchKeys.clear();pauseOverlay.classList.add('hidden');end.classList.add('hidden');arenaGroup.remove(player);lobbyGroup.add(player);arenaGroup.visible=false;lobbyGroup.visible=true;player.position.set(0,0,13);yaw=0;pitch=.12;scene.background=new THREE.Color(0x9bd5ed);scene.fog=new THREE.Fog(0x9bd5ed,65,150);root.classList.add('lobby-active');landing.classList.remove('hidden');});
+document.querySelector('#quit').addEventListener('click',()=>{started=false;paused=false;lobbyMode=true;keys.clear();touchKeys.clear();pauseOverlay.classList.add('hidden');end.classList.add('hidden');arenaGroup.remove(player);lobbyGroup.add(player);arenaGroup.visible=false;lobbyGroup.visible=true;player.position.set(0,0,13);yaw=0;pitch=.12;scene.background=new THREE.Color(0x0b1530);scene.fog=new THREE.Fog(0x101b3b,65,150);root.classList.add('lobby-active');landing.classList.remove('hidden');});
 document.addEventListener('keydown',e=>{
  if(e.code==='Escape'&&lobbyMode){document.exitPointerLock?.();return;}
  if(e.code==='Escape'&&started&&!ended){setPause(!paused);return;}
