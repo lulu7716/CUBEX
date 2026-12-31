@@ -63,6 +63,7 @@ if(new URLSearchParams(location.search).has('test')){
   getSecretState:()=>({doorOpen:secretDoorOpen,skinUnlocked:secretSkinUnlocked}),
   getDrinkDiagnostics:()=>({visible:drinkCup.visible,active:performance.now()<drinkUntil,drink:servedDrinkName,armRotation:armPivots[1].rotation.x}),
   getSkinDiagnostics:()=>({owned:[...ownedSkins],equipped:selectedSkin,secretRevealed:secretSkinUnlocked,coins:starCount}),
+  getLobbyLandmarks:()=>({stairs:treehouseStairs.length,boutique:Boolean(boutiqueBuilding),toys:Boolean(toysBuilding),wheelRotation:ferrisWheel.rotation.z}),
   getSecretDiagnostics:()=>{const prompt=document.querySelector('#secretInteract');return {lobbyMode,player:{x:player.position.x,z:player.position.z},bush:{x:secretBush.position.x,z:secretBush.position.z},distance:Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z),plush:{x:secretPassage.position.x+plush.position.x,z:secretPassage.position.z+plush.position.z},plushDistance:Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z)),promptVisible:Boolean(prompt&&!prompt.classList.contains('hidden')&&getComputedStyle(prompt).display!=='none'),promptClass:prompt?.className,skinUnlocked:secretSkinUnlocked,doorOpen:secretDoorOpen};}
  })});
 }
@@ -232,8 +233,8 @@ const treehouseWindows=new THREE.MeshStandardMaterial({color:0x8ce9e5,emissive:0
 for(const x of [-1.65,1.65]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.08),treehouseWindows);pane.position.set(x,6.55,1.65);treehouse.add(pane);}
 for(const x of [-3.35,3.35]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.85,6.1),lobbyMaterial(0x9ab5bd));rail.position.set(x,4.88,0);treehouse.add(rail);}
 for(const z of [-2.9,2.9]){const rail=new THREE.Mesh(new THREE.BoxGeometry(6.7,.85,.16),lobbyMaterial(0x9ab5bd));rail.position.set(0,4.88,z);treehouse.add(rail);}
-for(let i=0;i<9;i++){const step=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.9),lobbyMaterial(i%2?0x8a6547:0x76563e));step.position.set(0,(i+1)*.45-.225,8.1-i*.9);step.castShadow=true;step.receiveShadow=true;treehouse.add(step);}
-for(const x of [-1.55,1.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,8.5),lobbyMaterial(0x9ab5bd));rail.position.set(x,2.25,4.05);rail.rotation.x=-.38;treehouse.add(rail);}
+for(let i=0;i<9;i++){const step=new THREE.Mesh(new THREE.BoxGeometry(3,.5,.9),lobbyMaterial(i%2?0x8a6547:0x76563e));step.position.set(0,(i+1)*.5-.25,8.1-i*.9);step.castShadow=true;step.receiveShadow=true;treehouse.add(step);}
+for(const x of [-1.55,1.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,8.5),lobbyMaterial(0x9ab5bd));rail.position.set(x,2.45,4.05);rail.rotation.x=-.38;treehouse.add(rail);}
 const treehouseLamp=new THREE.PointLight(0xffc56d,8,12);treehouseLamp.position.set(0,6.1,2.4);treehouse.add(treehouseLamp);
 
 const ferrisGround=new THREE.Group();ferrisGround.position.set(-.8,0,30);lobbyGroup.add(ferrisGround);
@@ -815,8 +816,8 @@ function animate(now){
   velocityY-=18*dt;player.position.y+=velocityY*dt;
   let lobbyFloor=0;
   const stairX=Math.abs(player.position.x-treehouse.position.x),stairZ=player.position.z-treehouse.position.z;
-  if(stairX<=1.62&&stairZ>=.1&&stairZ<=8.55){const stepIndex=clamp(Math.floor((8.55-stairZ)/.9),0,8);lobbyFloor=Math.max(lobbyFloor,(stepIndex+1)*.45);}
-  if(stairX<=3.75&&Math.abs(stairZ)<=3.25)lobbyFloor=Math.max(lobbyFloor,4.25);
+  if(stairX<=1.62&&stairZ>=.1&&stairZ<=8.55){const stepIndex=clamp(Math.floor((8.55-stairZ)/.9),0,8);lobbyFloor=Math.max(lobbyFloor,(stepIndex+1)*.5);}
+  if(stairX<=3.75&&Math.abs(stairZ)<=3.25)lobbyFloor=Math.max(lobbyFloor,4.475);
   if(player.position.y<=lobbyFloor){player.position.y=lobbyFloor;velocityY=0;grounded=true;}else grounded=false;
  }
  if(started&&!ended&&!paused){
