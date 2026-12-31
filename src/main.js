@@ -62,6 +62,7 @@ if(new URLSearchParams(location.search).has('test')){
   getControlDiagnostics:()=>({lobbyMode,w:keys.has('KeyW'),a:keys.has('KeyA'),moving:isMoving,yaw,forward:{x:-Math.sin(yaw),z:-Math.cos(yaw)}}),
   getSecretState:()=>({doorOpen:secretDoorOpen,skinUnlocked:secretSkinUnlocked}),
   getDrinkDiagnostics:()=>({visible:drinkCup.visible,active:performance.now()<drinkUntil,drink:servedDrinkName,armRotation:armPivots[1].rotation.x}),
+  getSkinDiagnostics:()=>({owned:[...ownedSkins],equipped:selectedSkin,secretRevealed:secretSkinUnlocked,coins:starCount}),
   getSecretDiagnostics:()=>{const prompt=document.querySelector('#secretInteract');return {lobbyMode,player:{x:player.position.x,z:player.position.z},bush:{x:secretBush.position.x,z:secretBush.position.z},distance:Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z),plush:{x:secretPassage.position.x+plush.position.x,z:secretPassage.position.z+plush.position.z},plushDistance:Math.hypot(player.position.x-(secretPassage.position.x+plush.position.x),player.position.z-(secretPassage.position.z+plush.position.z)),promptVisible:Boolean(prompt&&!prompt.classList.contains('hidden')&&getComputedStyle(prompt).display!=='none'),promptClass:prompt?.className,skinUnlocked:secretSkinUnlocked,doorOpen:secretDoorOpen};}
  })});
 }
@@ -366,6 +367,15 @@ function reset(){
 }
 const secretSkinKey='cubex-secret-plush-skin-v1';
 let secretSkinUnlocked=false;try{secretSkinUnlocked=localStorage.getItem(secretSkinKey)==='yes';}catch{}
+const ownedSkinsKey='cubex-owned-skins-v1';
+const equippedSkinKey='cubex-equipped-skin-v1';
+const skinPrices=[0,100,200,300,400,500,600,700,800,3000];
+let ownedSkins=new Set([0]);
+try{const stored=JSON.parse(localStorage.getItem(ownedSkinsKey)||'[0]');if(Array.isArray(stored))stored.forEach(i=>{if(Number.isInteger(i)&&i>=0&&i<=8)ownedSkins.add(i);});}catch{}
+let selectedSkin=0;
+try{const saved=Number(localStorage.getItem(equippedSkinKey));if(ownedSkins.has(saved))selectedSkin=saved;}catch{}
+const persistOwnedSkins=()=>{try{localStorage.setItem(ownedSkinsKey,JSON.stringify([...ownedSkins]));}catch{}};
+const persistEquippedSkin=()=>{try{localStorage.setItem(equippedSkinKey,String(selectedSkin));}catch{}};
 const skinPalettes=[
  {name:'EXPLORATEUR',skin:0xe6b58c,shirt:0x397be8,pants:0x263b68,shoes:0x202633,hair:0x34251f,accent:0xffd45c,ring:0x56f4d5},
  {name:'NÉON',skin:0xf0c7a2,shirt:0xff7a45,pants:0x49316f,shoes:0x202633,hair:0x252044,accent:0x69f5e1,ring:0xffa45b},
@@ -379,15 +389,17 @@ const skinPalettes=[
  {name:'GARDIEN DE LA PELUCHE',skin:0xf2d0b1,shirt:0x9d73d8,pants:0x362b56,shoes:0xf3d9a1,hair:0xeee1ff,accent:0xffc7ef,ring:0xe2aaff}
 ];
 function applySkin(index){
- selectedSkin=clamp(index,0,secretSkinUnlocked?skinPalettes.length-1:skinPalettes.length-2);
- const palette=skinPalettes[selectedSkin];
+ if(!ownedSkins.has(index))return false;
+ selectedSkin=index;const palette=skinPalettes[selectedSkin];
  skin.color.setHex(palette.skin);shirt.color.setHex(palette.shirt);pants.color.setHex(palette.pants);
  shoes.color.setHex(palette.shoes);hair.color.setHex(palette.hair);
  chestCore.material.color.setHex(palette.accent);playerRing.material.color.setHex(palette.ring);
+ persistEquippedSkin();return true;
 }
 applySkin(selectedSkin);
 document.querySelectorAll('[data-pick-skin]').forEach(b=>b.addEventListener('click',()=>{
- selectedSkin=Number(b.dataset.pickSkin);applySkin(selectedSkin);
+ const index=Number(b.dataset.pickSkin);if(!ownedSkins.has(index))return;
+ selectedSkin=index;applySkin(selectedSkin);
  document.querySelectorAll('[data-pick-skin]').forEach(x=>x.classList.toggle('active',x===b));
 }));
 document.querySelectorAll('[data-pick-weapon]').forEach(b=>b.addEventListener('click',()=>{selectedWeapon=Number(b.dataset.pickWeapon);document.querySelectorAll('[data-pick-weapon]').forEach(x=>x.classList.toggle('active',x===b));}));
@@ -409,9 +421,8 @@ function interactSecret(){
  if(nearPlush&&secretDoorOpen&&!secretSkinUnlocked){
   secretSkinUnlocked=true;try{localStorage.setItem(secretSkinKey,'yes');}catch{}
   const notice=document.querySelector('#secretNotice');notice?.classList.remove('hidden');
-  if(notice)notice.textContent='✨ SECRET DÉCOUVERT ! Tu as trouvé la peluche et débloqué le skin GARDIEN DE LA PELUCHE.';
-  refreshSecretSkin();applySkin(9);document.querySelector('#lobbySkinName').textContent=skinPalettes[9].name;
-  document.querySelectorAll('[data-lobby-skin]').forEach(b=>b.classList.toggle('active',Number(b.dataset.lobbySkin)===9));
+  if(notice)notice.textContent='✨ SECRET DÉCOUVERT ! Le skin GARDIEN DE LA PELUCHE est révélé dans la boutique pour 3 000 étoiles.';
+  renderShop();renderOwnedSkins();
  }
 }
 document.querySelector('#secretInteract')?.addEventListener('click',interactSecret);
@@ -430,40 +441,73 @@ document.querySelector('#soloStart').addEventListener('click',()=>{modePanel.cla
 document.querySelector('#multiStart').addEventListener('click',()=>{
  document.querySelector('#multiNotice').textContent='Match prévu : 3 équipes de 10 (30 joueurs). Le matchmaking et les serveurs partagés sont encore à connecter.';
 });
-document.querySelector('#shopOpen').addEventListener('click',()=>{closeLobbyPanels();shopPanel.classList.remove('hidden');});
+document.querySelector('#shopOpen').addEventListener('click',()=>{closeLobbyPanels();shopPanel.classList.remove('hidden');renderShop();});
 document.querySelector('#barOpen').addEventListener('click',()=>{closeLobbyPanels();barPanel.classList.remove('hidden');document.querySelector('#barStatus').textContent='TES PIÈCES : '+starCount+' ✦';});
 document.querySelector('#barBack').addEventListener('click',()=>barPanel.classList.add('hidden'));
 document.querySelector('#shopBack').addEventListener('click',()=>shopPanel.classList.add('hidden'));
-document.querySelector('#skinsOpen').addEventListener('click',()=>{closeLobbyPanels();skinsPanel.classList.remove('hidden');});
+document.querySelector('#skinsOpen').addEventListener('click',()=>{closeLobbyPanels();skinsPanel.classList.remove('hidden');renderOwnedSkins();});
 document.querySelector('#skinsBack').addEventListener('click',()=>skinsPanel.classList.add('hidden'));
-function refreshSecretSkin(){const b=document.querySelector('[data-lobby-skin="9"]');if(!b)return;b.disabled=!secretSkinUnlocked;b.classList.toggle('locked',!secretSkinUnlocked);b.replaceChildren(document.createTextNode(secretSkinUnlocked?'GARDIEN DE LA PELUCHE':'???'));const detail=document.createElement('small');detail.textContent=secretSkinUnlocked?'Secret découvert · Ultra rare':'À découvrir dans le salon secret';b.append(detail);}
-refreshSecretSkin();
-document.querySelectorAll('[data-lobby-skin]').forEach(button=>button.addEventListener('click',()=>{
- if(Number(button.dataset.lobbySkin)===9&&!secretSkinUnlocked)return;
- applySkin(Number(button.dataset.lobbySkin));
- document.querySelector('#lobbySkinName').textContent=skinPalettes[selectedSkin].name;
- document.querySelectorAll('[data-lobby-skin]').forEach(item=>item.classList.toggle('active',item===button));
-}));
+function renderShop(){
+ const host=document.querySelector('#skinStoreItems'),balance=document.querySelector('#shopBalance');
+ if(!host||!balance)return;
+ balance.textContent=String(starCount);host.replaceChildren();
+ skinPalettes.forEach((palette,index)=>{
+  if(index===9&&!secretSkinUnlocked)return;
+  const card=document.createElement('article');card.className='skin-store-card';
+  const swatch=document.createElement('div');swatch.className='skin-swatch';swatch.style.backgroundColor='#'+palette.shirt.toString(16).padStart(6,'0');
+  const name=document.createElement('b');name.textContent=palette.name;
+  const detail=document.createElement('small');detail.textContent=index===0?'Skin de départ':index===9?'Skin secret révélé':'Apparence permanente';
+  const action=document.createElement('button');const owned=ownedSkins.has(index);
+  action.textContent=owned?(selectedSkin===index?'ÉQUIPÉ':'DÉJÀ DÉBLOQUÉ'):skinPrices[index].toLocaleString('fr-FR')+' ✦ · DÉBLOQUER';
+  action.disabled=owned;
+  action.addEventListener('click',()=>{
+   if(ownedSkins.has(index))return;
+   if(index===9&&!secretSkinUnlocked){document.querySelector('#shopStatus').textContent='Trouve d’abord le passage secret dans le salon.';return;}
+   const price=skinPrices[index];
+   if(starCount<price){document.querySelector('#shopStatus').textContent='Il te manque '+(price-starCount).toLocaleString('fr-FR')+' étoiles pour ce skin.';return;}
+   starCount-=price;ownedSkins.add(index);persistOwnedSkins();applySkin(index);
+   document.querySelector('#lobbySkinName').textContent=palette.name;
+   document.querySelector('#shopStatus').textContent='✨ '+palette.name+' débloqué et équipé !';
+   renderShop();renderOwnedSkins();
+  });
+  card.append(swatch,name,detail,action);host.append(card);
+ });
+ document.querySelector('#shopStatus').textContent='TES ÉTOILES : '+starCount+' ✦ · Les skins débloqués restent à toi sur cet appareil.';
+}
+function renderOwnedSkins(){
+ const host=document.querySelector('#ownedSkinItems'),balance=document.querySelector('#skinsBalance');
+ if(!host||!balance)return;
+ balance.textContent=String(starCount);host.replaceChildren();
+ [...ownedSkins].sort((a,b)=>a-b).forEach(index=>{
+  const button=document.createElement('button');button.type='button';button.dataset.lobbySkin=String(index);
+  button.classList.toggle('active',selectedSkin===index);button.textContent=skinPalettes[index].name;
+  const detail=document.createElement('small');detail.textContent=selectedSkin===index?'Équipé':'Toucher pour équiper';button.append(detail);
+  button.addEventListener('click',()=>{
+   applySkin(index);document.querySelector('#lobbySkinName').textContent=skinPalettes[index].name;
+   renderOwnedSkins();document.querySelector('#skinsStatus').textContent=skinPalettes[index].name+' est maintenant équipé.';
+  });
+  host.append(button);
+ });
+ document.querySelector('#skinsStatus').textContent='SKINS DÉBLOQUÉS : '+ownedSkins.size+' / 10';
+}
 document.querySelector('#wheelOpen').addEventListener('click',()=>{closeLobbyPanels();wheelPanel.classList.remove('hidden');});
 document.querySelector('#wheelBack').addEventListener('click',()=>wheelPanel.classList.add('hidden'));
 const dateNow=new Date();
 const localDay=[dateNow.getFullYear(),String(dateNow.getMonth()+1).padStart(2,'0'),String(dateNow.getDate()).padStart(2,'0')].join('-');
-const ticketKey='cubex-wheel-day';
-let ticketAvailable=false;
-try{ticketAvailable=localStorage.getItem(ticketKey)!==localDay;}catch{ticketAvailable=true;}
+const dailyBonusKey='cubex-daily-bonus-day';
+let dailyBonusAvailable=false;
+try{dailyBonusAvailable=localStorage.getItem(dailyBonusKey)!==localDay;}catch{dailyBonusAvailable=true;}
 const wheelStatus=document.querySelector('#wheelStatus');
 const spinButton=document.querySelector('#spinWheel');
-if(!ticketAvailable){wheelStatus.textContent='Ton ticket gratuit du jour a déjà été utilisé sur cet appareil.';spinButton.disabled=true;spinButton.textContent='REVENEZ DEMAIN';}
+if(!dailyBonusAvailable){wheelStatus.textContent='Ton bonus de 50 étoiles a déjà été récupéré aujourd’hui.';spinButton.disabled=true;spinButton.textContent='BONUS RÉCUPÉRÉ';}
 spinButton.addEventListener('click',()=>{
- if(!ticketAvailable)return;
- ticketAvailable=false;spinButton.disabled=true;spinButton.textContent='ROUE EN COURS…';
- try{localStorage.setItem(ticketKey,localDay);}catch{}
- const prizes=['25 étoiles','50 étoiles','100 étoiles','Éclat turquoise'];
- const prize=prizes[Math.floor(Math.random()*prizes.length)];
- const wheel=document.querySelector('#prizeWheel');wheel.classList.remove('spinning');void wheel.offsetWidth;wheel.classList.add('spinning');
- window.setTimeout(()=>{wheelStatus.textContent='Bravo ! Récompense virtuelle : '+prize+'.';spinButton.textContent='TICKET UTILISÉ';},2450);
+ if(!dailyBonusAvailable)return;
+ dailyBonusAvailable=false;spinButton.disabled=true;spinButton.textContent='BONUS RÉCUPÉRÉ';
+ try{localStorage.setItem(dailyBonusKey,localDay);}catch{}
+ starCount+=50;try{localStorage.setItem(starsKey,String(starCount));}catch{}
+ wheelStatus.textContent='Bravo ! Tu as reçu exactement 50 étoiles. Nouveau solde : '+starCount+' ✦.';
+ document.querySelector('#prizeWheel').classList.add('spinning');
 });
-
 const streakOpen=document.querySelector('#streakOpen');
 const streakBack=document.querySelector('#streakBack');
 const claimStreak=document.querySelector('#claimStreak');
