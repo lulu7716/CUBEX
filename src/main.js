@@ -128,7 +128,7 @@ const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x
 const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x527b91));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
 const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
 const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x28556a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
-for(let i=0;i<34;i++){const a=i*2.399,rad=18+(i%5)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.75+(i%3)*.13);}
+for(let i=0;i<34;i++){if([1,3,16,19].includes(i))continue;const a=i*2.399,rad=18+(i%5)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.75+(i%3)*.13);}
 for(let i=0;i<16;i++){const a=i*Math.PI/8,flower=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*9.2,.24,Math.sin(a)*9.2);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
 const lobbyShrubs=[];
@@ -193,6 +193,61 @@ for(const x of [-2.5,2.5]){const pane=new THREE.Mesh(new THREE.BoxGeometry(3.5,3
 const chaletRoof=new THREE.Mesh(new THREE.BoxGeometry(13,.45,10),new THREE.MeshStandardMaterial({color:0x1d304b,metalness:.62,roughness:.32}));chaletRoof.position.y=4.95;chalet.add(chaletRoof);
 const barSign=new THREE.Mesh(new THREE.BoxGeometry(4.2,.72,.16),new THREE.MeshStandardMaterial({color:0x173b4c,emissive:0x22bdb5,emissiveIntensity:1.2,metalness:.3}));barSign.position.set(0,4.15,4.58);chalet.add(barSign);
 const barLight=new THREE.PointLight(0x4cebdc,18,18);barLight.position.set(0,3.5,2.2);chalet.add(barLight);
+function makeLobbySign(parent,label,accent,width=4.8){
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=192;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#10243b';ctx.fillRect(0,0,768,192);
+ ctx.strokeStyle='#'+accent.toString(16).padStart(6,'0');ctx.lineWidth=12;ctx.strokeRect(8,8,752,176);
+ ctx.font='900 72px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#'+accent.toString(16).padStart(6,'0');ctx.shadowBlur=20;ctx.fillText(label,384,100,700);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,1.2),new THREE.MeshBasicMaterial({map:texture,transparent:true}));
+ panel.position.set(0,3.45,3.18);parent.add(panel);return panel;
+}
+function makeLobbyShop(x,z,label,accent){
+ const group=new THREE.Group();group.position.set(x,0,z);lobbyGroup.add(group);
+ const frame=lobbyMaterial(0x263e5a);frame.metalness=.42;frame.roughness=.38;
+ const glass=new THREE.MeshStandardMaterial({color:accent,metalness:.18,roughness:.2,transparent:true,opacity:.48,emissive:accent,emissiveIntensity:.3});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(8,.42,6.6),lobbyMaterial(0x263c58));base.position.y=.21;group.add(base);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(8,4.2,.25),frame);back.position.set(0,2.3,-3.15);group.add(back);
+ for(const side of [-1,1]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.25,4.2,6.2),frame);wall.position.set(side*3.88,2.3,0);group.add(wall);}
+ for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(.22,4.2,.25),frame);post.position.set(side*1.95,2.3,3.15);group.add(post);}
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(4.1,.35,.28),frame);lintel.position.set(0,4.22,3.15);group.add(lintel);
+ for(const side of [-1,1]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.45,2.4,.08),glass);pane.position.set(side*2.75,2.45,3.04);group.add(pane);}
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(8.5,.5,7),new THREE.MeshStandardMaterial({color:0x1b2f4b,metalness:.58,roughness:.3}));roof.position.y=4.55;group.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.8,.16),new THREE.MeshStandardMaterial({color:0x172b43,metalness:.35,roughness:.3,emissive:accent,emissiveIntensity:.12}));door.position.set(0,1.55,3.2);group.add(door);
+ const sign=makeLobbySign(group,label,accent,5.1);sign.position.y=5.35;
+ const glow=new THREE.PointLight(accent,12,15);glow.position.set(0,3.2,1.4);group.add(glow);
+ return group;
+}
+const boutiqueBuilding=makeLobbyShop(-15.5,14.2,'BOUTIQUE',0x69e8dc);
+const toysBuilding=makeLobbyShop(16.3,13.3,'JOUETS',0xffc56d);
+
+const treehouse=new THREE.Group();treehouse.position.set(16.5,0,21.4);lobbyGroup.add(treehouse);
+const treehouseTrunk=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.45,9,10),lobbyMaterial(0x765039));treehouseTrunk.position.set(0,4.1,-.25);treehouseTrunk.castShadow=true;treehouse.add(treehouseTrunk);
+for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.35-i*.12,1),lobbyMaterial([0x267d79,0x369b91,0x236b70][i%3]));crown.position.set(Math.cos(i*1.25)*1.1,7.1+(i%2)*.7,Math.sin(i*1.25)*1.1);crown.castShadow=true;treehouse.add(crown);}
+const treehouseDeck=new THREE.Mesh(new THREE.BoxGeometry(7.5,.45,6.5),lobbyMaterial(0x70533c));treehouseDeck.position.set(0,4.25,0);treehouseDeck.castShadow=true;treehouse.add(treehouseDeck);
+const treehouseHouse=new THREE.Mesh(new THREE.BoxGeometry(5.2,3.1,4.5),lobbyMaterial(0x405b72));treehouseHouse.position.set(0,6.05,-.65);treehouseHouse.castShadow=true;treehouse.add(treehouseHouse);
+const treehouseRoof=new THREE.Mesh(new THREE.ConeGeometry(4.2,2.5,4),new THREE.MeshStandardMaterial({color:0x263d58,metalness:.38,roughness:.42}));treehouseRoof.rotation.y=Math.PI/4;treehouseRoof.position.set(0,8.85,-.65);treehouse.add(treehouseRoof);
+const treehouseDoor=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.2,.12),lobbyMaterial(0x172b43));treehouseDoor.position.set(0,5.95,1.63);treehouse.add(treehouseDoor);
+const treehouseWindows=new THREE.MeshStandardMaterial({color:0x8ce9e5,emissive:0x287b83,emissiveIntensity:.65,metalness:.25,roughness:.22});
+for(const x of [-1.65,1.65]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.08),treehouseWindows);pane.position.set(x,6.55,1.65);treehouse.add(pane);}
+for(const x of [-3.35,3.35]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.85,6.1),lobbyMaterial(0x9ab5bd));rail.position.set(x,4.88,0);treehouse.add(rail);}
+for(const z of [-2.9,2.9]){const rail=new THREE.Mesh(new THREE.BoxGeometry(6.7,.85,.16),lobbyMaterial(0x9ab5bd));rail.position.set(0,4.88,z);treehouse.add(rail);}
+for(let i=0;i<9;i++){const step=new THREE.Mesh(new THREE.BoxGeometry(3,.45,.9),lobbyMaterial(i%2?0x8a6547:0x76563e));step.position.set(0,(i+1)*.45-.225,8.1-i*.9);step.castShadow=true;step.receiveShadow=true;treehouse.add(step);}
+for(const x of [-1.55,1.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,8.5),lobbyMaterial(0x9ab5bd));rail.position.set(x,2.25,4.05);rail.rotation.x=-.38;treehouse.add(rail);}
+const treehouseLamp=new THREE.PointLight(0xffc56d,8,12);treehouseLamp.position.set(0,6.1,2.4);treehouse.add(treehouseLamp);
+
+const ferrisGround=new THREE.Group();ferrisGround.position.set(-.8,0,30);lobbyGroup.add(ferrisGround);
+const ferrisBase=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.7,.45,32),lobbyMaterial(0x304c67));ferrisBase.position.y=.23;ferrisGround.add(ferrisBase);
+const ferrisWheel=new THREE.Group();ferrisGround.add(ferrisWheel);
+const ferrisRadius=6.2,ferrisCenterY=7.6;
+const ferrisRing=new THREE.Mesh(new THREE.TorusGeometry(ferrisRadius,.2,12,72),new THREE.MeshStandardMaterial({color:0x65e9dc,emissive:0x188d89,emissiveIntensity:1.2,metalness:.35,roughness:.28}));ferrisRing.position.y=ferrisCenterY;ferrisWheel.add(ferrisRing);
+const ferrisHub=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.9,16),new THREE.MeshStandardMaterial({color:0xd9eaff,metalness:.7,roughness:.22,emissive:0x427b9d,emissiveIntensity:.6}));ferrisHub.rotation.x=Math.PI/2;ferrisHub.position.set(0,ferrisCenterY,0);ferrisWheel.add(ferrisHub);
+for(let i=0;i<12;i++){const a=i*Math.PI/6;const spoke=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,ferrisRadius,8),lobbyMaterial(0x9ab7c8));spoke.position.set(Math.cos(a)*ferrisRadius/2,ferrisCenterY+Math.sin(a)*ferrisRadius/2,0);spoke.rotation.z=a-Math.PI/2;ferrisWheel.add(spoke);}
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const gondola=new THREE.Group();gondola.position.set(Math.cos(a)*ferrisRadius,ferrisCenterY+Math.sin(a)*ferrisRadius,.12);const seat=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.82),new THREE.MeshStandardMaterial({color:[0xffbd69,0x6edfcf,0x9b83ed,0x79aef5][i%4],metalness:.2,roughness:.35,emissive:[0x7d4217,0x146e62,0x493276,0x244d7d][i%4],emissiveIntensity:.4}));seat.position.y=-.55;gondola.add(seat);const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.2,.16,1),lobbyMaterial(0xe4edf7));canopy.position.y=-.08;gondola.add(canopy);const hanger=new THREE.Mesh(new THREE.BoxGeometry(.08,.72,.08),lobbyMaterial(0xb9cbd7));hanger.position.y=-.12;gondola.add(hanger);ferrisWheel.add(gondola);}
+for(const side of [-1,1]){const support=new THREE.Mesh(new THREE.BoxGeometry(.42,8.5,.48),lobbyMaterial(0x4a6682));support.position.set(side*2.8,3.8,-.25);support.rotation.z=side*.34;ferrisGround.add(support);}
+const ferrisSign=makeLobbySign(ferrisGround,'GRANDE RONDE',0xffc56d,6.2);ferrisSign.position.set(0,1.25,2.9);
+const ferrisLight=new THREE.PointLight(0x79e8dc,15,20);ferrisLight.position.set(0,7.6,1.4);ferrisGround.add(ferrisLight);
+
 /* Passage physique derrière la petite porte camouflée sur le côté de la cabane. */
 const secretPassage=new THREE.Group();secretPassage.position.set(-18.55,0,-13);lobbyGroup.add(secretPassage);
 const passageMat=lobbyMaterial(0x454451),passageStone=lobbyMaterial(0x66606c);
@@ -738,7 +793,7 @@ function updateProjectiles(dt){
 const clock=new THREE.Clock();
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=now*.001;
- beacon.rotation.z+=dt*.32;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;fountainDrops.forEach(d=>{const a=d.phase+t*d.speed;d.mesh.position.x=Math.cos(a)*d.radius;d.mesh.position.z=Math.sin(a)*d.radius;d.mesh.position.y=d.level+Math.sin(t*3+d.phase)*.28;d.mesh.scale.y=.8+Math.abs(Math.sin(t*3+d.phase))*.7;});plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
+ beacon.rotation.z+=dt*.32;ferrisWheel.rotation.z+=dt*.085;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;fountainDrops.forEach(d=>{const a=d.phase+t*d.speed;d.mesh.position.x=Math.cos(a)*d.radius;d.mesh.position.z=Math.sin(a)*d.radius;d.mesh.position.y=d.level+Math.sin(t*3+d.phase)*.28;d.mesh.scale.y=.8+Math.abs(Math.sin(t*3+d.phase))*.7;});plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
  lobbyVisitors.forEach(v=>{const a=v.angle+t*.12;v.group.position.x=Math.cos(a)*v.radius;v.group.position.z=Math.sin(a)*v.radius+5;v.group.position.y=.035+Math.sin(t*2+v.phase)*.035;v.group.rotation.y=-a+Math.PI/2;});
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
@@ -757,8 +812,12 @@ function animate(now){
   isMoving=dir.lengthSq()>0;
   if(isMoving){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.position.x=clamp(player.position.x+dir.x*dt*8,-39,39);player.position.z=clamp(player.position.z+dir.z*dt*8,-39,39);player.rotation.y=Math.atan2(dir.x,-dir.z);}
   if((keys.has('Space')||touchKeys.has('Space'))&&grounded){velocityY=7.2;grounded=false;}
-  velocityY-=18*dt;player.position.y=Math.max(0,player.position.y+velocityY*dt);
-  if(player.position.y===0){velocityY=0;grounded=true;}else grounded=false;
+  velocityY-=18*dt;player.position.y+=velocityY*dt;
+  let lobbyFloor=0;
+  const stairX=Math.abs(player.position.x-treehouse.position.x),stairZ=player.position.z-treehouse.position.z;
+  if(stairX<=1.62&&stairZ>=.1&&stairZ<=8.55){const stepIndex=clamp(Math.floor((8.55-stairZ)/.9),0,8);lobbyFloor=Math.max(lobbyFloor,(stepIndex+1)*.45);}
+  if(stairX<=3.75&&Math.abs(stairZ)<=3.25)lobbyFloor=Math.max(lobbyFloor,4.25);
+  if(player.position.y<=lobbyFloor){player.position.y=lobbyFloor;velocityY=0;grounded=true;}else grounded=false;
  }
  if(started&&!ended&&!paused){
   timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateHud();finish(false);}
