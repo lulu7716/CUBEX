@@ -52,6 +52,9 @@ try {
       const p = window.__CUBEX_TEST__.getPlayerPosition();
       return p.z <= -12.2 && p.z >= -15.5;
     }, null, { timeout: 6500 });
+  } catch {
+    const position = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+    throw new Error('Le déplacement vers le nord ne progresse pas comme prévu : ' + JSON.stringify(position));
   } finally {
     await page.keyboard.up('w');
   }
