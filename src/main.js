@@ -397,6 +397,7 @@ function applySkin(index){
  persistEquippedSkin();return true;
 }
 applySkin(selectedSkin);
+document.querySelector('#lobbySkinName').textContent=skinPalettes[selectedSkin].name;
 document.querySelectorAll('[data-pick-skin]').forEach(b=>b.addEventListener('click',()=>{
  const index=Number(b.dataset.pickSkin);if(!ownedSkins.has(index))return;
  selectedSkin=index;applySkin(selectedSkin);
