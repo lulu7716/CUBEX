@@ -4,28 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17142d">
-  <meta name="description" content="SQUISHY FLOW — dessine, mélange les couleurs et joue avec une matière vivante." />
+  <meta name="description" content="SQUISHY FLOW — un studio sensoriel de peinture gluante, squishies et bulles." />
   <title>SQUISHY FLOW — un terrain de jeu sensoriel</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main class="app">
-    <canvas id="world" aria-label="Terrain de jeu interactif : dessine avec la souris ou le doigt"></canvas>
+    <canvas id="world" aria-label="Studio sensoriel interactif : peins, malaxe les squishies et éclate les bulles"></canvas>
     <div class="grain"></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="Squishy Flow accueil"><span class="brand-mark">✳</span><span>SQUISHY<span class="brand-light">FLOW</span><small>TON PETIT UNIVERS SENSORIEL</small></span></a>
-      <div class="top-note"><i></i> MODE CRÉATION <span>·</span> SANS LIMITE</div>
+      <div class="top-note"><i></i> TON STUDIO SENSORIEL <span>·</span> MODE DÉTENTE</div>
       <div class="top-tools"><button id="undoBtn" class="top-action" type="button" title="Annuler le dernier geste">↶ <span>ANNULER</span></button><button id="saveBtn" class="top-action" type="button" title="Enregistrer ton dessin">↓ <span>SAUVER</span></button><button id="soundBtn" class="icon-btn" type="button" aria-label="Activer ou couper les sons" title="Sons">♫</button></div>
     </header>
 
     <section class="intro">
-      <p class="eyebrow">UN ESPACE POUR JOUER AVEC LES COULEURS</p>
-      <h1>Trace. <span>Étire.</span> Laisse vivre.</h1>
-      <p class="subtitle">Fais glisser ton doigt ou ta souris. Étire les rubans, écrase les raviolis et éclate les bulles.</p>
+      <p class="eyebrow">TON PETIT STUDIO DE TEXTURES</p>
+      <h1>Malaxe. <span>Peins.</span> Respire.</h1>
+      <p class="subtitle">Des couleurs crémeuses, des squishies moelleux et des bulles à faire popper. Tout doucement.</p>
     </section>
 
     <aside class="toolbox">
-      <div class="tool-head"><span>TA PALETTE</span><span class="live-dot">● EN DIRECT</span></div>
+      <div class="tool-head"><span>PEINTURE GÉLATINEUSE</span><span class="live-dot">● À MÉLANGER</span></div>
       <div class="swatches" role="group" aria-label="Choisir une couleur">
         <button class="swatch active" data-color="#ff6fae" style="--swatch:#ff6fae" aria-label="Rose" aria-pressed="true"></button>
         <button class="swatch" data-color="#8d7aff" style="--swatch:#8d7aff" aria-label="Violet" aria-pressed="false"></button>
@@ -35,7 +35,7 @@
         <button class="swatch" data-color="#f3efff" style="--swatch:#f3efff" aria-label="Blanc" aria-pressed="false"></button>
       </div>
       <div class="tool-divider"></div>
-      <span class="tool-label">TES SQUISHIES · PARFUMS</span>
+      <span class="tool-label">COLLECTION DE SQUISHIES</span>
       <div class="flavor-list" role="group" aria-label="Choisir un squishy">
         <button class="flavor active" data-flavor="vanilla" aria-pressed="true"><i style="--flavor:#f6dca8"></i>Vanille</button>
         <button class="flavor" data-flavor="choco" aria-pressed="false"><i style="--flavor:#9b6045"></i>Chocolat</button>
@@ -49,18 +49,18 @@
         <button id="bubbleModeBtn" class="bubble-mode" type="button" aria-pressed="false">◉ Bulles en grappe <b>OFF</b></button>
       </div>
       <div class="tool-divider"></div>
-      <span class="tool-label">TA MATIÈRE</span>
+      <span class="tool-label">CHOISIS TON JEU</span>
       <div class="mode-list">
-        <button class="mode active" data-mode="ribbon" aria-pressed="true"><span class="mode-icon">〰</span><span><b>Ruban fluide</b><small>Des traits qui ondulent</small></span><span class="mode-check">✓</span></button>
-        <button class="mode" data-mode="squish" aria-pressed="false"><span class="mode-icon">●</span><span><b>Squishy</b><small>De gros raviolis mous à écraser</small></span><span class="mode-check">✓</span></button>
-        <button class="mode" data-mode="pop" aria-pressed="false"><span class="mode-icon">◉</span><span><b>POP bulles</b><small>Éclate les bulles brillantes</small></span><span class="mode-check">✓</span></button>
+        <button class="mode active" data-mode="ribbon" aria-pressed="true"><span class="mode-icon">〰</span><span><b>Ruban fluide</b><small>Peinture brillante à étirer</small></span><span class="mode-check">✓</span></button>
+        <button class="mode" data-mode="squish" aria-pressed="false"><span class="mode-icon">●</span><span><b>Squishy</b><small>Malaxe les gros mochi</small></span><span class="mode-check">✓</span></button>
+        <button class="mode" data-mode="pop" aria-pressed="false"><span class="mode-icon">◉</span><span><b>POP bulles</b><small>En solo ou en grappes</small></span><span class="mode-check">✓</span></button>
       </div>
       <div class="size-control"><label for="size">ÉPAISSEUR</label><output id="sizeValue">M</output><input id="size" type="range" min="8" max="42" value="22"></div>
       <button id="clearBtn" class="clear-btn"><span>↺</span> TOUT EFFACER</button>
     </aside>
 
-    <div class="canvas-hint"><span class="hint-pointer">✳</span><span><b>À TOI DE JOUER</b><small>Trace partout sur la toile</small></span></div>
-    <div class="bottom-tip"><span>✦</span> ASTUCE : fais des cercles, des zigzags ou de longues vagues</div>
+    <div class="canvas-hint"><span class="hint-pointer">✳</span><span><b>À TOI DE JOUER</b><small>Touche et fais glisser pour jouer</small></span></div>
+    <div class="bottom-tip"><span>✦</span> PRENDS TON TEMPS · TOUT EST FAIT POUR ÊTRE DOUX</div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <footer> SQUISHY FLOW <span>·</span> UN PETIT MONDE À TOI </footer>
   </main>
