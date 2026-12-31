@@ -8,8 +8,9 @@ const clearBtn=document.querySelector('#clearBtn');
 const undoBtn=document.querySelector('#undoBtn');
 const saveBtn=document.querySelector('#saveBtn');
 const toast=document.querySelector('#toast');
-let width=0,height=0,dpr=1,color='#ff6fae',mode='ribbon',brush=22,drawing=false,lastPoint=null,activeStroke=null;
+let width=0,height=0,dpr=1,color='#ff6fae',mode='ribbon',brush=22,drawing=false,lastPoint=null,activeStroke=null,flavor='vanilla',bubbleCluster=false;
 const strokes=[],blobs=[],particles=[],bubbles=[];
+const flavors={vanilla:'#f6dca8',choco:'#9b6045',banana:'#f6d65d',strawberry:'#ff86ae',blueberry:'#8f83db',pistachio:'#a9c987'};
 const pointer={x:-1000,y:-1000,down:false};
 let lastFrame=0,toastTimer=0,soundOn=true,audioContext=null,lastSfxAt=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -49,8 +50,8 @@ function begin(e){
  const p=pointFromEvent(e);lastPoint=p;
  playSfx(mode==='squish'?'squish':mode==='pop'?'pop':mode==='spark'?'spark':'tap');
  if(mode==='ribbon'){activeStroke={color,points:[{x:p.x,y:p.y,t:p.t}],width:brush};strokes.push(activeStroke);if(strokes.length>36)strokes.shift()}
- else if(mode==='squish'){if(!blobs.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<b.r*1.25))spawnBlob(p.x,p.y,rand(52,82),color,rand(-.8,.8),rand(-.8,.8));}
- else if(mode==='pop'){if(!popBubbleAt(p.x,p.y))spawnBubble(p.x,p.y,color);}
+ else if(mode==='squish'){if(!blobs.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<b.r*1.25))spawnBlob(p.x,p.y,rand(58,88),flavors[flavor],rand(-.8,.8),rand(-.8,.8));}
+ else if(mode==='pop'){if(!popBubbleAt(p.x,p.y)){if(bubbleCluster){for(let i=0;i<7;i++){const a=i/7*Math.PI*2,r=rand(17,42);spawnBubble(p.x+Math.cos(a)*rand(20,62),p.y+Math.sin(a)*rand(20,62),color,r);}}else spawnBubble(p.x,p.y,color);}}
  else spawnParticles(p.x,p.y,color,12);
 }
 function move(e){
@@ -75,7 +76,7 @@ function end(){drawing=false;pointer.down=false;activeStroke=null;lastPoint=null
 canvas.addEventListener('pointerdown',begin);canvas.addEventListener('pointermove',move);
 canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
 function spawnBlob(x,y,r,c,vx=0,vy=0){blobs.push({x,y,r,c,vx,vy,phase:rand(0,6.28),life:1,spin:rand(-.03,.03),press:0});if(blobs.length>24)blobs.shift()}
-function spawnBubble(x,y,c){const r=rand(24,46);bubbles.push({x,y,r,c,phase:rand(0,6.28),vx:rand(-.45,.45),vy:rand(-.7,.1),life:1});if(bubbles.length>42)bubbles.shift()}
+function spawnBubble(x,y,c,customRadius){const r=customRadius||rand(24,46);bubbles.push({x,y,r,c,phase:rand(0,6.28),vx:rand(-.45,.45),vy:rand(-.7,.1),life:1});if(bubbles.length>42)bubbles.shift()}
 function popBubbleAt(x,y){let index=-1,best=Infinity;for(let i=0;i<bubbles.length;i++){const b=bubbles[i],d=Math.hypot(b.x-x,b.y-y);if(d<b.r&&d<best){best=d;index=i;}}if(index<0)return false;const b=bubbles.splice(index,1)[0];spawnParticles(b.x,b.y,b.c,24);spawnParticles(b.x,b.y,'#ffffff',8);playSfx('pop');return true}
 function spawnParticles(x,y,c,count){
  for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),speed=rand(.5,3.8);particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:rand(1.5,4),c,life:rand(35,75),max:75});}
@@ -158,6 +159,9 @@ function draw(time){
  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
+document.querySelectorAll('.flavor').forEach(btn=>btn.addEventListener('click',()=>{flavor=btn.dataset.flavor;document.querySelectorAll('.flavor').forEach(x=>{const on=x===btn;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});showToast('Squishy '+btn.textContent.trim().toLowerCase()+' sélectionné');}));
+const bubbleModeBtn=document.querySelector('#bubbleModeBtn');
+bubbleModeBtn.addEventListener('click',()=>{bubbleCluster=!bubbleCluster;bubbleModeBtn.setAttribute('aria-pressed',String(bubbleCluster));bubbleModeBtn.innerHTML=`◉ Bulles en grappe <b>${bubbleCluster?'ON':'OFF'}</b>`;showToast(bubbleCluster?'Mode grappes : bulles groupées':'Mode bulles individuelles');});
 palette.forEach(btn=>btn.addEventListener('click',()=>{
  color=btn.dataset.color;palette.forEach(x=>{const on=x===btn;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});
 }));
