@@ -694,7 +694,7 @@ try{streakData=JSON.parse(localStorage.getItem(streakKey)||'{"lastDay":"","count
 try{starCount=Math.max(0,Number(localStorage.getItem(starsKey)||0)||0);}catch{}
 function refreshStarDisplays(){
  const value=String(starCount);
- ['lobbyStars','shopBalance','skinsBalance','streakBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+ ['lobbyStars','hudStars','shopBalance','skinsBalance','streakBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=value;});
 }
 refreshStarDisplays();
 const todayKey=dateKey(new Date());
