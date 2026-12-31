@@ -5,6 +5,8 @@ const modes=[...document.querySelectorAll('.mode')];
 const sizeInput=document.querySelector('#size');
 const sizeValue=document.querySelector('#sizeValue');
 const clearBtn=document.querySelector('#clearBtn');
+const undoBtn=document.querySelector('#undoBtn');
+const saveBtn=document.querySelector('#saveBtn');
 const toast=document.querySelector('#toast');
 let width=0,height=0,dpr=1,color='#ff6fae',mode='ribbon',brush=22,drawing=false,lastPoint=null,activeStroke=null;
 const strokes=[],blobs=[],particles=[];
@@ -52,7 +54,7 @@ function move(e){
 function end(){drawing=false;pointer.down=false;activeStroke=null;lastPoint=null}
 canvas.addEventListener('pointerdown',begin);canvas.addEventListener('pointermove',move);
 canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
-function spawnBlob(x,y,r,c,vx=0,vy=0){blobs.push({x,y,r,c,vx,vy,phase:rand(0,6.28),life:1,spin:rand(-.03,.03)});if(blobs.length>95)blobs.shift()}
+function spawnBlob(x,y,r,c,vx=0,vy=0){blobs.push({x,y,r,c,vx,vy,phase:rand(0,6.28),life:1,spin:rand(-.03,.03),press:0});if(blobs.length>95)blobs.shift()}
 function spawnParticles(x,y,c,count){
  for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),speed=rand(.5,3.8);particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:rand(1.5,4),c,life:rand(35,75),max:75});}
  if(particles.length>500)particles.splice(0,particles.length-500);
@@ -81,7 +83,8 @@ function drawRibbon(stroke,time){
 function drawBlob(b,time){
  const pulse=1+Math.sin(time*.004+b.phase)*.055;
  const r=b.r*pulse;
- ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.phase*.1);
+ const press=b.press||0;
+ ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.phase*.1);ctx.scale(1+press*.28,1-press*.38);
  ctx.shadowColor=b.c;ctx.shadowBlur=17;
  const g=ctx.createRadialGradient(-r*.34,-r*.4,r*.08,0,0,r*1.25);
  g.addColorStop(0,'#ffffff');g.addColorStop(.17,rgba(b.c,.98));g.addColorStop(.78,rgba(b.c,.88));g.addColorStop(1,rgba(b.c,.38));
@@ -97,6 +100,10 @@ function drawParticles(){
 function update(dt,time){
  for(let i=blobs.length-1;i>=0;i--){
   const b=blobs[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=Math.pow(.985,dt);b.vy*=Math.pow(.985,dt);b.phase+=b.spin*dt;
+  const dx=pointer.x-b.x,dy=pointer.y-b.y,dist=Math.hypot(dx,dy),reach=b.r+brush*1.1;
+  const targetPress=pointer.down&&mode==='squish'&&dist<reach?clamp(1-dist/reach,0,1):0;
+  b.press+=(targetPress-b.press)*Math.min(1,.22*dt);
+  if(targetPress>.05&&dist>0){const force=targetPress*.22;b.vx-=dx/dist*force*dt;b.vy-=dy/dist*force*dt;}
   b.vy+=.018*dt;b.life-=.00055*dt;
   if(b.x<b.r||b.x>width-b.r)b.vx*=-.82;if(b.y<b.r||b.y>height-b.r)b.vy*=-.8;
   b.x=clamp(b.x,b.r,width-b.r);b.y=clamp(b.y,b.r,height-b.r);
@@ -127,6 +134,8 @@ modes.forEach(btn=>btn.addEventListener('click',()=>{
 }));
 sizeInput.addEventListener('input',()=>{brush=Number(sizeInput.value);sizeValue.value=brush<18?'S':brush<30?'M':'L'});
 clearBtn.addEventListener('click',()=>{strokes.length=0;blobs.length=0;particles.length=0;showToast('La toile est toute propre ✨')});
+undoBtn.addEventListener('click',()=>{if(mode==='ribbon'&&strokes.length)strokes.pop();else if(mode==='squish'&&blobs.length)blobs.splice(Math.max(0,blobs.length-8),Math.min(8,blobs.length));else if(particles.length)particles.splice(Math.max(0,particles.length-24),Math.min(24,particles.length));else if(strokes.length)strokes.pop();showToast('Dernier geste annulé ↶')});
+saveBtn.addEventListener('click',()=>{const link=document.createElement('a');link.download='squishy-flow-dessin.png';link.href=canvas.toDataURL('image/png');link.click();showToast('Ton dessin est enregistré ✨')});
 document.querySelector('#soundBtn').addEventListener('click',async()=>{
  soundOn=!soundOn;const btn=document.querySelector('#soundBtn');btn.textContent=soundOn?'♫':'♪';btn.style.color=soundOn?'#9cf0d8':'#e8dfff';
  if(soundOn){try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=523.25;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audioContext.currentTime+.02);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.22);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.23)}catch{}showToast('Petit son activé');}
