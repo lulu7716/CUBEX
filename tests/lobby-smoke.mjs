@@ -44,21 +44,19 @@ try {
   if (!(await page.locator('#playOpen').isDisabled())) throw new Error('Le bouton JOUER doit rester désactivé');
 
   // Parcours réel du joueur jusqu’à la porte cachée, puis dans le tunnel jusqu’à la peluche.
-  await page.keyboard.down('a');
   await page.keyboard.down('w');
-  await page.waitForTimeout(4750);
-  await page.keyboard.up('a');
+  await page.waitForTimeout(4000);
   await page.keyboard.up('w');
-  await page.keyboard.down('d');
-  await page.waitForTimeout(1400);
-  await page.keyboard.up('d');
+  await page.keyboard.down('a');
+  await page.waitForTimeout(2350);
+  await page.keyboard.up('a');
   await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
   await page.keyboard.press('e');
   if (!(await page.locator('#secretNotice').textContent()).includes('porte secrète s’ouvre')) {
     throw new Error('La porte secrète ne s’ouvre pas à proximité');
   }
   await page.keyboard.down('a');
-  await page.waitForTimeout(2300);
+  await page.waitForTimeout(1650);
   await page.keyboard.up('a');
   await page.locator('#secretInteract').waitFor({ state: 'visible', timeout: 3000 });
   await page.keyboard.press('e');
