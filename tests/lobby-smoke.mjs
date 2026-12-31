@@ -176,7 +176,7 @@ try {
   } finally { await page.keyboard.up('s'); }
   await page.keyboard.down('w');
   try {
-    await page.waitForFunction(() => window.__CUBEX_TEST__.getPlayerPosition().y >= 4.0, null, { timeout: 10000 });
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getPlayerPosition().y >= 4.45, null, { timeout: 10000 });
   } catch {
     const stairPosition = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
     throw new Error('Le personnage ne peut pas monter les marches de la cabane : ' + JSON.stringify(stairPosition));
