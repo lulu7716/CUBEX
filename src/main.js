@@ -378,10 +378,32 @@ for(let i=0;i<12;i++){
 }
 for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0xd8c6ad));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
+// Petit lobby compact sur une île ronde.
+const islandBase=new THREE.Mesh(new THREE.CylinderGeometry(43,39,3.2,64),new THREE.MeshStandardMaterial({color:0x9b805f,roughness:1}));
+islandBase.position.set(0,-1.85,0);islandBase.receiveShadow=true;lobbyGroup.add(islandBase);
+const islandGrass=new THREE.Mesh(new THREE.CircleGeometry(42.7,64),new THREE.MeshStandardMaterial({color:0x83b879,roughness:1}));
+islandGrass.rotation.x=-Math.PI/2;islandGrass.position.y=-.18;islandGrass.receiveShadow=true;lobbyGroup.add(islandGrass);
+// Panneau TV traversable : la zone centrale déclenche le choix des deux modes.
+const gameTv=new THREE.Group();gameTv.position.set(0,0,7.2);lobbyGroup.add(gameTv);
+const tvFrame=new THREE.Mesh(new THREE.BoxGeometry(12,5.2,.42),new THREE.MeshStandardMaterial({color:0x5b4636,roughness:.72}));tvFrame.position.y=3.65;gameTv.add(tvFrame);
+const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(11.25,4.45),new THREE.MeshBasicMaterial({color:0x314d60}));tvScreen.position.set(0,3.68,.23);gameTv.add(tvScreen);
+const tvCanvas=document.createElement('canvas');tvCanvas.width=1024;tvCanvas.height=400;
+const tvctx=tvCanvas.getContext('2d');tvctx.fillStyle='#e7c98f';tvctx.fillRect(0,0,1024,400);
+tvctx.fillStyle='#315b50';tvctx.font='bold 54px Arial';tvctx.fillText('CUBEX  •  CHOISIS TON JEU',42,72);
+tvctx.fillStyle='#fff8e9';tvctx.fillRect(35,105,455,250);tvctx.fillRect(534,105,455,250);
+tvctx.fillStyle='#7fae80';tvctx.fillRect(35,105,455,120);tvctx.fillStyle='#d18c69';tvctx.fillRect(534,105,455,120);
+tvctx.fillStyle='#294536';tvctx.font='bold 43px Arial';tvctx.fillText('SURVIVANTS',65,290);
+tvctx.fillStyle='#744532';tvctx.fillText('ÉQUIPES',565,290);
+tvctx.font='26px Arial';tvctx.fillStyle='#594d3e';tvctx.fillText('Chacun pour soi',65,330);tvctx.fillText('3 équipes • 30 joueurs',565,330);
+tvScreen.material.map=new THREE.CanvasTexture(tvCanvas);tvScreen.material.color.set(0xffffff);tvScreen.material.needsUpdate=true;
+const tvLegMat=new THREE.MeshStandardMaterial({color:0x795b43,roughness:.9});
+for(const x of [-4.7,4.7]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.32,2.4,.34),tvLegMat);leg.position.set(x,1.15,0);gameTv.add(leg);}
+let tvTriggerOpen=false;
 arenaGroup.visible=false;lobbyGroup.visible=true;
+lobbyGroup.scale.setScalar(.2);
 scene.background=new THREE.Color(0xb9d9ed);scene.fog=new THREE.Fog(0xc8dfeb,90,190);
 root.classList.add('lobby-active');
-player.position.set(0,0,13);camera.position.set(0,7,23);camera.lookAt(0,1,0);
+player.position.set(0,0,13);camera.position.set(0,1.65,4.8);camera.lookAt(0,.35,0);
 
 const pickups=[];
 for(let i=0;i<15;i++){const a=i*2.399,r=5+(i%4)*2.5;const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshStandardMaterial({color:0x66f5dc,emissive:0x19bca2,emissiveIntensity:1.5,metalness:.25,roughness:.25}));orb.position.set(Math.cos(a)*r,.95+(i%3)*.35,Math.sin(a)*r);orb.castShadow=true;arenaGroup.add(orb);pickups.push({mesh:orb,baseY:orb.position.y,phase:i});}
@@ -883,6 +905,11 @@ function animate(now){
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
+ if(lobbyMode){
+  const atTv=Math.abs(player.position.x)<3.2&&player.position.z<8.2&&player.position.z>5.2&&player.position.y<2;
+  if(atTv&&!tvTriggerOpen&&modePanel.classList.contains('hidden')){tvTriggerOpen=true;closeLobbyPanels();modePanel.classList.remove('hidden');document.exitPointerLock?.();}
+  if(!atTv)tvTriggerOpen=false;
+ }
  walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;const drinking=now<drinkUntil;armPivots[1].rotation.x=drinking?1.18:swing*.65;drinkCup.visible=drinking;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
  if(lobbyMode){
   const entranceX=secretBush.position.x,entranceZ=secretBush.position.z;
@@ -990,9 +1017,9 @@ function animate(now){
   if(keys.has('KeyB')&&now-lastBuild>240){buildPiece('block');lastBuild=now;}if(keys.has('KeyV')&&now-lastBuild>240){buildPiece('ramp');lastBuild=now;}
   updateHud();updateProjectiles(dt);updateGrenades(dt);
  }
- const behind=new THREE.Vector3(Math.sin(yaw)*8,4.7+pitch*3,Math.cos(yaw)*8);
+ const behind=new THREE.Vector3(Math.sin(yaw)*1.65,1.05+pitch*.6,Math.cos(yaw)*1.65);
  camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);
- camera.lookAt(player.position.x-Math.sin(yaw)*14,player.position.y+1.25,player.position.z-Math.cos(yaw)*14);
+ camera.lookAt(player.position.x-Math.sin(yaw)*14,player.position.y+.3,player.position.z-Math.cos(yaw)*2.8);
  renderer.render(scene,camera);
 }
 let lastBuild=0;
