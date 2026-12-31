@@ -245,7 +245,7 @@ function makeLobbyShop(x,z,label,accent){
  const glow=new THREE.PointLight(accent,12,15);glow.position.set(0,3.2,1.4);group.add(glow);
  return group;
 }
-const boutiqueBuilding=makeLobbyShop(-15.5,14.2,'MAISON',0x69e8dc);
+const boutiqueBuilding=new THREE.Group();boutiqueBuilding.visible=false;
 const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);toysBuilding.visible=false;
 
 const treehouse=new THREE.Group();treehouse.position.set(16.5,0,21.4);lobbyGroup.add(treehouse);
@@ -306,7 +306,7 @@ const plushSparkleLight=new THREE.PointLight(0xffd98a,1.8,4);plushSparkleLight.p
 // Visiteurs factices du prototype : ils donnent de la vie au salon sans être présentés comme de vrais joueurs connectés.
 const lobbyVisitors=[];
 const visitorColors=[0xff8a65,0x8d7cff,0xffd166,0x55c9a5,0x65a9ff,0xf17cc4];
-for(let i=0;i<6;i++){
+for(let i=0;i<0;i++){
  const visitor=new THREE.Group();
  const shirtMat=lobbyMaterial(visitorColors[i],.58);
  const visitorSkin=lobbyMaterial([0xf0c6a2,0xb98261,0xe6b58c][i%3],.8);
@@ -525,20 +525,17 @@ document.querySelectorAll('[data-pick-bonus]').forEach(b=>b.addEventListener('cl
 
 function interactSecret(){
  if(!lobbyMode)return;
- const notice=document.querySelector('#secretNotice');
- if(!secretRoomMode){
-  const nearEntrance=Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z)<2.15;
-  if(!nearEntrance)return;
-  secretDoorOpen=true;secretRoomMode=true;keys.clear();touchKeys.clear();velocityY=0;grounded=true;
-  player.position.set(0,-44.7,3.65);yaw=0;pitch=.12;
-  if(notice){notice.textContent='';notice.classList.add('hidden');}
- }else{
-  secretRoomMode=false;secretDoorOpen=false;keys.clear();touchKeys.clear();velocityY=0;grounded=true;
-  player.position.set(secretBush.position.x+2.7,0,secretBush.position.z+1.5);yaw=Math.PI;
-  if(notice){notice.textContent='';notice.classList.add('hidden');}
- }
+ if(secretRoomMode){secretRoomMode=false;secretDoorOpen=false;keys.clear();touchKeys.clear();velocityY=0;grounded=true;player.position.set(secretBush.position.x+2.7,0,secretBush.position.z+1.5);yaw=Math.PI;return;}
+ const nearSecret=Math.hypot(player.position.x-secretBush.position.x,player.position.z-secretBush.position.z)<2.15;
+ const nearCabin=Math.hypot(player.position.x+14,player.position.z+9.1)<2.6;
+ const nearBar=Math.hypot(player.position.x-14,player.position.z+8.2)<2.6;
+ const nearTreehouse=treehouseDeckUnlocked&&Math.hypot(player.position.x-16.5,player.position.z-21.4)<3.2;
+ if(nearSecret){secretDoorOpen=true;secretRoomMode=true;keys.clear();touchKeys.clear();velocityY=0;grounded=true;player.position.set(0,-44.7,3.65);yaw=0;pitch=.12;return;}
+ if(nearCabin||nearBar||nearTreehouse){const panel=document.querySelector('#interiorPanel');const title=document.querySelector('#interiorTitle');const desc=document.querySelector('#interiorDescription');const kind=nearCabin?'CABANE CUBEX':nearBar?'BAR CUBEX':'CABANE DANS LES ARBRES';title.textContent=kind;desc.textContent=nearCabin?'Un refuge calme, caché dans le salon.':nearBar?'Installe-toi au comptoir et découvre la carte des boissons.':'Un petit refuge perché au-dessus du salon.';panel.classList.remove('hidden');document.exitPointerLock?.();}
 }
 document.querySelector('#secretInteract')?.addEventListener('click',interactSecret);
+document.querySelector('#interiorClose')?.addEventListener('click',()=>document.querySelector('#interiorPanel').classList.add('hidden'));
+document.addEventListener('keydown',e=>{if(e.code==='Escape')document.querySelector('#interiorPanel')?.classList.add('hidden');});
 const landing=document.querySelector('#landing');
 const modePanel=document.querySelector('#modePanel');
 const wheelPanel=document.querySelector('#wheelPanel');
@@ -852,17 +849,20 @@ const clock=new THREE.Clock();
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=now*.001;
  beacon.rotation.z+=dt*.32;ferrisWheel.rotation.z+=dt*.085;platformGlow.material.emissiveIntensity=.45+Math.sin(t*2)*.2;fountainOrb.position.y=2.9+Math.sin(t*2.2)*.12;fountain.rotation.y+=dt*.12;fountainDrops.forEach(d=>{const a=d.phase+t*d.speed;d.mesh.position.x=Math.cos(a)*d.radius;d.mesh.position.z=Math.sin(a)*d.radius;d.mesh.position.y=d.level+Math.sin(t*3+d.phase)*.28;d.mesh.scale.y=.8+Math.abs(Math.sin(t*3+d.phase))*.7;});plush.position.y=.18+Math.sin(t*2.1)*.035;plush.rotation.y=Math.sin(t*1.1)*.1;plushSparkle.rotation.y+=dt*1.8;plushSparkle.rotation.x=Math.sin(t*1.7)*.18;
- lobbyVisitors.forEach(v=>{const a=v.angle+t*.12;v.group.position.x=Math.cos(a)*v.radius;v.group.position.z=Math.sin(a)*v.radius+5;v.group.position.y=.035+Math.sin(t*2+v.phase)*.035;v.group.rotation.y=-a+Math.PI/2;});
+
  pickups.forEach(p=>{if(p.mesh.visible){p.mesh.rotation.y+=dt*1.6;p.mesh.position.y=p.baseY+Math.sin(t*2.3+p.phase)*.16;}});
  targets.forEach(o=>{if(o.active){o.group.position.x=o.base.x+Math.sin(t*.75+o.phase)*1.5;o.group.position.y=o.base.y+Math.sin(t*1.8+o.phase)*.35;o.group.position.z=o.base.z+Math.cos(t*.75+o.phase)*1.5;o.group.rotation.y+=dt*.9;}});
  hazards.forEach(h=>{h.mesh.position.x=Math.sin(t*.8+h.phase*1.7)*10;h.mesh.rotation.y+=dt*.8;});
  walkClock+=dt*(isMoving?10:2);const swing=isMoving?Math.sin(walkClock)*.58:0;legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;armPivots[0].rotation.x=-swing*.65;const drinking=now<drinkUntil;armPivots[1].rotation.x=drinking?1.18:swing*.65;drinkCup.visible=drinking;body.position.y=.98+(isMoving?Math.abs(Math.sin(walkClock))*.035:0);chestCore.material.emissiveIntensity=1.4+Math.sin(t*3)*.35;
  if(lobbyMode){
   const entranceX=secretBush.position.x,entranceZ=secretBush.position.z;
-  const nearEntrance=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.15;
+  const nearSecret=Math.hypot(player.position.x-entranceX,player.position.z-entranceZ)<2.15;
   const nearExit=secretRoomMode&&Math.hypot(player.position.x,player.position.z-3.65)<2.3;
+  const nearCabin=Math.hypot(player.position.x-(-14),player.position.z-(-9.1))<2.6;
+  const nearBar=Math.hypot(player.position.x-14,player.position.z-(-8.2))<2.6;
+  const nearTreehouse=treehouseDeckUnlocked&&Math.hypot(player.position.x-16.5,player.position.z-21.4)<3.2;
   const prompt=document.querySelector('#secretInteract');
-  if(prompt){prompt.classList.toggle('hidden',!(secretRoomMode?nearExit:nearEntrance));prompt.textContent=secretRoomMode?'SORTIR · E':'INTERAGIR · E';}
+  if(prompt){const show=secretRoomMode?nearExit:nearSecret||nearCabin||nearBar||nearTreehouse;prompt.classList.toggle('hidden',!show);prompt.textContent=secretRoomMode?'SORTIR · E':nearSecret?'DÉCOUVRIR · E':nearCabin?'ENTRER DANS LA CABANE · E':nearBar?'ENTRER AU BAR · E': 'ENTRER DANS LA CABANE · E';}
  const forward=Number(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp')||touchKeys.has('KeyW'))-Number(keys.has('KeyS')||keys.has('ArrowDown')||touchKeys.has('KeyS'));
   const side=Number(keys.has('KeyD')||keys.has('ArrowRight')||touchKeys.has('KeyD'))-Number(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft')||touchKeys.has('KeyA'));
   const dir=new THREE.Vector3(side,0,-forward);
