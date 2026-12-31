@@ -296,11 +296,11 @@ const boutiqueBuilding=new THREE.Group();boutiqueBuilding.visible=false;
 const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);toysBuilding.visible=false;
 
 const treehouse=new THREE.Group();treehouse.position.set(16.5,0,21.4);lobbyGroup.add(treehouse);
-const treehouseTrunk=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.45,9,10),lobbyMaterial(0x765039));treehouseTrunk.position.set(0,4.1,-.25);treehouseTrunk.castShadow=true;treehouse.add(treehouseTrunk);
+const treehouseTrunk=new THREE.Mesh(new THREE.CylinderGeometry(.72,1.05,8.5,12),lobbyMaterial(0xb78b67));treehouseTrunk.position.set(0,4.1,-.25);treehouseTrunk.castShadow=true;treehouse.add(treehouseTrunk);
 for(let i=0;i<2;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.2-i*.18,1),lobbyMaterial([0x267d79,0x369b91][i]));crown.position.set((i?1:-1)*1.1,7.25+i*.5,-.2);crown.castShadow=true;treehouse.add(crown);}
-const treehouseDeck=new THREE.Mesh(new THREE.BoxGeometry(7.5,.45,6.5),lobbyMaterial(0x70533c));treehouseDeck.position.set(0,4.25,0);treehouseDeck.castShadow=true;treehouse.add(treehouseDeck);
-const treehouseHouse=new THREE.Mesh(new THREE.BoxGeometry(5.2,3.1,4.5),lobbyMaterial(0x405b72));treehouseHouse.position.set(0,6.05,-.65);treehouseHouse.castShadow=true;treehouse.add(treehouseHouse);
-const treehouseRoof=new THREE.Mesh(new THREE.ConeGeometry(4.2,2.5,4),new THREE.MeshStandardMaterial({color:0x263d58,metalness:.38,roughness:.42}));treehouseRoof.rotation.y=Math.PI/4;treehouseRoof.position.set(0,8.85,-.65);treehouse.add(treehouseRoof);
+const treehouseDeck=new THREE.Mesh(new THREE.CylinderGeometry(4.1,4.35,.42,48),lobbyMaterial(0xf0dfc9));treehouseDeck.position.set(0,4.25,0);treehouseDeck.castShadow=true;treehouse.add(treehouseDeck);
+const treehouseHouse=new THREE.Mesh(new THREE.SphereGeometry(1,40,24,0,Math.PI*2,0,Math.PI*.56),new THREE.MeshPhysicalMaterial({color:0xf4eadc,metalness:.28,roughness:.2,clearcoat:1}));treehouseHouse.scale.set(3.2,3.2,2.8);treehouseHouse.position.set(0,6.15,-.65);treehouseHouse.castShadow=true;treehouse.add(treehouseHouse);
+const treehouseRoof=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x65cfc2,metalness:.28,roughness:.24}));treehouseRoof.scale.set(4.2,1.35,3.7);treehouseRoof.rotation.y=Math.PI/4;treehouseRoof.position.set(0,8.25,-.65);treehouse.add(treehouseRoof);
 const treehouseDoor=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.2,.12),lobbyMaterial(0x172b43));treehouseDoor.position.set(0,5.95,1.63);treehouse.add(treehouseDoor);
 const treehouseWindows=new THREE.MeshStandardMaterial({color:0x8ce9e5,emissive:0x287b83,emissiveIntensity:.65,metalness:.25,roughness:.22});
 for(const x of [-1.65,1.65]){const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.08),treehouseWindows);pane.position.set(x,6.55,1.65);treehouse.add(pane);}
@@ -311,15 +311,15 @@ for(let i=0;i<9;i++){const step=new THREE.Mesh(new THREE.BoxGeometry(3,.5,.9),lo
 for(const x of [-1.55,1.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,8.5),lobbyMaterial(0x9ab5bd));rail.position.set(x,2.45,4.05);rail.rotation.x=-.38;treehouse.add(rail);}
 const treehouseLamp=new THREE.PointLight(0xffc56d,8,12);treehouseLamp.position.set(0,6.1,2.4);treehouse.add(treehouseLamp);
 
-const ferrisGround=new THREE.Group();ferrisGround.position.set(-.8,0,30);lobbyGroup.add(ferrisGround);
-const ferrisBase=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.7,.45,32),lobbyMaterial(0x304c67));ferrisBase.position.y=.23;ferrisGround.add(ferrisBase);
+const ferrisGround=new THREE.Group();ferrisGround.position.set(27,0,-28);ferrisGround.scale.setScalar(.68);lobbyGroup.add(ferrisGround);
+const ferrisBase=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.7,.45,32),lobbyMaterial(0xf0e3d1));ferrisBase.position.y=.23;ferrisGround.add(ferrisBase);
 const ferrisWheel=new THREE.Group();ferrisGround.add(ferrisWheel);
 const ferrisRadius=6.2,ferrisCenterY=7.6;
 const ferrisRing=new THREE.Mesh(new THREE.TorusGeometry(ferrisRadius,.2,12,72),new THREE.MeshStandardMaterial({color:0x65e9dc,emissive:0x188d89,emissiveIntensity:1.2,metalness:.35,roughness:.28}));ferrisRing.position.y=ferrisCenterY;ferrisWheel.add(ferrisRing);
 const ferrisHub=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.9,16),new THREE.MeshStandardMaterial({color:0xd9eaff,metalness:.7,roughness:.22,emissive:0x427b9d,emissiveIntensity:.6}));ferrisHub.rotation.x=Math.PI/2;ferrisHub.position.set(0,ferrisCenterY,0);ferrisWheel.add(ferrisHub);
 for(let i=0;i<12;i++){const a=i*Math.PI/6;const spoke=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,ferrisRadius,8),lobbyMaterial(0x9ab7c8));spoke.position.set(Math.cos(a)*ferrisRadius/2,ferrisCenterY+Math.sin(a)*ferrisRadius/2,0);spoke.rotation.z=a-Math.PI/2;ferrisWheel.add(spoke);}
 for(let i=0;i<8;i++){const a=i*Math.PI/4;const gondola=new THREE.Group();gondola.position.set(Math.cos(a)*ferrisRadius,ferrisCenterY+Math.sin(a)*ferrisRadius,.12);const seat=new THREE.Mesh(new THREE.BoxGeometry(1.05,.72,.82),new THREE.MeshStandardMaterial({color:[0xffbd69,0x6edfcf,0x9b83ed,0x79aef5][i%4],metalness:.2,roughness:.35,emissive:[0x7d4217,0x146e62,0x493276,0x244d7d][i%4],emissiveIntensity:.4}));seat.position.y=-.55;gondola.add(seat);const canopy=new THREE.Mesh(new THREE.BoxGeometry(1.2,.16,1),lobbyMaterial(0xe4edf7));canopy.position.y=-.08;gondola.add(canopy);const hanger=new THREE.Mesh(new THREE.BoxGeometry(.08,.72,.08),lobbyMaterial(0xb9cbd7));hanger.position.y=-.12;gondola.add(hanger);ferrisWheel.add(gondola);}
-for(const side of [-1,1]){const support=new THREE.Mesh(new THREE.BoxGeometry(.42,8.5,.48),lobbyMaterial(0x4a6682));support.position.set(side*2.8,3.8,-.25);support.rotation.z=side*.34;ferrisGround.add(support);}
+for(const side of [-1,1]){const support=new THREE.Mesh(new THREE.BoxGeometry(.28,8.5,.32),lobbyMaterial(0xf2e5d2));support.position.set(side*2.8,3.8,-.25);support.rotation.z=side*.34;ferrisGround.add(support);}
 const ferrisSign=makeLobbySign(ferrisGround,'GRANDE RONDE',0xffc56d,6.2);ferrisSign.position.set(0,1.25,2.9);
 const ferrisLight=new THREE.PointLight(0x79e8dc,15,20);ferrisLight.position.set(0,7.6,1.4);ferrisGround.add(ferrisLight);
 
