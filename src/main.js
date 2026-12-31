@@ -55,6 +55,12 @@ for(const child of [...scene.children]){
 scene.add(arenaGroup);
 
 const player=new THREE.Group();arenaGroup.add(player);
+if(new URLSearchParams(location.search).has('test')){
+ Object.defineProperty(window,'__CUBEX_TEST__',{value:Object.freeze({
+  getPlayerPosition:()=>({x:player.position.x,y:player.position.y,z:player.position.z}),
+  getSecretState:()=>({doorOpen:secretDoorOpen,skinUnlocked:secretSkinUnlocked})
+ })});
+}
 const nameCanvas=document.createElement('canvas');nameCanvas.width=512;nameCanvas.height=128;
 const nameContext=nameCanvas.getContext('2d');
 const nameTexture=new THREE.CanvasTexture(nameCanvas);nameTexture.colorSpace=THREE.SRGBColorSpace;
