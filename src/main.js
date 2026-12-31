@@ -267,9 +267,9 @@ addNeoFacade(chalet,{width:12,depth:9,height:5.2,accent:0x5daaff,label:'NEON LOU
 
  // Pavillons organiques : silhouettes elliptiques, coques bombées et portiques courbes.
  const podShell=(group,{radiusX,radiusZ,height,accent})=>{
-  const shellMat=new THREE.MeshPhysicalMaterial({color:0x183754,metalness:.72,roughness:.2,clearcoat:1,clearcoatRoughness:.12});
+  const shellMat=new THREE.MeshPhysicalMaterial({color:0xf5ead9,metalness:.32,roughness:.24,clearcoat:1,clearcoatRoughness:.12});
   const glassMat=new THREE.MeshPhysicalMaterial({color:accent,metalness:.12,roughness:.16,transparent:true,opacity:.3,emissive:accent,emissiveIntensity:.38,clearcoat:1});
-  const trimMat=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.8,metalness:.22,roughness:.24});
+  const trimMat=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.38,metalness:.42,roughness:.28});
   const profile=[new THREE.Vector2(0,0),new THREE.Vector2(radiusX*.76,0),new THREE.Vector2(radiusX*.94,.28),new THREE.Vector2(radiusX,height*.55),new THREE.Vector2(radiusX*.88,height*.83),new THREE.Vector2(radiusX*.62,height),new THREE.Vector2(0,height*1.04)];
   const shell=new THREE.Mesh(new THREE.LatheGeometry(profile,64),shellMat);shell.scale.z=radiusZ/radiusX;shell.position.y=.12;shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
   const canopy=new THREE.Mesh(new THREE.SphereGeometry(1,48,20,0,Math.PI*2,0,Math.PI/2),shellMat);
@@ -289,7 +289,7 @@ addNeoFacade(chalet,{width:12,depth:9,height:5.2,accent:0x5daaff,label:'NEON LOU
  podShell(cabin,{radiusX:5.25,radiusZ:4.15,height:5.25,accent:0x57f4e4});
  for(const o of [chaletBase,chaletBack,chaletRoof])o.visible=false;
  for(const o of chalet.children){if(o.geometry?.type==='BoxGeometry'&&o!==barCounter&&o!==counterTop&&o!==counterStrip&&o!==shelf&&o!==barSign&&o.position.y>1.8)o.visible=false;}
- podShell(chalet,{radiusX:7.15,radiusZ:5.55,height:6.25,accent:0x65aaff});
+ podShell(chalet,{radiusX:7.15,radiusZ:5.55,height:6.25,accent:0xff8eaa});
 
 
 const boutiqueBuilding=new THREE.Group();boutiqueBuilding.visible=false;
@@ -372,12 +372,12 @@ for(let i=0;i<0;i++){
  lobbyVisitors.push({group:visitor,angle,radius,phase:i*1.7,baseY:0});
 }
 const fountain=new THREE.Group();fountain.position.set(0,0,-2);lobbyGroup.add(fountain);
-const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),new THREE.MeshStandardMaterial({color:0x829eae,metalness:.62,roughness:.28}));fountainBasin.position.y=.35;fountainBasin.castShadow=true;fountain.add(fountainBasin);
-const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),new THREE.MeshStandardMaterial({color:0x3bc9d5,metalness:.3,roughness:.2,emissive:0x126a7b,emissiveIntensity:.4}));fountainWater.position.y=.75;fountain.add(fountainWater);
-const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),new THREE.MeshStandardMaterial({color:0x9bb9c8,metalness:.7,roughness:.24}));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
-const fountainOrb=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0x76fff0,emissive:0x27bba8,emissiveIntensity:1.5}));fountainOrb.position.y=2.9;fountain.add(fountainOrb);
+const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.5,.7,32),new THREE.MeshStandardMaterial({color:0xe6d6c1,metalness:.48,roughness:.3}));fountainBasin.position.y=.35;fountainBasin.castShadow=true;fountain.add(fountainBasin);
+const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),new THREE.MeshStandardMaterial({color:0x79d9d4,metalness:.22,roughness:.18,emissive:0x368f8a,emissiveIntensity:.22}));fountainWater.position.y=.75;fountain.add(fountainWater);
+const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),new THREE.MeshStandardMaterial({color:0xf2e5d2,metalness:.58,roughness:.22}));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
+const fountainOrb=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0xffc5b8,emissive:0xff8d9f,emissiveIntensity:.65,metalness:.18,roughness:.2}));fountainOrb.position.y=2.9;fountain.add(fountainOrb);
 // Anneaux lumineux intégrés au sol : la place devient un véritable hub sci-fi.
-for(const [radius,tube,color] of [[5.15,.095,0x55e9e0],[6.05,.045,0x479cff],[8.6,.055,0x2b83bd]]){
+for(const [radius,tube,color] of [[5.15,.095,0x62cfc4],[6.05,.045,0xffa0b3],[8.6,.055,0xd7b77d]]){
  const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.82}));
  ring.rotation.x=Math.PI/2;ring.position.y=.075;fountain.add(ring);
 }
@@ -385,20 +385,20 @@ const hubPylons=[];
 for(let i=0;i<8;i++){
  const a=i*Math.PI/4,x=Math.cos(a)*11.8,z=-2+Math.sin(a)*11.8;
  const pylon=new THREE.Group();pylon.position.set(x,0,z);lobbyGroup.add(pylon);
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,3.8,6),new THREE.MeshStandardMaterial({color:0x172b49,metalness:.8,roughness:.22}));body.position.y=1.9;pylon.add(body);
- const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,24),new THREE.MeshBasicMaterial({color:i%2?0x58aaff:0x55e9e0}));band.rotation.x=Math.PI/2;band.position.y=2.65;pylon.add(band);
- const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0x9afcf5,emissive:0x36d8d0,emissiveIntensity:1.6,metalness:.4}));cap.position.y=3.95;pylon.add(cap);
- const light=new THREE.PointLight(i%2?0x58aaff:0x55e9e0,5,8);light.position.y=3.2;pylon.add(light);
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,3.8,6),new THREE.MeshStandardMaterial({color:0xf0e3d1,metalness:.62,roughness:.24}));body.position.y=1.9;pylon.add(body);
+ const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,24),new THREE.MeshBasicMaterial({color:i%2?0xff9db2:0x63d2c7}));band.rotation.x=Math.PI/2;band.position.y=2.65;pylon.add(band);
+ const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0xffe0a0,emissive:0xffbd70,emissiveIntensity:.55,metalness:.42}));cap.position.y=3.95;pylon.add(cap);
+ const light=new THREE.PointLight(i%2?0xff9db2:0x63d2c7,2.2,7);light.position.y=3.2;pylon.add(light);
  hubPylons.push({group:pylon,phase:i*.7});
 }
 const fountainDrops=[];
 for(let i=0;i<12;i++){
- const drop=new THREE.Mesh(new THREE.SphereGeometry(.095+(i%3)*.025,8,6),new THREE.MeshStandardMaterial({color:0x9ffaff,emissive:0x36bccc,emissiveIntensity:.65,roughness:.2,metalness:.15}));
+ const drop=new THREE.Mesh(new THREE.SphereGeometry(.095+(i%3)*.025,8,6),new THREE.MeshStandardMaterial({color:0xffe8df,emissive:0x74cfc7,emissiveIntensity:.35,roughness:.2,metalness:.15}));
  const phase=i*Math.PI*2/12;
  drop.position.set(Math.cos(phase)*(.9+(i%3)*.22),1.9+(i%4)*.22,Math.sin(phase)*(.9+(i%3)*.22));
  fountain.add(drop);fountainDrops.push({mesh:drop,phase,level:1.9+(i%4)*.22,radius:.9+(i%3)*.22,speed:1.2+(i%4)*.12});
 }
-for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0x46566c));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
+for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0xd8c6ad));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
 arenaGroup.visible=false;lobbyGroup.visible=true;
 scene.background=new THREE.Color(0xf5dfc7);scene.fog=new THREE.Fog(0xf5dfc7,75,165);
