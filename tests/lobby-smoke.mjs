@@ -157,6 +157,27 @@ try {
     throw new Error('Le personnage garde le gobelet après la fin de l’animation');
   }
 
+  const landmarks = await page.evaluate(() => window.__CUBEX_TEST__.getLobbyLandmarks());
+  if (landmarks.stairs !== 9 || !landmarks.boutique || !landmarks.toys) throw new Error('La cabane, la boutique ou le magasin de jouets manque dans le salon : ' + JSON.stringify(landmarks));
+  await page.waitForTimeout(1000);
+  const wheelAfter = await page.evaluate(() => window.__CUBEX_TEST__.getLobbyLandmarks().wheelRotation);
+  if (wheelAfter === landmarks.wheelRotation) throw new Error('La Grande Ronde ne tourne pas');
+  await page.keyboard.down('d');
+  try {
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getPlayerPosition().x > 14.8 && window.__CUBEX_TEST__.getPlayerPosition().x < 18.2, null, { timeout: 10000 });
+  } finally { await page.keyboard.up('d'); }
+  await page.keyboard.down('s');
+  try {
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getPlayerPosition().z > 28.5 && window.__CUBEX_TEST__.getPlayerPosition().z < 30.2, null, { timeout: 10000 });
+  } finally { await page.keyboard.up('s'); }
+  await page.keyboard.down('w');
+  try {
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getPlayerPosition().y >= 4.0, null, { timeout: 10000 });
+  } catch {
+    const stairPosition = await page.evaluate(() => window.__CUBEX_TEST__.getPlayerPosition());
+    throw new Error('Le personnage ne peut pas monter les marches de la cabane : ' + JSON.stringify(stairPosition));
+  } finally { await page.keyboard.up('w'); }
+
   // Vérifie aussi les commandes du salon sur une vraie taille d'écran mobile.
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   mobile.on('pageerror', error => pageErrors.push(error.message));
