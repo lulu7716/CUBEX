@@ -141,8 +141,8 @@ const lobbyGround=new THREE.Mesh(new THREE.PlaneGeometry(90,90),lobbyMaterial(0x
 const lobbyPath=new THREE.Mesh(new THREE.PlaneGeometry(12,65),lobbyMaterial(0x527b91));lobbyPath.rotation.x=-Math.PI/2;lobbyPath.position.y=.005;lobbyGroup.add(lobbyPath);
 const crossPath=new THREE.Mesh(new THREE.PlaneGeometry(58,9),lobbyMaterial(0x527b91));crossPath.rotation.x=-Math.PI/2;crossPath.position.y=.01;lobbyGroup.add(crossPath);
 const plaza=new THREE.Mesh(new THREE.CircleGeometry(10,48),lobbyMaterial(0x28556a));plaza.rotation.x=-Math.PI/2;plaza.position.y=.018;lobbyGroup.add(plaza);
-for(let i=0;i<10;i++){const a=i*2.399,rad=23+(i%4)*2.5;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.72+(i%2)*.12);}
-for(let i=0;i<16;i++){const a=i*Math.PI/8,flower=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*9.2,.24,Math.sin(a)*9.2);lobbyGroup.add(flower);}
+for(let i=0;i<5;i++){const a=i*2.399,rad=25+(i%3)*3;lobbyTree(Math.cos(a)*rad,Math.sin(a)*rad,.68+(i%2)*.1);}
+for(let i=0;i<6;i++){const a=i*Math.PI/3,flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lobbyMaterial(i%2?0xffd76d:0xff91bd));flower.position.set(Math.cos(a)*10,.2,Math.sin(a)*10);lobbyGroup.add(flower);}
 // Massifs bas et pierres décoratives : ils enrichissent les abords sans gêner les déplacements.
 const lobbyShrubs=[];
 for(let i=0;i<12;i++){
