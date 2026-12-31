@@ -55,6 +55,19 @@ for(const child of [...scene.children]){
 scene.add(arenaGroup);
 
 const player=new THREE.Group();arenaGroup.add(player);
+const nameCanvas=document.createElement('canvas');nameCanvas.width=512;nameCanvas.height=128;
+const nameContext=nameCanvas.getContext('2d');
+const nameTexture=new THREE.CanvasTexture(nameCanvas);nameTexture.colorSpace=THREE.SRGBColorSpace;
+const nameSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTexture,transparent:true,depthTest:false}));
+nameSprite.position.set(0,3.05,0);nameSprite.scale.set(2.35,.59,1);nameSprite.renderOrder=20;player.add(nameSprite);
+function drawPlayerName(value){
+ nameContext.clearRect(0,0,512,128);nameContext.fillStyle='rgba(5,18,42,.82)';
+ nameContext.beginPath();nameContext.roundRect(16,18,480,92,28);nameContext.fill();
+ nameContext.strokeStyle='#65f5e2';nameContext.lineWidth=5;nameContext.stroke();
+ nameContext.font='bold 48px Arial';nameContext.textAlign='center';nameContext.textBaseline='middle';
+ nameContext.shadowColor='#36e9dc';nameContext.shadowBlur=12;nameContext.fillStyle='#ffffff';
+ nameContext.fillText(value,256,66,440);nameContext.shadowBlur=0;nameTexture.needsUpdate=true;
+}
 // Personnage humain stylisé en blocs, dans l'esprit des avatars Roblox.
 const skin=mat(0xe6b58c,.82,0),shirt=mat(0x397be8,.72,0),pants=mat(0x263b68,.78,0),shoes=mat(0x202633,.8,0),hair=mat(0x34251f,.9,0),face=mat(0x202633,.7,0);
 function robotPart(parent,geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
@@ -475,7 +488,7 @@ const chatPseudoKey='cubex-chat-pseudo-v1';
 let chatPseudo='JOUEUR';
 try{chatPseudo=(localStorage.getItem(chatPseudoKey)||'JOUEUR').trim().slice(0,16)||'JOUEUR';}catch{}
 const chatPseudoLabel=document.querySelector('#chatPseudo');
-if(chatPseudoLabel)chatPseudoLabel.textContent=chatPseudo;
+if(chatPseudoLabel)chatPseudoLabel.textContent=chatPseudo;\n drawPlayerName(chatPseudo);
 document.querySelector('#chatName')?.addEventListener('click',()=>{
  const entered=window.prompt('Choisis ton pseudo (16 caractères maximum) :',chatPseudo);
  if(entered===null)return;
