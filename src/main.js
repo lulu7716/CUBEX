@@ -245,6 +245,26 @@ function makeLobbyShop(x,z,label,accent){
  const glow=new THREE.PointLight(accent,12,15);glow.position.set(0,3.2,1.4);group.add(glow);
  return group;
 }
+// Refonte architecturale : cadres flottants, vitrages lumineux et enseignes holographiques.
+function addNeoFacade(building,{width,depth,height,accent,label}){
+ const alloy=new THREE.MeshStandardMaterial({color:0x172b49,metalness:.82,roughness:.22});
+ const glass=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.42,metalness:.28,roughness:.18,transparent:true,opacity:.22});
+ const glow=new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:2.1,metalness:.3,roughness:.2});
+ const crown=new THREE.Mesh(new THREE.BoxGeometry(width+1.15,.28,depth+1.05),alloy);crown.position.set(0,height+.18,0);building.add(crown);
+ const roofGlow=new THREE.Mesh(new THREE.BoxGeometry(width+.55,.075,depth+.45),glow);roofGlow.position.set(0,height+.34,0);building.add(roofGlow);
+ for(const x of [-width/2,width/2]){
+  const pylon=new THREE.Mesh(new THREE.BoxGeometry(.24,height,.28),alloy);pylon.position.set(x,height/2,depth/2);building.add(pylon);
+  const lightbar=new THREE.Mesh(new THREE.BoxGeometry(.075,height-.35,.09),glow);lightbar.position.set(x,height/2,depth/2+.17);building.add(lightbar);
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.62,.12,depth+.5),glow);fin.position.set(x*.92,height*.72,0);building.add(fin);
+ }
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(width*.56,.18,.16),glow);lintel.position.set(0,height-.15,depth/2+.22);building.add(lintel);
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(width*.7,.16,1.15),glass);canopy.position.set(0,2.7,depth/2+.55);building.add(canopy);
+ const sign=makeLobbySign(building,label,accent,height+.9);sign.position.set(0,height+.82,depth/2+.28);
+ const lamp=new THREE.PointLight(accent,22,22);lamp.position.set(0,height-.4,depth/2+1.5);building.add(lamp);
+}
+addNeoFacade(cabin,{width:9,depth:7,height:5.8,accent:0x53e8df,label:'NEXUS HOUSE'});
+addNeoFacade(chalet,{width:12,depth:9,height:5.2,accent:0x5daaff,label:'NEON LOUNGE'});
+
 const boutiqueBuilding=new THREE.Group();boutiqueBuilding.visible=false;
 const toysBuilding=makeLobbyShop(16.3,13.3,'MAISON DES JOUEURS',0xffc56d);toysBuilding.visible=false;
 
