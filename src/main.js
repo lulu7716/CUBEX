@@ -450,7 +450,7 @@ document.querySelector('#skinsBack').addEventListener('click',()=>skinsPanel.cla
 function renderShop(){
  const host=document.querySelector('#skinStoreItems'),balance=document.querySelector('#shopBalance');
  if(!host||!balance)return;
- balance.textContent=String(starCount);host.replaceChildren();
+ balance.textContent=String(starCount);refreshStarDisplays();host.replaceChildren();
  skinPalettes.forEach((palette,index)=>{
   if(index===9&&!secretSkinUnlocked)return;
   const card=document.createElement('article');card.className='skin-store-card';
@@ -465,10 +465,10 @@ function renderShop(){
    if(index===9&&!secretSkinUnlocked){document.querySelector('#shopStatus').textContent='Trouve d’abord le passage secret dans le salon.';return;}
    const price=skinPrices[index];
    if(starCount<price){document.querySelector('#shopStatus').textContent='Il te manque '+(price-starCount).toLocaleString('fr-FR')+' étoiles pour ce skin.';return;}
-   starCount-=price;ownedSkins.add(index);persistOwnedSkins();applySkin(index);
+   starCount-=price;ownedSkins.add(index);persistOwnedSkins();applySkin(index);refreshStarDisplays();
    document.querySelector('#lobbySkinName').textContent=palette.name;
    document.querySelector('#shopStatus').textContent='✨ '+palette.name+' débloqué et équipé !';
-   renderShop();renderOwnedSkins();
+   renderShop();renderOwnedSkins();document.querySelector('#shopStatus').textContent='✨ '+palette.name+' débloqué et équipé ! Il te reste '+starCount+' ✦.';
   });
   card.append(swatch,name,detail,action);host.append(card);
  });
@@ -477,7 +477,7 @@ function renderShop(){
 function renderOwnedSkins(){
  const host=document.querySelector('#ownedSkinItems'),balance=document.querySelector('#skinsBalance');
  if(!host||!balance)return;
- balance.textContent=String(starCount);host.replaceChildren();
+ balance.textContent=String(starCount);refreshStarDisplays();host.replaceChildren();
  [...ownedSkins].sort((a,b)=>a-b).forEach(index=>{
   const button=document.createElement('button');button.type='button';button.dataset.lobbySkin=String(index);
   button.classList.toggle('active',selectedSkin===index);button.textContent=skinPalettes[index].name;
@@ -504,7 +504,7 @@ spinButton.addEventListener('click',()=>{
  if(!dailyBonusAvailable)return;
  dailyBonusAvailable=false;spinButton.disabled=true;spinButton.textContent='BONUS RÉCUPÉRÉ';
  try{localStorage.setItem(dailyBonusKey,localDay);}catch{}
- starCount+=50;try{localStorage.setItem(starsKey,String(starCount));}catch{}
+ starCount+=50;try{localStorage.setItem(starsKey,String(starCount));}catch{}refreshStarDisplays();
  wheelStatus.textContent='Bravo ! Tu as reçu exactement 50 étoiles. Nouveau solde : '+starCount+' ✦.';
  document.querySelector('#prizeWheel').classList.add('spinning');
 });
@@ -523,6 +523,11 @@ let streakData={lastDay:'',count:0};
 let starCount=0;
 try{streakData=JSON.parse(localStorage.getItem(streakKey)||'{"lastDay":"","count":0}');if(!streakData||typeof streakData!=='object')streakData={lastDay:'',count:0};}catch{}
 try{starCount=Math.max(0,Number(localStorage.getItem(starsKey)||0)||0);}catch{}
+function refreshStarDisplays(){
+ const value=String(starCount);
+ ['lobbyStars','shopBalance','skinsBalance','streakBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+}
+refreshStarDisplays();
 const todayKey=dateKey(new Date());
 const claimedToday=streakData.lastDay===todayKey;
 const daysSinceClaim=streakData.lastDay?dayOrdinal(todayKey)-dayOrdinal(streakData.lastDay):999;
@@ -540,7 +545,7 @@ streakBack.addEventListener('click',()=>streakPanel.classList.add('hidden'));
 document.querySelectorAll('[data-drink]').forEach(button=>button.addEventListener('click',()=>{
  const price=Number(button.dataset.price),status=document.querySelector('#barStatus');
  if(starCount<price){status.textContent='Pas assez de pièces pour cette boisson. Gagne des étoiles dans le jeu !';return;}
- starCount-=price;servedDrinkName=button.dataset.drink;drinkUntil=performance.now()+2600;
+ starCount-=price;refreshStarDisplays();servedDrinkName=button.dataset.drink;drinkUntil=performance.now()+2600;
  try{localStorage.setItem(starsKey,String(starCount));}catch{}
  status.textContent='🥤 '+servedDrinkName+' servi ! Ton personnage le tient quelques instants. Il te reste '+starCount+' ✦.';
 }));
@@ -549,7 +554,7 @@ claimStreak.addEventListener('click',()=>{
  const nextCount=daysSinceClaim===1?Math.max(0,streakData.count)+1:1;
  const reward=streakRewards[(nextCount-1)%7];
  streakData={lastDay:todayKey,count:nextCount};
- starCount+=reward;
+ starCount+=reward;refreshStarDisplays();
  try{localStorage.setItem(streakKey,JSON.stringify(streakData));localStorage.setItem(starsKey,String(starCount));}catch{}
  streakStatus.textContent='Bien joué ! Tu as gagné '+reward+' étoiles. Reviens demain pour continuer ta série.';
  streakBalance.textContent=String(starCount);
