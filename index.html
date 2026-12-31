@@ -3,98 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10172d">
-  <meta name="description" content="CUBEX — une arène 3D d'action, de construction et d'exploration.">
-  <title>CUBEX — Arène chromatique</title>
+  <meta name="theme-color" content="#17142d">
+  <meta name="description" content="SQUISHY FLOW — dessine, mélange les couleurs et joue avec une matière vivante." />
+  <title>SQUISHY FLOW — un terrain de jeu sensoriel</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main id="game">
-    <div id="hud">
-      <div class="brand">CUBEX<span>◆</span><small>ARENA PROTOTYPE</small></div>
-      <button id="pause" class="pause-button" aria-label="Mettre en pause">Ⅱ</button>
-      <div class="stats">
-        <div class="stat"><small>CUBES</small><strong id="score">0 / 15</strong></div>
-        <div class="stat"><small>CIBLES</small><strong id="targets">0 / 6</strong></div>
-        <div class="stat"><small>TEMPS</small><strong id="timer">120</strong></div>
-        <div class="stat best"><small>RECORD</small><strong id="best">0</strong></div>
+  <main class="app">
+    <canvas id="world" aria-label="Terrain de jeu interactif : dessine avec la souris ou le doigt"></canvas>
+    <div class="grain"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Squishy Flow accueil"><span class="brand-mark">✳</span><span>SQUISHY<span class="brand-light">FLOW</span><small>TON PETIT UNIVERS SENSORIEL</small></span></a>
+      <div class="top-note"><i></i> MODE CRÉATION <span>·</span> SANS LIMITE</div>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="Activer ou couper les sons" title="Sons">♫</button>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">UN ESPACE POUR JOUER AVEC LES COULEURS</p>
+      <h1>Trace. <span>Étire.</span> Laisse vivre.</h1>
+      <p class="subtitle">Fais glisser ton doigt ou ta souris. Regarde les couleurs danser et la matière rebondir.</p>
+    </section>
+
+    <aside class="toolbox">
+      <div class="tool-head"><span>TA PALETTE</span><span class="live-dot">● EN DIRECT</span></div>
+      <div class="swatches" role="group" aria-label="Choisir une couleur">
+        <button class="swatch active" data-color="#ff6fae" style="--swatch:#ff6fae" aria-label="Rose" aria-pressed="true"></button>
+        <button class="swatch" data-color="#8d7aff" style="--swatch:#8d7aff" aria-label="Violet" aria-pressed="false"></button>
+        <button class="swatch" data-color="#51d9d0" style="--swatch:#51d9d0" aria-label="Turquoise" aria-pressed="false"></button>
+        <button class="swatch" data-color="#ffc56b" style="--swatch:#ffc56b" aria-label="Pêche" aria-pressed="false"></button>
+        <button class="swatch" data-color="#a8e77b" style="--swatch:#a8e77b" aria-label="Vert" aria-pressed="false"></button>
+        <button class="swatch" data-color="#f3efff" style="--swatch:#f3efff" aria-label="Blanc" aria-pressed="false"></button>
       </div>
-    </div>
-    <section id="landing" class="lobby-screen">
-      <div class="lobby-game-hud"><div class="lobby-wallet"><span class="wallet-coin">✦</span><div><small>ÉTOILES</small><b id="hudStars">0</b></div></div><div class="lobby-server"><i></i><div><b>SALON CUBEX</b><small>Serveurs multijoueurs en préparation</small></div></div></div>
-      <div class="lobby-challenges"><div class="lobby-level"><b>NIVEAU 01</b><span>PROGRESSION</span><div class="level-track"><i></i></div></div><div class="challenge-title">DÉFIS DU SALON <small>À VENIR</small></div><div class="challenge-row"><b>✦</b><span>Découvrir le salon</span><em>0/1</em></div><div class="challenge-row"><b>◆</b><span>Choisir un mode</span><em>0/1</em></div></div>
-      <header class="lobby-top"><div class="brand">CUBEX<span>◆</span><small>MONDE SOCIAL</small></div><div class="lobby-online"><i></i><span>SALON · VISITEURS DE DÉMO · APERÇU LOCAL</div></header>
-      <aside class="lobby-left"><button id="shopOpen" class="lobby-nav"><b>▣</b><span>BOUTIQUE</span></button><button id="skinsOpen" class="lobby-nav"><b>◈</b><span>SKINS</span></button><button id="barOpen" class="lobby-nav"><b>☕</b><span>BAR DU CHALET</span></button><button id="wheelOpen" class="lobby-nav"><b>✦</b><span>BONUS DU JOUR</span><em>+50 ✦</em></button><button id="streakOpen" class="lobby-nav"><b>🔥</b><span>SÉRIE QUOTIDIENNE</span><em>7 jours</em></button></aside>
-      <section class="lobby-welcome"><p class="eyebrow">BIENVENUE DANS CUBEX</p><h1>Le monde<br><span>t’appartient.</span></h1><p>Explore le salon, retrouve les autres joueurs et prépare ta prochaine partie.</p></section>
-      <aside class="lobby-chat"><div class="chat-title">CHAT DU SALON <small>APERÇU LOCAL · CHAT EN LIGNE À VENIR</small></div><div id="chatMessages" class="chat-messages"><p><b>CUBEX</b> Bienvenue dans le salon !</p><p><b>CUBEX</b> Le chat partagé arrivera avec les serveurs.</p></div><form id="chatForm"><input id="chatInput" maxlength="90" placeholder="Message local…" autocomplete="off"><button type="submit" aria-label="Envoyer">➤</button></form></aside>
-      <button id="secretInteract" class="secret-interact hidden" type="button">INTERAGIR · E</button><div id="secretNotice" class="secret-notice hidden"></div><section id="interiorPanel" class="interior-screen hidden"><div class="interior-scene"><div class="interior-window"></div><div class="interior-lamp"></div><div class="interior-sofa"></div><div class="interior-table"></div></div><div class="interior-copy"><p class="eyebrow">ESPACE INTÉRIEUR</p><h2 id="interiorTitle">CABANE CUBEX</h2><p id="interiorDescription">Un endroit à découvrir.</p><button id="interiorClose" type="button">RETOURNER AU SALON</button></div></section><div class="lobby-touch-pad"><button data-lobby-key="KeyW">▲</button><div><button data-lobby-key="KeyA">◀</button><button data-lobby-key="KeyS">▼</button><button data-lobby-key="KeyD">▶</button></div></div>
-      <footer class="lobby-bottom"><div class="lobby-player"><span class="player-dot"></span><span>TON PERSONNAGE</span><b id="lobbySkinName">EXPLORATEUR</b><div class="player-pseudo">PSEUDO : <b id="chatPseudo">JOUEUR</b> <button id="chatName" class="text-button" type="button">MODIFIER ✎</button></div><div class="player-currency">ÉTOILES : <b id="lobbyStars">0</b> ✦</div></div><button id="playOpen" class="play-button" disabled aria-disabled="true" title="Le salon est en développement">JOUER <span>BIENTÔT</span></button><div class="lobby-region">RÉGION : <b>EUROPE</b> · ASIE À VENIR</div></footer>
-    </section>
-    <section id="modePanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">LE PANNEAU DES JEUX</p><h2>Tu joues à quoi ?</h2><p class="mode-intro">Choisis une affiche pour découvrir le mode.</p><div class="mode-choice-grid"><button id="soloStart" class="mode-choice mode-survivor"><span class="mode-art">🏝️</span><b>SURVIVANTS</b><small>Chacun pour soi · 10 joueurs</small><em>ENTRER DANS LE MODE</em></button><button id="multiStart" class="mode-choice mode-teams"><span class="mode-art">🤝</span><b>ÉQUIPES</b><small>3 équipes · 30 joueurs</small><em>BIENTÔT DISPONIBLE</em></button></div><p id="multiNotice" class="notice">Le salon est encore en aperçu local. Le jeu en équipes et les serveurs partagés seront ajoutés ensuite.</p><button id="modeBack" class="text-button">RETOUR AU SALON</button></div></section>
-    <section id="wheelPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">BONUS QUOTIDIEN</p><h2>Le cadeau CUBEX</h2><div id="prizeWheel" class="prize-wheel"><span>+50</span></div><p id="wheelStatus">Un bonus fixe de 50 étoiles t’attend aujourd’hui.</p><button id="spinWheel">RÉCUPÉRER 50 ✦</button><button id="wheelBack" class="secondary">RETOUR</button><small class="demo-note">Même récompense garantie chaque jour, sans tirage aléatoire.</small></div></section><section id="streakPanel" class="overlay hidden"><div class="panel lobby-modal streak-panel"><p class="eyebrow">RÉCOMPENSES DE CONNEXION</p><h2>Ta série CUBEX</h2><p id="streakStatus">Reviens chaque jour pour avancer dans ta série.</p><div class="streak-days" id="streakDays"><div class="streak-day"><b>J1</b><strong>25</strong><small>étoiles</small></div><div class="streak-day"><b>J2</b><strong>35</strong><small>étoiles</small></div><div class="streak-day"><b>J3</b><strong>50</strong><small>étoiles</small></div><div class="streak-day"><b>J4</b><strong>65</strong><small>étoiles</small></div><div class="streak-day"><b>J5</b><strong>80</strong><small>étoiles</small></div><div class="streak-day"><b>J6</b><strong>100</strong><small>étoiles</small></div><div class="streak-day"><b>J7</b><strong>150</strong><small>étoiles</small></div></div><p class="streak-balance">TES ÉTOILES : <b id="streakBalance">0</b> ✦</p><button id="claimStreak">RÉCUPÉRER MA RÉCOMPENSE</button><button id="streakBack" class="secondary">RETOUR AU SALON</button><small class="demo-note">Récompenses virtuelles de démonstration, sauvegardées sur cet appareil. Un jour manqué ne supprime pas les récompenses déjà gagnées.</small></div></section>
-    <section id="shopPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">CUBEX STORE</p><h2>Boutique de skins</h2><p>Débloque des apparences avec les étoiles gagnées en jouant. Aucun achat avec de l’argent réel.</p><p class="shop-balance">TON SOLDE : <b id="shopBalance">0</b> ✦</p><div id="skinStoreItems" class="shop-showcase skin-store-grid"></div><p id="shopStatus" class="notice" aria-live="polite">Choisis un skin à débloquer.</p><button id="shopBack">RETOUR AU SALON</button></div></section><section id="barPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">LE GRAND CHALET</p><h2>Le bar CUBEX</h2><p>Choisis une boisson virtuelle. Les boissons achetées sont servies dans le salon.</p><div class="shop-showcase"><article class="shop-item"><div class="shop-art shop-art-cube">✦</div><b>SODA NÉON</b><small>Frais et pétillant</small><button data-drink="SODA NÉON" data-price="20">20 ✦ · COMMANDER</button></article><article class="shop-item"><div class="shop-art shop-art-trail">🍊</div><b>JUS TROPICAL</b><small>Fruits lumineux</small><button data-drink="JUS TROPICAL" data-price="25">25 ✦ · COMMANDER</button></article><article class="shop-item"><div class="shop-art shop-art-emote">❄</div><b>GLACÉE BLEUE</b><small>Boisson givrée</small><button data-drink="GLACÉE BLEUE" data-price="30">30 ✦ · COMMANDER</button></article></div><p id="barStatus" class="notice">TES PIÈCES : 0 ✦</p><button id="barBack">RETOUR AU SALON</button></div></section><section id="skinsPanel" class="overlay hidden"><div class="panel lobby-modal"><p class="eyebrow">PERSONNALISATION</p><h2>Mes skins</h2><p>Équipe un skin que tu as déjà débloqué.</p><p class="shop-balance">TON SOLDE : <b id="skinsBalance">0</b> ✦</p><div class="skin-showcase"><div class="skin-preview" id="skinPreview"><span>◆</span></div><div id="ownedSkinItems" class="lobby-skin-options"></div></div><p id="skinsStatus" class="notice" aria-live="polite">Ton skin équipé apparaît dans le salon.</p><button id="skinsBack">RETOUR AU SALON</button></div></section>
-    <section id="intro" class="overlay hidden">
-      <div class="panel">
-        <p class="eyebrow">ARÈNE 01 · NOYAU CHROMATIQUE</p>
-        <h1>Construis.<br><span>Explore. Joue.</span></h1>
-        <p>Récupère les 15 cubes, entraîne-toi sur les drones et construis tes propres protections et rampes.</p>
-        <div class="feature-pills"><span>ARSENAL</span><span>GRENADES</span><span>BONUS</span></div>
-        <div class="loadout">
-          <h3>1 · CHOISIS TON PERSONNAGE</h3>
-          <div class="loadout-options">
-            <button type="button" class="pick active" data-pick-skin="0">EXPLORATEUR <small>Bleu · classique</small></button>
-            <button type="button" class="pick" data-pick-skin="1">NÉON <small>Orange · violet</small></button>
-            <button type="button" class="pick" data-pick-skin="2">AVENTURIER <small>Vert · nature</small></button>
-          </div>
-          <h3>2 · CHOISIS TON ARME</h3>
-          <div class="loadout-options">
-            <button type="button" class="pick active" data-pick-weapon="0">RAPID <small>Tir rapide</small></button>
-            <button type="button" class="pick" data-pick-weapon="1">PULSE <small>Puissant</small></button>
-            <button type="button" class="pick" data-pick-weapon="2">CHARGE <small>Tir concentré</small></button>
-          </div>
-          <h3>3 · CHOISIS TA GRENADE</h3>
-          <div class="loadout-options">
-            <button type="button" class="pick active" data-pick-grenade="0">ÉNERGIE <small>Explosion équilibrée</small></button>
-            <button type="button" class="pick" data-pick-grenade="1">ONDE <small>Grand rayon</small></button>
-            <button type="button" class="pick" data-pick-grenade="2">IMPACT <small>Plus puissante</small></button>
-          </div>
-          <h3>4 · BONUS DE DÉPART</h3>
-          <div class="loadout-options">
-            <button type="button" class="pick active" data-pick-bonus="shield">BOUCLIER <small>Absorbe un choc</small></button>
-            <button type="button" class="pick" data-pick-bonus="speed">ÉLAN <small>Petit boost de vitesse</small></button>
-            <button type="button" class="pick" data-pick-bonus="extra">RÉSERVE <small>Une grenade en plus</small></button>
-          </div>
-        </div>
-        <button id="start">LANCER LA PARTIE</button><button id="backToLobby" class="secondary">RETOUR AU SALON</button>
-        <p class="controls">ZQSD / WASD : bouger · Espace : sauter · Souris : regarder · Clic : tirer · 1/2/3 : armes · B : bloc · V : rampe</p>
+      <div class="tool-divider"></div>
+      <span class="tool-label">TA MATIÈRE</span>
+      <div class="mode-list">
+        <button class="mode active" data-mode="ribbon" aria-pressed="true"><span class="mode-icon">〰</span><span><b>Ruban fluide</b><small>Des traits qui ondulent</small></span><span class="mode-check">✓</span></button>
+        <button class="mode" data-mode="squish" aria-pressed="false"><span class="mode-icon">●</span><span><b>Squishy</b><small>Des bulles molles qui rebondissent</small></span><span class="mode-check">✓</span></button>
+        <button class="mode" data-mode="spark" aria-pressed="false"><span class="mode-icon">✧</span><span><b>Poussière magique</b><small>Des petites étincelles colorées</small></span><span class="mode-check">✓</span></button>
       </div>
-    </section>
-    <section id="pauseOverlay" class="overlay hidden">
-      <div class="panel"><p class="eyebrow">PAUSE</p><h2>Petite pause ?</h2><p>La partie est arrêtée.</p><button id="resume">REPRENDRE</button><button id="quit" class="secondary">QUITTER LA PARTIE</button></div>
-    </section>
-    <section id="end" class="overlay hidden">
-      <div class="panel"><p class="eyebrow">FIN DE PARTIE</p><h2 id="endTitle">Bien joué !</h2><p id="endText">Tu as terminé l'arène.</p><button id="restart">REJOUER</button><button id="endToLobby" class="secondary">RETOUR AU SALON</button></div>
-    </section>
-    <div id="crosshair" aria-hidden="true"><i></i><b></b></div><div id="grenadeStatus">GRENADES : 3</div>
-    <div id="weaponBar" aria-label="Choix du blaster">
-      <button class="weapon active" data-weapon="0"><b>01</b><span>RAPID</span><small>RAPIDE</small></button>
-      <button class="weapon" data-weapon="1"><b>02</b><span>PULSE</span><small>PUISSANT</small></button>
-      <button class="weapon" data-weapon="2"><b>03</b><span>CHARGE</span><small>CONCENTRÉ</small></button>
-    </div>
-    <div id="buildBar"><span>CONSTRUIRE</span><button id="buildBlock">BLOC <kbd>B</kbd></button><button id="buildRamp">RAMPE <kbd>V</kbd></button><small id="buildCount">5 blocs · 3 rampes</small></div>
-    <div id="hint">Clique dans l'arène pour activer la souris · Échap pour la libérer</div>
-    <div id="touchLook" aria-hidden="true"></div>
-    <div id="mobileControls" aria-label="Commandes tactiles">
-      <div class="pad"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
-      <div class="mobile-actions"><button id="jump">SAUT</button><button id="fireTouch">TIR</button><button id="grenadeTouch">GRENADE</button><button id="blockTouch">BLOC</button><button id="rampTouch">RAMPE</button></div>
-    </div>
-    <div id="lobbyTouchControls" aria-label="Commandes tactiles du salon">
-      <div class="lobby-touch-pad">
-        <button type="button" data-lobby-key="KeyW" aria-label="Avancer">▲</button>
-        <div><button type="button" data-lobby-key="KeyA" aria-label="Aller à gauche">◀</button><button type="button" data-lobby-key="KeyS" aria-label="Reculer">▼</button><button type="button" data-lobby-key="KeyD" aria-label="Aller à droite">▶</button></div>
-      </div>
-      <button id="lobbyJump" type="button" data-lobby-key="Space" aria-label="Sauter">SAUT</button>
-    </div>
+      <div class="size-control"><label for="size">ÉPAISSEUR</label><output id="sizeValue">M</output><input id="size" type="range" min="8" max="42" value="22"></div>
+      <button id="clearBtn" class="clear-btn"><span>↺</span> TOUT EFFACER</button>
+    </aside>
+
+    <div class="canvas-hint"><span class="hint-pointer">✳</span><span><b>À TOI DE JOUER</b><small>Trace partout sur la toile</small></span></div>
+    <div class="bottom-tip"><span>✦</span> ASTUCE : fais des cercles, des zigzags ou de longues vagues</div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer> SQUISHY FLOW <span>·</span> UN PETIT MONDE À TOI </footer>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
