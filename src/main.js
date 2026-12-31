@@ -77,7 +77,7 @@ canvas.addEventListener('pointerdown',begin);canvas.addEventListener('pointermov
 canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);canvas.addEventListener('lostpointercapture',end);
 function spawnBlob(x,y,r,c,vx=0,vy=0){blobs.push({x,y,r,c,vx,vy,phase:rand(0,6.28),life:1,spin:rand(-.03,.03),press:0});if(blobs.length>24)blobs.shift()}
 function spawnBubble(x,y,c,customRadius){const r=customRadius||rand(24,46);bubbles.push({x,y,r,c,phase:rand(0,6.28),vx:rand(-.45,.45),vy:rand(-.7,.1),life:1});if(bubbles.length>42)bubbles.shift()}
-function popBubbleAt(x,y){let index=-1,best=Infinity;for(let i=0;i<bubbles.length;i++){const b=bubbles[i],d=Math.hypot(b.x-x,b.y-y);if(d<b.r&&d<best){best=d;index=i;}}if(index<0)return false;const b=bubbles.splice(index,1)[0];spawnParticles(b.x,b.y,b.c,24);spawnParticles(b.x,b.y,'#ffffff',8);playSfx('pop');return true}
+function popBubbleAt(x,y){let index=-1,best=Infinity;for(let i=0;i<bubbles.length;i++){const b=bubbles[i],d=Math.hypot(b.x-x,b.y-y);if(d<b.r&&d<best){best=d;index=i;}}if(index<0)return false;const first=bubbles[index],targets=[first];if(bubbleCluster){for(let i=0;i<bubbles.length;i++){const b=bubbles[i];if(b!==first&&Math.hypot(b.x-first.x,b.y-first.y)<(first.r+b.r)*.92)targets.push(b);}}for(const b of targets){const at=bubbles.indexOf(b);if(at>=0)bubbles.splice(at,1);spawnParticles(b.x,b.y,b.c,24);spawnParticles(b.x,b.y,'#ffffff',8);}playSfx('pop');return true}
 function spawnParticles(x,y,c,count){
  for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),speed=rand(.5,3.8);particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:rand(1.5,4),c,life:rand(35,75),max:75});}
  if(particles.length>500)particles.splice(0,particles.length-500);
