@@ -112,6 +112,7 @@ try {
   await page.locator('#claimStreak').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne reste récupérable après validation');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(expected => (document.querySelector('#chatPseudo')?.textContent || '').trim() === expected, initialPseudo, { timeout: 10000 });
   if ((await page.locator('#chatPseudo').textContent()).trim() !== initialPseudo) throw new Error('Le pseudo automatique doit être conservé sans compte');
   await page.locator('#streakOpen').click();
   if (!(await page.locator('#claimStreak').isDisabled())) throw new Error('La récompense quotidienne peut être récupérée deux fois le même jour');
