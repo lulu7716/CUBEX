@@ -355,20 +355,7 @@ const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(3.85,3.85,.12,32),
 const fountainPillar=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,2.1,12),new THREE.MeshStandardMaterial({color:0xf2e5d2,metalness:.58,roughness:.22}));fountainPillar.position.y=1.65;fountain.add(fountainPillar);
 const fountainOrb=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0xffc5b8,emissive:0xff8d9f,emissiveIntensity:.65,metalness:.18,roughness:.2}));fountainOrb.position.y=2.9;fountain.add(fountainOrb);
 // Anneaux lumineux intégrés au sol : la place devient un véritable hub sci-fi.
-for(const [radius,tube,color] of [[5.15,.095,0x62cfc4],[6.05,.045,0xffa0b3],[8.6,.055,0xd7b77d]]){
- const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.82}));
- ring.rotation.x=Math.PI/2;ring.position.y=.075;fountain.add(ring);
-}
-const hubPylons=[];
-for(let i=0;i<8;i++){
- const a=i*Math.PI/4,x=Math.cos(a)*11.8,z=-2+Math.sin(a)*11.8;
- const pylon=new THREE.Group();pylon.position.set(x,0,z);lobbyGroup.add(pylon);
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.42,3.8,6),new THREE.MeshStandardMaterial({color:0xf0e3d1,metalness:.62,roughness:.24}));body.position.y=1.9;pylon.add(body);
- const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,24),new THREE.MeshBasicMaterial({color:i%2?0xff9db2:0x63d2c7}));band.rotation.x=Math.PI/2;band.position.y=2.65;pylon.add(band);
- const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),new THREE.MeshStandardMaterial({color:0xffe0a0,emissive:0xffbd70,emissiveIntensity:.55,metalness:.42}));cap.position.y=3.95;pylon.add(cap);
- const light=new THREE.PointLight(i%2?0xff9db2:0x63d2c7,2.2,7);light.position.y=3.2;pylon.add(light);
- hubPylons.push({group:pylon,phase:i*.7});
-}
+// Fontaine classique, sans anneaux lumineux ni effets futuristes.
 const fountainDrops=[];
 for(let i=0;i<12;i++){
  const drop=new THREE.Mesh(new THREE.SphereGeometry(.095+(i%3)*.025,8,6),new THREE.MeshStandardMaterial({color:0xffe8df,emissive:0x74cfc7,emissiveIntensity:.35,roughness:.2,metalness:.15}));
@@ -376,17 +363,16 @@ for(let i=0;i<12;i++){
  drop.position.set(Math.cos(phase)*(.9+(i%3)*.22),1.9+(i%4)*.22,Math.sin(phase)*(.9+(i%3)*.22));
  fountain.add(drop);fountainDrops.push({mesh:drop,phase,level:1.9+(i%4)*.22,radius:.9+(i%3)*.22,speed:1.2+(i%4)*.12});
 }
-for(const [x,z] of [[-7,-18],[7,-18],[-7,18],[7,18]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4,8),lobbyMaterial(0xd8c6ad));pole.position.set(x,2,z);lobbyGroup.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffc86a,emissiveIntensity:1.2}));lamp.position.set(x,4.1,z);lobbyGroup.add(lamp);}
 lobbyGroup.add(player);
 // Petite île rectangulaire compacte, avec bord en terre et pavage en dalles de pierre.
-const islandBase=new THREE.Mesh(new THREE.BoxGeometry(48,3.2,38),new THREE.MeshStandardMaterial({color:0x806d5d,roughness:1}));
+const islandBase=new THREE.Mesh(new THREE.BoxGeometry(40,3.2,40),new THREE.MeshStandardMaterial({color:0x555752,roughness:1}));
 islandBase.position.set(0,-1.85,0);islandBase.receiveShadow=true;lobbyGroup.add(islandBase);
-const islandEdge=new THREE.Mesh(new THREE.BoxGeometry(47.7,.28,37.7),new THREE.MeshStandardMaterial({color:0x9a8b7b,roughness:1}));
+const islandEdge=new THREE.Mesh(new THREE.BoxGeometry(39.7,.28,39.7),new THREE.MeshStandardMaterial({color:0x777a74,roughness:1}));
 islandEdge.position.set(0,-.12,0);islandEdge.receiveShadow=true;lobbyGroup.add(islandEdge);
-const stoneMaterials=[0xb9b8b2,0xc6c3bc,0xaeada5,0xd0cbc1].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
-for(let ix=0;ix<24;ix++)for(let iz=0;iz<19;iz++){
+const stoneMaterials=[0x777a76,0x858781,0x696d68,0x92948d].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+for(let ix=0;ix<20;ix++)for(let iz=0;iz<20;iz++){
  const tile=new THREE.Mesh(new THREE.BoxGeometry(1.92,.12,1.92),stoneMaterials[(ix*7+iz*3)%stoneMaterials.length]);
- tile.position.set(-23.04+ix*2,-.01,-18.04+iz*2);tile.receiveShadow=true;lobbyGroup.add(tile);
+ tile.position.set(-19+ix*2,-.01,-19+iz*2);tile.receiveShadow=true;lobbyGroup.add(tile);
 }
 // Petites îles voisines, visibles au loin comme d'autres salons.
 const neighborIslands=[];
@@ -416,14 +402,14 @@ const tvLegMat=new THREE.MeshStandardMaterial({color:0x795b43,roughness:.9});
 for(const x of [-4.7,4.7]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.32,2.4,.34),tvLegMat);leg.position.set(x,1.15,0);gameTv.add(leg);}
 let tvTriggerOpen=false;
 arenaGroup.visible=false;lobbyGroup.visible=true;
-lobbyGroup.scale.setScalar(.2);
+lobbyGroup.scale.setScalar(.5);
 lobbyGround.visible=false;
 ferrisGround.visible=false;
 treehouse.visible=false;
 cabin.visible=false;chalet.visible=false;
 scene.background=new THREE.Color(0xb9d9ed);scene.fog=new THREE.Fog(0xc8dfeb,90,190);
 root.classList.add('lobby-active');
-player.position.set(0,0,13);camera.position.set(0,1.55,4.15);camera.lookAt(0,.65,0);
+player.position.set(0,0,13);camera.position.set(0,4.8,12);camera.lookAt(0,1,6.5);
 
 const pickups=[];
 for(let i=0;i<15;i++){const a=i*2.399,r=5+(i%4)*2.5;const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),new THREE.MeshStandardMaterial({color:0x66f5dc,emissive:0x19bca2,emissiveIntensity:1.5,metalness:.25,roughness:.25}));orb.position.set(Math.cos(a)*r,.95+(i%3)*.35,Math.sin(a)*r);orb.castShadow=true;arenaGroup.add(orb);pickups.push({mesh:orb,baseY:orb.position.y,phase:i});}
@@ -946,7 +932,7 @@ function animate(now){
   isMoving=dir.lengthSq()>0;
   if(isMoving){
    dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
-   const step=dt*8, nextX=clamp(player.position.x+dir.x*step,-22,22),nextZ=clamp(player.position.z+dir.z*step,-17,17);
+   const step=dt*8, nextX=clamp(player.position.x+dir.x*step,-18,18),nextZ=clamp(player.position.z+dir.z*step,-18,18);
    if(!playerBlockedAt(nextX,player.position.z))player.position.x=nextX;
    if(!playerBlockedAt(player.position.x,nextZ))player.position.z=nextZ;
    player.rotation.y=Math.atan2(dir.x,-dir.z);
@@ -1037,9 +1023,16 @@ function animate(now){
   if(keys.has('KeyB')&&now-lastBuild>240){buildPiece('block');lastBuild=now;}if(keys.has('KeyV')&&now-lastBuild>240){buildPiece('ramp');lastBuild=now;}
   updateHud();updateProjectiles(dt);updateGrenades(dt);
  }
- const behind=new THREE.Vector3(Math.sin(yaw)*1.65,1.05+pitch*.6,Math.cos(yaw)*1.65);
- camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);
- camera.lookAt(player.position.x-Math.sin(yaw)*14,player.position.y+.3,player.position.z-Math.cos(yaw)*2.8);
+ const worldPlayer=new THREE.Vector3();player.getWorldPosition(worldPlayer);
+ if(lobbyMode){
+  const behind=new THREE.Vector3(Math.sin(yaw)*5.8,4.2+pitch*.35,Math.cos(yaw)*5.8);
+  camera.position.lerp(worldPlayer.clone().add(behind),.18);
+  camera.lookAt(worldPlayer.x-Math.sin(yaw)*1.4,worldPlayer.y+1.05,worldPlayer.z-Math.cos(yaw)*1.4);
+ }else{
+  const behind=new THREE.Vector3(Math.sin(yaw)*1.65,1.05+pitch*.6,Math.cos(yaw)*1.65);
+  camera.position.lerp(new THREE.Vector3(player.position.x+behind.x,player.position.y+behind.y,player.position.z+behind.z),.12);
+  camera.lookAt(player.position.x-Math.sin(yaw)*14,player.position.y+.3,player.position.z-Math.cos(yaw)*2.8);
+ }
  renderer.render(scene,camera);
 }
 let lastBuild=0;
