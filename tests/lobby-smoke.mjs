@@ -51,7 +51,7 @@ try {
     await page.waitForFunction(() => {
       const p = window.__CUBEX_TEST__.getPlayerPosition();
       return p.z <= -12.2 && p.z >= -15.5;
-    }, { timeout: 6500 });
+    }, null, { timeout: 6500 });
   } finally {
     await page.keyboard.up('w');
   }
@@ -69,7 +69,7 @@ try {
     throw new Error('Le déplacement clavier n’atteint pas le buisson secret : ' + JSON.stringify(approach));
   }
   try {
-    await page.waitForFunction(() => window.__CUBEX_TEST__.getSecretDiagnostics().promptVisible, { timeout: 3000 });
+    await page.waitForFunction(() => window.__CUBEX_TEST__.getSecretDiagnostics().promptVisible, null, { timeout: 3000 });
   } catch {
     throw new Error('Invite du passage absente : ' + JSON.stringify(await page.evaluate(() => window.__CUBEX_TEST__.getSecretDiagnostics())));
   }
