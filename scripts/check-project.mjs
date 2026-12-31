@@ -23,7 +23,7 @@ if (missing.length) throw new Error('Identifiants HTML utilisés mais absents : 
 const checks = [
   ['retour au salon depuis la préparation', html.includes('id="backToLobby"')],
   ['salon social affiché au démarrage', /id=["']landing["']/.test(html) && /id=["']playOpen["']/.test(html)],
-  ['choix des modes avec tailles d’équipes', /id=["']soloStart["']/.test(html) && /id=["']multiStart["']/.test(html) && /10 équipes/.test(html) && /30 joueurs par partie/.test(html)],
+  ['choix des modes avec tailles d’équipes', /id=["']soloStart["']/.test(html) && /id=["']multiStart["']/.test(html) && /3 équipes de 10/.test(html) && /30 joueurs par partie/.test(html)],
   ['trois blasters', /data-weapon="0"[\s\S]*data-weapon="1"[\s\S]*data-weapon="2"/.test(html)],
   ['construction de rampes', /function buildPiece\(type\)/.test(js)],
   ['collecte des cubes', /const pickups=\[\]/.test(js)],
