@@ -5,52 +5,107 @@
 <meta name="theme-color" content="#a9d8ef"><title>MOTO RUSH</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#9bd3ec;color:#17212b}canvas{display:block;width:100%;height:100%;touch-action:none}#ui{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(22px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-2px;color:#17212b;text-shadow:2px 3px #fff}.stats{display:flex;gap:8px}.pill{background:#ffffffdf;border:2px solid #17212b;border-radius:13px;padding:6px 12px;text-align:center;min-width:76px;box-shadow:3px 4px #17212b}.pill small{display:block;font-size:9px;font-weight:900;letter-spacing:1px}.pill b{font-size:19px}.center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:#17212b66}.panel{width:min(510px,calc(100% - 32px));padding:30px 24px;border:3px solid #17212b;border-radius:25px;background:#fff9e9;box-shadow:8px 9px #17212b;text-align:center}.tag{display:inline-block;background:#ffca45;border:2px solid #17212b;border-radius:8px;padding:5px 10px;font-weight:900;font-size:11px;letter-spacing:1px}.panel h1{font-size:clamp(45px,10vw,76px);line-height:.9;margin:15px 0;color:#e95d36;font-weight:1000;font-style:italic;letter-spacing:-5px;text-shadow:3px 4px #17212b}.panel p{line-height:1.5;color:#394653;font-weight:600}.cta{border:3px solid #17212b;border-radius:13px;padding:13px 30px;background:#ffca45;color:#17212b;font-size:17px;font-weight:1000;box-shadow:4px 5px #17212b;cursor:pointer}.cta:active{transform:translate(3px,4px);box-shadow:1px 1px #17212b}.hint{font-size:12px;color:#56616b;margin-top:16px;font-weight:700}.hidden{display:none!important}.touch{position:absolute;bottom:18px;left:18px;right:18px;display:none;align-items:end;justify-content:space-between;pointer-events:auto}.joy{width:118px;height:118px;border-radius:50%;border:3px solid #ffffffbd;background:#17212b55;position:relative;touch-action:none}.knob{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#fff;border:3px solid #17212b;box-shadow:0 3px #17212b}.jump{width:78px;height:78px;border:3px solid #17212b;border-radius:50%;background:#ffca45;color:#17212b;font-weight:1000;font-size:13px;box-shadow:4px 5px #17212b}.bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#ffffffdf;border:2px solid #17212b;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:800;white-space:nowrap}@media(max-width:700px){.touch{display:flex}.bottom{bottom:145px}.top{top:10px;left:10px;right:10px}.pill{min-width:58px;padding:5px 8px}}
+
+/* MOTO RUSH — direction artistique arcade route ensoleillée */
+.top{top:16px;left:20px;right:20px;gap:14px;align-items:flex-start}
+.logo{font-size:clamp(23px,3.8vw,39px);letter-spacing:-1.5px;color:#fff;text-shadow:0 3px 0 #173241,0 8px 20px #17324166}
+.stats{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.pill{min-width:76px;padding:8px 11px;background:rgba(17,39,52,.88);border:1px solid #ffffff55;border-radius:13px;color:#fff;box-shadow:0 6px 18px #132f3d44;backdrop-filter:blur(8px)}
+.pill small{font-size:8px;letter-spacing:1.2px;color:#c7d7dc}
+.pill b{font-size:19px;color:#ffd36b}
+.center{background:linear-gradient(180deg,#142c3822,#142c3877);backdrop-filter:blur(2px)}
+.panel{width:min(500px,calc(100% - 32px));padding:32px 26px;border:1px solid #ffffffaa;border-radius:25px;background:linear-gradient(155deg,#fffdf5,#f4ead8);box-shadow:0 22px 55px #102b3b66,0 7px 0 #162f3d}
+.tag{background:#ffcf61;border:0;border-radius:99px;padding:7px 13px;color:#273744}
+.panel h1{color:#f0783b;text-shadow:2px 3px 0 #1b3544;letter-spacing:-4px}
+.panel p{color:#354b56}
+.cta{border:0;border-radius:14px;padding:14px 31px;background:linear-gradient(180deg,#ffda76,#ffb83f);color:#223744;font-size:16px;box-shadow:0 5px 0 #c87d2c,0 9px 18px #6c461e22}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 #c87d2c}
+.hint{color:#62727b}
+.bottom{bottom:14px;background:#193745dd;color:#fff;border:1px solid #ffffff55;border-radius:99px;box-shadow:0 4px 14px #102b3b55}
+.world-status{margin:0 auto 17px;padding:8px 12px;border-radius:10px;background:#e8f0e9;color:#315b4a;font-size:12px;font-weight:800;max-width:380px}
+@media(max-width:700px){
+ .top{top:9px;left:9px;right:9px;gap:6px;align-items:flex-start}
+ .logo{font-size:clamp(18px,5vw,25px);letter-spacing:-1px}
+ .stats{gap:5px}
+ .pill{min-width:52px;padding:5px 6px;border-radius:9px}
+ .pill small{font-size:6px;letter-spacing:.6px}
+ .pill b{font-size:14px}
+ .bottom{bottom:145px;font-size:9px;padding:6px 9px}
+ .panel{padding:25px 19px}
+}
 </style></head>
-<body><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>RECORD</small><b id="best">0</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div></div></div>
+<body><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>MONDE</small><b id="best">—</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div></div></div>
 <div id="menu" class="center"><div class="panel"><div class="tag">ACCROCHE TON CASQUE !</div><h1>MOTO<br>RUSH</h1><p>Enfourche ta moto, fonce sur la route et slalome entre les voitures, les cônes et les barrières. Combien de mètres peux-tu parcourir ?</p><button class="cta" id="start">DÉMARRER</button><div class="hint">Ordinateur : ← → pour changer de voie · ESPACE pour sauter<br>Mobile : joystick pour tourner · bouton SAUT</div></div></div>
-<div id="over" class="center hidden"><div class="panel"><div class="tag">FIN DE LA COURSE</div><h1>OUPS !</h1><p id="result">Distance : 0 m</p><button class="cta" id="again">RECOMMENCER</button></div></div>
+<div id="over" class="center hidden"><div class="panel"><div class="tag">FIN DE LA COURSE</div><h1>OUPS !</h1><p id="result">Distance : 0 m</p><div id="worldStatus" class="world-status">Classement mondial : prêt</div><button class="cta" id="again">RECOMMENCER</button></div></div>
 <div class="touch"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button class="jump" id="jump">SAUT</button></div><div class="bottom">3 voies · Évite les obstacles · Ramasse les pièces</div></div>
 <script>
-(()=>{const canvas=document.getElementById('game'),g=canvas.getContext('2d'),$=id=>document.getElementById(id);let W,H,dpr,active=false,frame=0,dist=0,coins=0,best=+(localStorage.getItem('motoRushBest')||0),lane=0,target=0,jump=0,jv=0,objects=[],spawn=25,roadOffset=0,speed=6; $('best').textContent=best;$('bank').textContent=bank;
+(()=>{const canvas=document.getElementById('game'),g=canvas.getContext('2d'),$=id=>document.getElementById(id);const SUPABASE_URL='https://mgwjxamhyzobztompirl.supabase.co',SUPABASE_KEY='sb_publishable_6l9eCaoDyu3uEDaTtSvHVw_DFg1ohds';let W,H,dpr,active=false,frame=0,dist=0,coins=0,best=+(localStorage.getItem('motoRushBest')||0),bank=Math.max(0,Number(localStorage.getItem('motoRushBank')||0)),earned=0,worldBest=0,nickname=localStorage.getItem('motoRushNickname')||('Rider-'+Math.floor(1000+Math.random()*9000)),lane=0,target=0,jump=0,jv=0,objects=[],spawn=25,roadOffset=0,speed=6;localStorage.setItem('motoRushNickname',nickname);$('best').textContent='—';$('bank').textContent=bank.toLocaleString('fr-FR');
+
+async function loadWorldBest(){try{const r=await fetch(SUPABASE_URL+'/rest/v1/moto_rush_leaderboard?select=distance&order=distance.desc&limit=1',{headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw new Error('leaderboard');const rows=await r.json();worldBest=rows.length?Number(rows[0].distance):0;$('best').textContent=worldBest?worldBest.toLocaleString('fr-FR'):'0'}catch{$('best').textContent='—'}}
+async function submitWorldScore(distance){try{const r=await fetch(SUPABASE_URL+'/functions/v1/submit-moto-rush-score',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({nickname,distance})});const data=await r.json();if(!r.ok)throw new Error(data.error||'submit');worldBest=Math.max(worldBest,Number(data.worldRecord)||0);$('best').textContent=worldBest.toLocaleString('fr-FR');return data}catch{return null}}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const rand=(a,b)=>a+Math.random()*(b-a);
 function start(){active=true;frame=0;dist=0;coins=0;earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
 function roadPoint(z){let t=1-z/850;let y=H*.25+t*t*H*.82;let half=(W*.16+t*W*.43);return {y,half,x:W/2}}
 function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function drawBike(x,y,scale){g.save();g.translate(x,y);g.scale(scale,scale);
-const lean=(target-lane)*.16;g.rotate(lean);
-g.fillStyle='#17212b';g.beginPath();g.ellipse(-27,18,13,23,0,0,Math.PI*2);g.ellipse(28,18,13,23,0,0,Math.PI*2);g.fill();
-g.strokeStyle='#aeb8c0';g.lineWidth=4;g.beginPath();g.moveTo(-27,18);g.lineTo(-8,-2);g.lineTo(28,18);g.lineTo(11,-12);g.lineTo(-27,18);g.stroke();
-g.strokeStyle='#e95d36';g.lineWidth=9;g.beginPath();g.moveTo(-25,7);g.lineTo(-5,-10);g.lineTo(24,8);g.lineTo(12,-16);g.lineTo(-25,7);g.stroke();
-rounded(-18,-28,39,23,8,'#ffca45');rounded(-11,-34,29,12,5,'#e95d36');
-g.fillStyle='#17212b';g.beginPath();g.ellipse(-27,18,5,12,0,0,Math.PI*2);g.ellipse(28,18,5,12,0,0,Math.PI*2);g.fill();
-g.strokeStyle='#17212b';g.lineWidth=5;g.beginPath();g.moveTo(10,-16);g.lineTo(21,-39);g.moveTo(16,-38);g.lineTo(29,-38);g.stroke();
-g.fillStyle='#3c8fc1';g.beginPath();g.moveTo(-13,-51);g.lineTo(13,-53);g.lineTo(20,-25);g.lineTo(-17,-25);g.closePath();g.fill();
-g.strokeStyle='#17212b';g.lineWidth=5;g.beginPath();g.moveTo(-8,-32);g.lineTo(-19,-18);g.moveTo(10,-32);g.lineTo(20,-18);g.stroke();
-g.fillStyle='#f0b68f';g.beginPath();g.arc(1,-62,13,0,Math.PI*2);g.fill();g.fillStyle='#263746';g.beginPath();g.arc(1,-65,14,Math.PI,Math.PI*2);g.fill();rounded(-12,-72,27,9,5,'#e95d36');g.fillStyle='#fff';g.fillRect(8,-64,3,3);
-g.restore()}
-function draw(){g.clearRect(0,0,W,H);let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#83c8e8');sky.addColorStop(.7,'#d7edcf');sky.addColorStop(1,'#91bd79');g.fillStyle=sky;g.fillRect(0,0,W,H);
-// hills and trees
-g.fillStyle='#76ae69';g.beginPath();g.moveTo(0,H*.36);for(let x=0;x<=W;x+=40)g.lineTo(x,H*.31+Math.sin(x*.018)*25);g.lineTo(W,H);g.lineTo(0,H);g.fill();
-for(let i=0;i<18;i++){let x=(i*137+frame*.35)%(W+80)-40,y=H*.3+(i%4)*22;g.fillStyle=i%2?'#397d54':'#4d925b';g.beginPath();g.arc(x,y,18+(i%3)*6,0,Math.PI*2);g.fill();g.fillStyle='#795b3b';g.fillRect(x-3,y+10,6,22)}
-let horizon=H*.25;g.fillStyle='#777b7b';g.beginPath();g.moveTo(W*.42,horizon);g.lineTo(W*.58,horizon);g.lineTo(W*1.1,H);g.lineTo(-W*.1,H);g.closePath();g.fill();
-// road edge and lane markers
-g.strokeStyle='#f7f2dc';g.lineWidth=5;for(let s of [-1,1]){g.beginPath();g.moveTo(W/2+s*W*.08,horizon);g.lineTo(W/2+s*W*.52,H);g.stroke()}
-for(let z=0;z<850;z+=90){let zz=(z+roadOffset)%850,p=roadPoint(zz);for(let k of [-1/3,1/3]){g.strokeStyle='#f5f0d7';g.lineWidth=Math.max(1,5*(1-zz/900));g.beginPath();g.moveTo(p.x+k*p.half,p.y);g.lineTo(p.x+k*p.half,p.y+Math.max(3,30*(1-zz/900)));g.stroke()}}
-for(let o of objects){let p=roadPoint(o.z),x=p.x+o.lane*p.half*.66,s=.22+(1-o.z/850)*.9;if(o.type==='coin'){g.fillStyle='#ffcf32';g.strokeStyle='#9c6418';g.lineWidth=3*s;g.beginPath();g.arc(x,p.y-22*s,11*s,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#fff0a1';g.fillRect(x-2*s,p.y-29*s,4*s,13*s)}else if(o.type==='cone'){g.fillStyle='#f47732';g.beginPath();g.moveTo(x,p.y-38*s);g.lineTo(x-20*s,p.y);g.lineTo(x+20*s,p.y);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(x-14*s,p.y-13*s,28*s,5*s)}else if(o.type==='wood'){rounded(x-30*s,p.y-43*s,60*s,43*s,5*s,'#9b6035');g.strokeStyle='#633b25';g.lineWidth=3*s;g.strokeRect(x-30*s,p.y-43*s,60*s,43*s);g.beginPath();g.moveTo(x-25*s,p.y-38*s);g.lineTo(x+25*s,p.y-5*s);g.moveTo(x+25*s,p.y-38*s);g.lineTo(x-25*s,p.y-5*s);g.stroke()}else if(o.type==='barrier'){rounded(x-28*s,p.y-39*s,56*s,35*s,5*s,'#f3d9a1');g.strokeStyle='#e95d36';g.lineWidth=7*s;g.beginPath();g.moveTo(x-25*s,p.y-8*s);g.lineTo(x+24*s,p.y-34*s);g.moveTo(x-25*s,p.y-28*s);g.lineTo(x-5*s,p.y-38*s);g.stroke()}else{rounded(x-27*s,p.y-47*s,54*s,48*s,9*s,o.type==='oncoming'?'#d94c3e':'#3b88b8');rounded(x-19*s,p.y-39*s,38*s,22*s,5*s,o.type==='oncoming'?'#f7d8c8':'#bde5f4');g.fillStyle='#17212b';g.fillRect(x-22*s,p.y-5*s,12*s,9*s);g.fillRect(x+10*s,p.y-5*s,12*s,9*s)}}
-let bx=W/2+lane*W*.16,by=H*.82-jump;g.fillStyle='#17212b33';g.beginPath();g.ellipse(bx,H*.84,34+Math.max(0,jump)*.12,9,0,0,Math.PI*2);g.fill();drawBike(bx,by,Math.max(.7,Math.min(1.15,W/600)));}
+function drawBike(x,y,scale){g.save();g.translate(x,y);g.scale(scale,scale);g.rotate((target-lane)*.13);
+// Pneus et arrière de la moto
+g.fillStyle='#101c27';g.beginPath();g.ellipse(0,22,14,25,0,0,Math.PI*2);g.fill();
+g.fillStyle='#77858a';g.beginPath();g.ellipse(0,22,5,17,0,0,Math.PI*2);g.fill();
+g.fillStyle='#182a35';g.beginPath();g.moveTo(-18,10);g.lineTo(-24,-8);g.lineTo(-17,-31);g.lineTo(17,-31);g.lineTo(24,-8);g.lineTo(18,10);g.closePath();g.fill();
+g.fillStyle='#e65d3d';g.beginPath();g.moveTo(-17,-14);g.lineTo(-11,-35);g.lineTo(11,-35);g.lineTo(17,-14);g.lineTo(10,4);g.lineTo(-10,4);g.closePath();g.fill();
+rounded(-9,-17,18,12,5,'#ffcf61');rounded(-7,-3,14,6,3,'#f8e6bf');
+g.fillStyle='#ff5948';g.beginPath();g.roundRect(-7,-14,14,6,3);g.fill();
+g.strokeStyle='#a9b5b8';g.lineWidth=3;g.beginPath();g.moveTo(-17,-9);g.lineTo(-29,-38);g.moveTo(17,-9);g.lineTo(29,-38);g.stroke();
+g.strokeStyle='#162b37';g.lineWidth=6;g.beginPath();g.moveTo(-27,-39);g.lineTo(27,-39);g.stroke();
+// Bras et veste du pilote
+g.strokeStyle='#243f50';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(-10,-52);g.lineTo(-25,-39);g.moveTo(10,-52);g.lineTo(25,-39);g.stroke();
+g.fillStyle='#2d7190';g.beginPath();g.moveTo(-13,-59);g.quadraticCurveTo(-20,-47,-15,-31);g.lineTo(15,-31);g.quadraticCurveTo(20,-47,13,-59);g.closePath();g.fill();
+g.fillStyle='#1b3d4c';g.beginPath();g.moveTo(-11,-34);g.lineTo(-19,-18);g.lineTo(-9,-13);g.lineTo(0,-29);g.lineTo(9,-13);g.lineTo(19,-18);g.lineTo(11,-34);g.closePath();g.fill();
+// Casque brillant, vu de dos
+g.fillStyle='#f0b78e';g.beginPath();g.arc(0,-72,10,0,Math.PI*2);g.fill();
+g.fillStyle='#f0a83b';g.beginPath();g.arc(0,-75,16,Math.PI,Math.PI*2);g.lineTo(15,-68);g.quadraticCurveTo(0,-59,-15,-68);g.closePath();g.fill();
+g.fillStyle='#263e4d';g.beginPath();g.arc(0,-72,13,Math.PI,Math.PI*2);g.fill();
+g.fillStyle='#f8d777';g.fillRect(-10,-74,20,3);
+g.restore()}function draw(){
+g.clearRect(0,0,W,H);
+// Ciel lumineux, soleil et nuages
+let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#78c4e5');sky.addColorStop(.52,'#d7e9df');sky.addColorStop(1,'#c7d99d');g.fillStyle=sky;g.fillRect(0,0,W,H);
+let sun=g.createRadialGradient(W*.79,H*.14,3,W*.79,H*.14,Math.max(W,H)*.18);sun.addColorStop(0,'#fff6cfaa');sun.addColorStop(1,'#fff6cf00');g.fillStyle=sun;g.fillRect(0,0,W,H);
+g.fillStyle='#fff9e6aa';for(let i=0;i<5;i++){let x=((i*247-frame*.18)%(W+180)+W+180)%(W+180)-90,y=H*(.08+(i%3)*.045),r=18+(i%2)*7;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.arc(x+r,y-7,r*.82,0,Math.PI*2);g.arc(x+r*1.9,y,r*.72,0,Math.PI*2);g.fill()}
+// Montagnes au loin
+g.fillStyle='#a3bfad';g.beginPath();g.moveTo(0,H*.34);for(let x=0;x<=W;x+=28)g.lineTo(x,H*.29+Math.sin(x*.009)*22+Math.sin(x*.023)*9);g.lineTo(W,H*.57);g.lineTo(0,H*.57);g.fill();
+g.fillStyle='#7fa77d';g.beginPath();g.moveTo(0,H*.39);for(let x=0;x<=W;x+=32)g.lineTo(x,H*.34+Math.sin(x*.014+1)*25);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+// Petits bosquets qui défilent sur les bas-côtés
+for(let i=0;i<28;i++){let z=(i*83+frame*1.2)%850,p=roadPoint(z),s=.18+(1-z/850)*.72;for(let side of [-1,1]){let x=p.x+side*(p.half+15+22*s),y=p.y;g.fillStyle='#71573d';g.fillRect(x-3*s,y-30*s,6*s,30*s);g.fillStyle=i%2?'#357955':'#4d8d5c';g.beginPath();g.arc(x,y-38*s,18*s,0,Math.PI*2);g.arc(x-11*s,y-30*s,12*s,0,Math.PI*2);g.arc(x+12*s,y-30*s,13*s,0,Math.PI*2);g.fill();g.fillStyle='#75ad71';g.beginPath();g.arc(x-5*s,y-43*s,7*s,0,Math.PI*2);g.fill()}}
+// Chaussée et accotements en perspective
+let top=roadPoint(850),bottom=roadPoint(0);
+g.fillStyle='#d5c9a8';g.beginPath();g.moveTo(top.x-top.half-8,top.y);g.lineTo(top.x+top.half+8,top.y);g.lineTo(bottom.x+bottom.half+22,bottom.y);g.lineTo(bottom.x-bottom.half-22,bottom.y);g.closePath();g.fill();
+g.fillStyle='#3e4850';g.beginPath();g.moveTo(top.x-top.half,top.y);g.lineTo(top.x+top.half,top.y);g.lineTo(bottom.x+bottom.half,bottom.y);g.lineTo(bottom.x-bottom.half,bottom.y);g.closePath();g.fill();
+// Liserés routiers
+g.strokeStyle='#f7efd9';g.lineWidth=4;g.beginPath();g.moveTo(top.x-top.half+2,top.y);g.lineTo(bottom.x-bottom.half+2,bottom.y);g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);g.stroke();
+// Texture légère de l'asphalte
+g.fillStyle='#ffffff12';for(let i=0;i<24;i++){let z=(i*47+frame*2.6)%820,p=roadPoint(z),x=p.x+Math.sin(i*12.3)*p.half*.72;g.fillRect(x,p.y,Math.max(1,p.half*.012),Math.max(1,2*(1-z/900)))}
+// Pointillés des trois voies
+for(let z=0;z<850;z+=105){let zz=(z+roadOffset)%850,p=roadPoint(zz),len=Math.max(3,29*(1-zz/900));for(let k of [-1/3,1/3]){g.strokeStyle='#fff4d8';g.lineWidth=Math.max(1,4*(1-zz/900));g.beginPath();g.moveTo(p.x+k*p.half,p.y);g.lineTo(p.x+k*p.half,p.y+len);g.stroke()}}
+// Objets et véhicules
+for(let o of objects){let p=roadPoint(o.z),x=p.x+o.lane*p.half*.66,s=.2+(1-o.z/850)*.88;if(o.type==='coin'){g.save();g.translate(x,p.y-22*s);g.rotate(Math.sin(frame*.08+o.z)*.2);g.fillStyle='#ffcf42';g.strokeStyle='#9f681e';g.lineWidth=3*s;g.beginPath();g.ellipse(0,0,10*s,13*s,0,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#fff2ae';g.fillRect(-2*s,-8*s,4*s,12*s);g.restore()}else if(o.type==='cone'){g.fillStyle='#f07836';g.beginPath();g.moveTo(x,p.y-39*s);g.lineTo(x-20*s,p.y);g.lineTo(x+20*s,p.y);g.closePath();g.fill();g.fillStyle='#fff1d4';g.fillRect(x-13*s,p.y-14*s,26*s,5*s);g.fillStyle='#c9502e';g.fillRect(x-23*s,p.y-3*s,46*s,5*s)}else if(o.type==='wood'){rounded(x-30*s,p.y-44*s,60*s,43*s,5*s,'#a96d3d');g.strokeStyle='#67452d';g.lineWidth=3*s;g.strokeRect(x-30*s,p.y-44*s,60*s,43*s);for(let q=1;q<4;q++){g.beginPath();g.moveTo(x-27*s,p.y-44*s+q*10*s);g.lineTo(x+27*s,p.y-44*s+q*10*s);g.stroke()}g.strokeStyle='#e2b37c';g.lineWidth=2*s;g.beginPath();g.moveTo(x-23*s,p.y-39*s);g.lineTo(x+23*s,p.y-6*s);g.stroke()}else if(o.type==='barrier'){rounded(x-30*s,p.y-38*s,60*s,34*s,5*s,'#f2dfb6');g.strokeStyle='#df613c';g.lineWidth=8*s;g.beginPath();g.moveTo(x-26*s,p.y-7*s);g.lineTo(x+25*s,p.y-35*s);g.moveTo(x-9*s,p.y-5*s);g.lineTo(x+28*s,p.y-25*s);g.stroke();g.fillStyle='#263c47';g.fillRect(x-23*s,p.y-4*s,7*s,10*s);g.fillRect(x+16*s,p.y-4*s,7*s,10*s)}else{
+// Voiture vue de face, avec pare-brise, roues et phares
+let body=o.type==='oncoming'?'#d85c47':'#367f9c';rounded(x-29*s,p.y-50*s,58*s,49*s,10*s,body);rounded(x-19*s,p.y-42*s,38*s,19*s,6*s,'#bfe1e6');g.fillStyle='#d9edf0';g.fillRect(x-14*s,p.y-38*s,28*s,2*s);g.fillStyle='#182a35';g.fillRect(x-32*s,p.y-28*s,6*s,17*s);g.fillRect(x+26*s,p.y-28*s,6*s,17*s);rounded(x-22*s,p.y-12*s,12*s,7*s,3,'#ffebae');rounded(x+10*s,p.y-12*s,12*s,7*s,3,'#ffebae');g.fillStyle='#152630';g.fillRect(x-23*s,p.y-3*s,12*s,8*s);g.fillRect(x+11*s,p.y-3*s,12*s,8*s);}}
+let bx=W/2+lane*W*.16,by=H*.82-jump;g.fillStyle='#172c3c33';g.beginPath();g.ellipse(bx,H*.84,26+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();drawBike(bx,by,Math.max(.7,Math.min(1.15,W/600)));
+}
 //
 function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*2)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(35,58)*(6/speed)}
 for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*1.65;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
 $('dist').textContent=Math.floor(dist);$('coins').textContent=coins}
 draw();requestAnimationFrame(tick)}
-function finish(){active=false;let n=Math.floor(dist);if(n>best){best=n;localStorage.setItem('motoRushBest',best)}$('best').textContent=best;$('result').textContent='Tu as parcouru '+n+' mètres, ramassé '+coins+' pièces et gagné '+Math.floor(n/25)+' pièces de distance.';$('over').classList.remove('hidden')}
+function finish(){active=false;let n=Math.floor(dist);if(n>best){best=n;localStorage.setItem('motoRushBest',best)}$('result').textContent='Tu as parcouru '+n+' mètres, ramassé '+coins+' pièces et gagné '+Math.floor(n/25)+' pièces de distance. Ton record personnel : '+best+' m.';$('worldStatus').textContent='Envoi du score au classement mondial…';$('over').classList.remove('hidden');if(n>0)submitWorldScore(n).then(data=>{$('worldStatus').textContent=data?'Score envoyé ! Record mondial : '+worldBest.toLocaleString('fr-FR')+' m.':'Classement mondial indisponible pour le moment.'})}
 function move(d){if(active)target=Math.max(-1,Math.min(1,target+d))}
 function doJump(){if(active&&jump===0&&jv===0)jv=14}
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.code==='Space'||e.key==='ArrowUp')doJump()});
 $('start').onclick=start;$('again').onclick=start;$('jump').onpointerdown=e=>{e.preventDefault();doJump()};
 const joy=$('joy'),knob=$('knob');let dragging=false,lastDir=0;function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=34,len=Math.hypot(dx,dy)||1;dx*=Math.min(1,lim/len);dy*=Math.min(1,lim/len);knob.style.transform='translate('+dx+'px,'+dy+'px)';let dir=Math.abs(dx)>17?(dx>0?1:-1):0;if(dir&&dir!==lastDir)move(dir);lastDir=dir}
 joy.onpointerdown=e=>{dragging=true;lastDir=0;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(dragging)joyMove(e)};function joyEnd(){dragging=false;lastDir=0;knob.style.transform='translate(0,0)'}joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
-let sx=0;canvas.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(!active)return;let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)move(dx>0?1:-1)},{passive:true});requestAnimationFrame(tick);
+let sx=0;canvas.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(!active)return;let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)move(dx>0?1:-1)},{passive:true});requestAnimationFrame(tick);loadWorldBest();
 })();
 </script></body></html>
