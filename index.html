@@ -55,26 +55,80 @@ function roadPoint(z){
   return {y,half,x:W/2};
 }
 function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function drawBike(x,y,scale){g.save();g.translate(x,y);g.scale(scale,scale);
-// Pneus et arrière de la moto
-g.fillStyle='#101c27';g.beginPath();g.ellipse(0,22,14,25,0,0,Math.PI*2);g.fill();
-g.fillStyle='#77858a';g.beginPath();g.ellipse(0,22,5,17,0,0,Math.PI*2);g.fill();
-g.fillStyle='#182a35';g.beginPath();g.moveTo(-18,10);g.lineTo(-24,-8);g.lineTo(-17,-31);g.lineTo(17,-31);g.lineTo(24,-8);g.lineTo(18,10);g.closePath();g.fill();
-g.fillStyle='#e65d3d';g.beginPath();g.moveTo(-17,-14);g.lineTo(-11,-35);g.lineTo(11,-35);g.lineTo(17,-14);g.lineTo(10,4);g.lineTo(-10,4);g.closePath();g.fill();
-rounded(-9,-17,18,12,5,'#ffcf61');rounded(-7,-3,14,6,3,'#f8e6bf');
-g.fillStyle='#ff5948';g.beginPath();g.roundRect(-7,-14,14,6,3);g.fill();
-g.strokeStyle='#a9b5b8';g.lineWidth=3;g.beginPath();g.moveTo(-17,-9);g.lineTo(-29,-38);g.moveTo(17,-9);g.lineTo(29,-38);g.stroke();
-g.strokeStyle='#162b37';g.lineWidth=6;g.beginPath();g.moveTo(-27,-39);g.lineTo(27,-39);g.stroke();
-// Bras et veste du pilote
-g.strokeStyle='#243f50';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(-10,-52);g.lineTo(-25,-39);g.moveTo(10,-52);g.lineTo(25,-39);g.stroke();
-g.fillStyle='#2d7190';g.beginPath();g.moveTo(-13,-59);g.quadraticCurveTo(-20,-47,-15,-31);g.lineTo(15,-31);g.quadraticCurveTo(20,-47,13,-59);g.closePath();g.fill();
-g.fillStyle='#1b3d4c';g.beginPath();g.moveTo(-11,-34);g.lineTo(-19,-18);g.lineTo(-9,-13);g.lineTo(0,-29);g.lineTo(9,-13);g.lineTo(19,-18);g.lineTo(11,-34);g.closePath();g.fill();
-// Casque brillant, vu de dos
-g.fillStyle='#f0b78e';g.beginPath();g.arc(0,-72,10,0,Math.PI*2);g.fill();
-g.fillStyle='#f0a83b';g.beginPath();g.arc(0,-75,16,Math.PI,Math.PI*2);g.lineTo(15,-68);g.quadraticCurveTo(0,-59,-15,-68);g.closePath();g.fill();
-g.fillStyle='#263e4d';g.beginPath();g.arc(0,-72,13,Math.PI,Math.PI*2);g.fill();
-g.fillStyle='#f8d777';g.fillRect(-10,-74,20,3);
-g.restore()}function draw(){
+function drawBike(x,y,scale){
+  g.save();g.translate(x,y);g.scale(scale,scale);
+
+  // Roue arrière et pneu : épaisseur, jante et rayons
+  g.fillStyle='#101820';
+  g.beginPath();g.ellipse(0,20,15,27,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#65747a';
+  g.beginPath();g.ellipse(0,20,7,20,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='#c2cacc';g.lineWidth=1.5;
+  for(let a=0;a<8;a++){
+    const ang=a*Math.PI/4;
+    g.beginPath();g.moveTo(0,20);g.lineTo(Math.cos(ang)*6,20+Math.sin(ang)*18);g.stroke();
+  }
+  g.fillStyle='#24343c';g.beginPath();g.arc(0,20,4,0,Math.PI*2);g.fill();
+
+  // Bras oscillant et échappement
+  g.strokeStyle='#9ca9aa';g.lineWidth=4;g.beginPath();g.moveTo(-2,9);g.lineTo(-18,-5);g.stroke();
+  g.fillStyle='#89969a';g.beginPath();g.roundRect(11,-4,9,24,4);g.fill();
+  g.fillStyle='#d5dcda';g.fillRect(13,-2,3,18);
+
+  // Carénage principal avec dégradé et volumes
+  const body=g.createLinearGradient(-24,-35,24,8);
+  body.addColorStop(0,'#ff9861');body.addColorStop(.42,'#e75a3f');body.addColorStop(1,'#9b3030');
+  g.fillStyle='#1b2b35';
+  g.beginPath();g.moveTo(-18,10);g.lineTo(-25,-8);g.lineTo(-18,-32);g.lineTo(18,-32);g.lineTo(25,-8);g.lineTo(18,10);g.closePath();g.fill();
+  g.fillStyle=body;
+  g.beginPath();g.moveTo(-17,-12);g.lineTo(-13,-34);g.quadraticCurveTo(0,-42,13,-34);g.lineTo(18,-12);g.lineTo(10,6);g.lineTo(-10,6);g.closePath();g.fill();
+
+  // Arêtes lumineuses du carénage
+  g.strokeStyle='#ffbd83';g.lineWidth=2;
+  g.beginPath();g.moveTo(-12,-30);g.lineTo(-8,-11);g.lineTo(-3,-5);g.moveTo(12,-30);g.lineTo(8,-11);g.lineTo(3,-5);g.stroke();
+  g.fillStyle='#fff0c1';g.beginPath();g.roundRect(-7,-17,14,7,3);g.fill();
+  g.fillStyle='#b93131';g.fillRect(-6,-8,12,4);
+
+  // Feu arrière et plaque
+  g.fillStyle='#ff493f';g.beginPath();g.roundRect(-7,-37,14,5,2);g.fill();
+  g.fillStyle='#e7e5d8';g.fillRect(-6,8,12,5);
+  g.fillStyle='#283941';g.fillRect(-5,9,10,3);
+
+  // Guidon, rétroviseurs et fourche
+  g.strokeStyle='#aab8b8';g.lineWidth=3;g.beginPath();
+  g.moveTo(-15,-12);g.lineTo(-27,-39);g.lineTo(-30,-44);
+  g.moveTo(15,-12);g.lineTo(27,-39);g.lineTo(30,-44);g.stroke();
+  g.strokeStyle='#1b2931';g.lineWidth=6;g.beginPath();g.moveTo(-29,-42);g.lineTo(29,-42);g.stroke();
+  g.fillStyle='#d7e6e2';g.beginPath();g.ellipse(-31,-46,5,3,-.25,0,Math.PI*2);g.ellipse(31,-46,5,3,.25,0,Math.PI*2);g.fill();
+
+  // Pilote : jambes, bottes, veste avec coutures
+  g.fillStyle='#152834';
+  g.beginPath();g.moveTo(-11,-37);g.lineTo(-18,-20);g.lineTo(-8,-12);g.lineTo(0,-27);g.lineTo(8,-12);g.lineTo(18,-20);g.lineTo(11,-37);g.closePath();g.fill();
+  g.fillStyle='#3c4c57';
+  g.beginPath();g.moveTo(-12,-26);g.lineTo(-19,-18);g.lineTo(-13,-12);g.lineTo(-5,-21);g.closePath();g.fill();
+  g.beginPath();g.moveTo(12,-26);g.lineTo(19,-18);g.lineTo(13,-12);g.lineTo(5,-21);g.closePath();g.fill();
+  g.fillStyle='#253b4c';g.beginPath();g.roundRect(-18,-15,10,8,3);g.roundRect(8,-15,10,8,3);g.fill();
+
+  const jacket=g.createLinearGradient(-16,-65,16,-32);
+  jacket.addColorStop(0,'#64a4bf');jacket.addColorStop(.55,'#327c9c');jacket.addColorStop(1,'#20526e');
+  g.fillStyle=jacket;
+  g.beginPath();g.moveTo(-12,-65);g.quadraticCurveTo(-19,-51,-15,-35);g.lineTo(15,-35);g.quadraticCurveTo(19,-51,12,-65);g.closePath();g.fill();
+  g.strokeStyle='#a8d0d5';g.lineWidth=2;g.beginPath();g.moveTo(0,-62);g.lineTo(0,-39);g.moveTo(-10,-52);g.lineTo(-5,-48);g.moveTo(10,-52);g.lineTo(5,-48);g.stroke();
+  g.strokeStyle='#263f50';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-10,-57);g.lineTo(-25,-41);g.moveTo(10,-57);g.lineTo(25,-41);g.stroke();
+  g.fillStyle='#263f50';g.beginPath();g.arc(-25,-41,4,0,Math.PI*2);g.arc(25,-41,4,0,Math.PI*2);g.fill();
+
+  // Casque avec visière et reflets
+  g.fillStyle='#d18c60';g.beginPath();g.arc(0,-73,11,0,Math.PI*2);g.fill();
+  const helmet=g.createLinearGradient(-15,-91,15,-58);
+  helmet.addColorStop(0,'#ffe27c');helmet.addColorStop(.45,'#f1a832');helmet.addColorStop(1,'#c86a27');
+  g.fillStyle=helmet;g.beginPath();g.arc(0,-76,16,Math.PI,Math.PI*2);g.lineTo(15,-68);g.quadraticCurveTo(0,-58,-15,-68);g.closePath();g.fill();
+  g.fillStyle='#243b4a';g.beginPath();g.ellipse(0,-72,12,5,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff0a7';g.beginPath();g.ellipse(-6,-84,5,2,-.55,0,Math.PI*2);g.fill();
+  g.strokeStyle='#fff3c0';g.lineWidth=1.5;g.beginPath();g.arc(0,-76,14,Math.PI*1.12,Math.PI*1.82);g.stroke();
+
+  g.restore();
+}
+function draw(){
   g.clearRect(0,0,W,H);
 
   // Ciel lumineux avec un vrai dégradé et une lumière douce
