@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#a9d8ef"><title>MOTO RUSH</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#9bd3ec;color:#17212b}canvas{display:block;width:100%;height:100%;touch-action:none}#ui{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(22px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-2px;color:#17212b;text-shadow:2px 3px #fff}.stats{display:flex;gap:8px}.pill{background:#ffffffdf;border:2px solid #17212b;border-radius:13px;padding:6px 12px;text-align:center;min-width:76px;box-shadow:3px 4px #17212b}.pill small{display:block;font-size:9px;font-weight:900;letter-spacing:1px}.pill b{font-size:19px}.center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:#17212b66}.panel{width:min(510px,calc(100% - 32px));padding:30px 24px;border:3px solid #17212b;border-radius:25px;background:#fff9e9;box-shadow:8px 9px #17212b;text-align:center}.tag{display:inline-block;background:#ffca45;border:2px solid #17212b;border-radius:8px;padding:5px 10px;font-weight:900;font-size:11px;letter-spacing:1px}.panel h1{font-size:clamp(45px,10vw,76px);line-height:.9;margin:15px 0;color:#e95d36;font-weight:1000;font-style:italic;letter-spacing:-5px;text-shadow:3px 4px #17212b}.panel p{line-height:1.5;color:#394653;font-weight:600}.cta{border:3px solid #17212b;border-radius:13px;padding:13px 30px;background:#ffca45;color:#17212b;font-size:17px;font-weight:1000;box-shadow:4px 5px #17212b;cursor:pointer}.cta:active{transform:translate(3px,4px);box-shadow:1px 1px #17212b}.hint{font-size:12px;color:#56616b;margin-top:16px;font-weight:700}.hidden{display:none!important}.touch{position:absolute;bottom:18px;left:18px;right:18px;display:none;align-items:end;justify-content:space-between;pointer-events:auto}.joy{width:118px;height:118px;border-radius:50%;border:3px solid #ffffffbd;background:#17212b55;position:relative;touch-action:none}.knob{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#fff;border:3px solid #17212b;box-shadow:0 3px #17212b}.jump{width:78px;height:78px;border:3px solid #17212b;border-radius:50%;background:#ffca45;color:#17212b;font-weight:1000;font-size:13px;box-shadow:4px 5px #17212b}.bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#ffffffdf;border:2px solid #17212b;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:800;white-space:nowrap}@media(max-width:700px){.touch{display:flex}.bottom{bottom:145px}.top{top:10px;left:10px;right:10px}.pill{min-width:58px;padding:5px 8px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#9bd3ec;color:#17212b}canvas{display:block;width:100%;height:100%;touch-action:none}#game{display:none}#world3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:none}#ui{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(22px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-2px;color:#17212b;text-shadow:2px 3px #fff}.stats{display:flex;gap:8px}.pill{background:#ffffffdf;border:2px solid #17212b;border-radius:13px;padding:6px 12px;text-align:center;min-width:76px;box-shadow:3px 4px #17212b}.pill small{display:block;font-size:9px;font-weight:900;letter-spacing:1px}.pill b{font-size:19px}.center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:#17212b66}.panel{width:min(510px,calc(100% - 32px));padding:30px 24px;border:3px solid #17212b;border-radius:25px;background:#fff9e9;box-shadow:8px 9px #17212b;text-align:center}.tag{display:inline-block;background:#ffca45;border:2px solid #17212b;border-radius:8px;padding:5px 10px;font-weight:900;font-size:11px;letter-spacing:1px}.panel h1{font-size:clamp(45px,10vw,76px);line-height:.9;margin:15px 0;color:#e95d36;font-weight:1000;font-style:italic;letter-spacing:-5px;text-shadow:3px 4px #17212b}.panel p{line-height:1.5;color:#394653;font-weight:600}.cta{border:3px solid #17212b;border-radius:13px;padding:13px 30px;background:#ffca45;color:#17212b;font-size:17px;font-weight:1000;box-shadow:4px 5px #17212b;cursor:pointer}.cta:active{transform:translate(3px,4px);box-shadow:1px 1px #17212b}.hint{font-size:12px;color:#56616b;margin-top:16px;font-weight:700}.hidden{display:none!important}.touch{position:absolute;bottom:18px;left:18px;right:18px;display:none;align-items:end;justify-content:space-between;pointer-events:auto}.joy{width:118px;height:118px;border-radius:50%;border:3px solid #ffffffbd;background:#17212b55;position:relative;touch-action:none}.knob{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#fff;border:3px solid #17212b;box-shadow:0 3px #17212b}.jump{width:78px;height:78px;border:3px solid #17212b;border-radius:50%;background:#ffca45;color:#17212b;font-weight:1000;font-size:13px;box-shadow:4px 5px #17212b}.bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#ffffffdf;border:2px solid #17212b;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:800;white-space:nowrap}@media(max-width:700px){.touch{display:flex}.bottom{bottom:145px}.top{top:10px;left:10px;right:10px}.pill{min-width:58px;padding:5px 8px}}
 
 /* MOTO RUSH — direction artistique arcade route ensoleillée */
 .top{top:16px;left:20px;right:20px;gap:14px;align-items:flex-start}
@@ -47,7 +47,7 @@
 /* Les fenêtres de menu et de garage restent au-dessus des contrôles tactiles. */
 .center{z-index:30}.top{z-index:20}.touch{z-index:15}
 </style></head>
-<body><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>RECORD MONDIAL</small><b id="best">—</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div><div class="pill"><small>VITESSE</small><b id="speedHud">—</b></div></div></div>
+<body><canvas id="world3d" aria-label="MOTO RUSH en 3D"></canvas><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>RECORD MONDIAL</small><b id="best">—</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div><div class="pill"><small>VITESSE</small><b id="speedHud">—</b></div></div></div>
 <div id="menu" class="center"><div class="panel"><div class="tag">ACCROCHE TON CASQUE !</div><h1>MOTO<br>RUSH</h1><p>Enfourche ta moto, fonce sur la route et slalome entre les voitures, les cônes et les barrières. Combien de mètres peux-tu parcourir ?</p><button class="cta" id="start">DÉMARRER</button><button class="garage-entry" id="garageOpen">GARAGE · MOTOS & PIÈCES</button><div class="hint">Ordinateur : ← → pour changer de voie · ESPACE pour sauter<br>Mobile : joystick pour tourner · bouton SAUT</div></div></div>
 <div id="over" class="center hidden"><div class="panel"><div class="tag">FIN DE LA COURSE</div><h1>OUPS !</h1><p id="result">Distance : 0 m</p><div id="worldStatus" class="world-status">Classement mondial : prêt</div><div class="garage-actions"><button class="cta" id="again">RECOMMENCER</button><button class="garage-entry" id="garageFromOver">OUVRIR LE GARAGE</button></div></div></div>
 <div id="garage" class="center hidden"><div class="garage-panel"><div class="garage-head"><h2>GARAGE MOTO RUSH</h2><button class="garage-close" id="garageClose">RETOUR</button></div><div class="garage-balance">BANQUE : <span id="garageBalance">0</span> pièces</div><div id="garageBody"></div><div class="garage-note">Les motos et améliorations achetées sont sauvegardées sur cet appareil. Les pièces gagnées en course sont ajoutées à ta banque.</div></div></div>
@@ -169,364 +169,17 @@ function drawBike(x,y,scale,spin=0,paint=['#ff9861','#e75a3f','#9b3030']){
   g.restore();
 }
 function draw(){
-  g.clearRect(0,0,W,H);
-
-  // Ciel de ville légèrement voilé, avec une lumière de fin d'après-midi
-  const sky=g.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#79b8d5');
-  sky.addColorStop(.52,'#c7d7d3');
-  sky.addColorStop(1,'#d7c6a0');
-  g.fillStyle=sky;g.fillRect(0,0,W,H);
-
-  const sunX=W*.82,sunY=H*.13;
-  const halo=g.createRadialGradient(sunX,sunY,4,sunX,sunY,Math.max(W,H)*.22);
-  halo.addColorStop(0,'#fff5d8aa');halo.addColorStop(.5,'#fff0c233');halo.addColorStop(1,'#fff0c200');
-  g.fillStyle=halo;g.fillRect(0,0,W,H);
-
-  // Nuages discrets
-  for(let i=0;i<4;i++){
-    const cw=46+(i%2)*18,ch=11+(i%3)*3;
-    const x=((i*271+frame*.055)%(W+cw*3)+W+cw*3)%(W+cw*3)-cw*2;
-    const y=H*(.12+(i%3)*.065);
-    g.fillStyle='#ffffff65';g.beginPath();
-    g.ellipse(x,y,cw*.7,ch,0,0,Math.PI*2);
-    g.ellipse(x+cw*.42,y-6,cw*.48,ch*.9,0,0,Math.PI*2);
-    g.ellipse(x+cw*.9,y,cw*.6,ch*.75,0,0,Math.PI*2);
-    g.fill();
+  if(window.renderMoto3D){
+    window.renderMoto3D({frame,lane,jump,speed,roadOffset,active,objects:objects.map(o=>({z:o.z,lane:o.lane,type:o.type}))});
   }
-
-  // Silhouette urbaine au loin : immeubles de hauteurs différentes
-  const skylineBase=H*.405;
-  for(let i=0;i<25;i++){
-    const bw=W*(.018+(i%4)*.009);
-    const bh=H*(.055+(i*17%9)*.012);
-    const x=(i/25)*W-bw*.12;
-    const y=skylineBase-bh;
-    g.fillStyle=i%3===0?'#687d7e':'#788b88';
-    g.fillRect(x,y,bw,bh);
-    g.fillStyle='#d9d0b344';
-    for(let wx=0;wx<3;wx++)for(let wy=0;wy<4;wy++){
-      g.fillRect(x+4+wx*(bw-8)/3,y+6+wy*bh/5,Math.max(1,bw*.07),Math.max(1,bh*.035));
-    }
-    g.fillStyle='#53686c';
-    g.fillRect(x-2,y,bw+4,3);
-  }
-
-  // Sol urbain et arrière-plans
-  const ground=g.createLinearGradient(0,H*.39,0,H);
-  ground.addColorStop(0,'#858d78');ground.addColorStop(.55,'#737d6c');ground.addColorStop(1,'#5d6a5e');
-  g.fillStyle=ground;g.fillRect(0,H*.39,W,H*.61);
-
-  // Bandes de terrain et murs bas sur les côtés
-  for(let i=0;i<8;i++){
-    const y=H*(.45+i*.07);
-    g.fillStyle=i%2?'#ffffff08':'#34483b0b';
-    g.fillRect(0,y,W,Math.max(2,H*.012));
-  }
-
-  // Bâtiments de chaque côté, construits en perspective.
-  // Ils grossissent en s'approchant, sans glissement latéral ni rotation.
-  const city=[];
-  for(let i=0;i<12;i++){
-    const z=(i*76-roadOffset+85000)%850;
-    city.push({z,i});
-  }
-  city.sort((a,b)=>b.z-a.z);
-
-  for(const item of city){
-    const {z,i}=item;
-    const p=roadPoint(z);
-    const t=1-z/850;
-    const s=.12+t*.9;
-    for(const side of [-1,1]){
-      const bw=(67+(i%3)*9)*s;
-      const bh=(116+(i%4)*22)*s;
-      const sidewalk=18*(.18+t);
-      const x=p.x+side*(p.half+sidewalk+bw*.5+3*s);
-      const y=p.y;
-
-      // Ombre projetée au pied du bâtiment
-      g.fillStyle='#182a2b35';
-      g.beginPath();
-      g.moveTo(x-bw*.58,y);g.lineTo(x+side*14*s,y-4*s);
-      g.lineTo(x+bw*.66,y);g.closePath();g.fill();
-
-      // Façade latérale sombre pour donner du volume
-      const depth=14*s;
-      g.fillStyle='#3e4c4e';
-      g.beginPath();
-      g.moveTo(x+side*bw*.5,y);
-      g.lineTo(x+side*(bw*.5+depth),y-6*s);
-      g.lineTo(x+side*(bw*.5+depth),y-bh+5*s);
-      g.lineTo(x+side*bw*.5,y-bh);
-      g.closePath();g.fill();
-
-      // Façade principale : béton, brique ou crépi
-      const wallColors=['#a9a69a','#8e9692','#b4a58e','#777f80','#b7b2a1'];
-      g.fillStyle=wallColors[(i+(side===1?2:0))%wallColors.length];
-      g.fillRect(x-bw*.5,y-bh,bw,bh);
-
-      // Ombre sous le toit et bande de corniche
-      g.fillStyle='#3c4849';
-      g.fillRect(x-bw*.5-2*s,y-bh-4*s,bw+4*s,5*s);
-      g.fillStyle='#d2c8ad';
-      g.fillRect(x-bw*.5,y-bh+bh*.12,bw,2*s);
-
-      // Rangées de fenêtres
-      const cols= i%2===0 ? 3 : 2;
-      const rows=Math.max(2,Math.floor(bh/(19*s)));
-      const winW=7.5*s,winH=9*s;
-      for(let row=0;row<rows;row++){
-        for(let col=0;col<cols;col++){
-          const wx=x-bw*.5+(col+.55)*(bw/cols)-winW*.5;
-          const wy=y-bh+13*s+row*18*s;
-          if(wy+winH>y-7*s)continue;
-          g.fillStyle=(i+row+col)%7===0?'#e4bd77':'#334b58';
-          g.fillRect(wx,wy,winW,winH);
-          g.fillStyle='#d7e4df';
-          g.fillRect(wx+1*s,wy+1*s,Math.max(1,winW*.18),winH-2*s);
-          g.strokeStyle='#4f5b5b';g.lineWidth=.8*s;
-          g.strokeRect(wx,wy,winW,winH);
-        }
-      }
-
-      // Balcon ou bandeau sur quelques immeubles
-      if(i%3===0){
-        g.fillStyle='#4d5b5d';
-        for(let row=0;row<Math.min(3,rows);row++){
-          const yy=y-bh+25*s+row*36*s;
-          g.fillRect(x-bw*.5-2*s,yy,bw+4*s,2*s);
-          g.fillRect(x-bw*.5-2*s,yy,2*s,7*s);
-          g.fillRect(x+bw*.5,yy,2*s,7*s);
-        }
-      }
-
-      // Rez-de-chaussée : commerces, portes métalliques et vitrines
-      g.fillStyle='#343f43';
-      g.fillRect(x-bw*.5,y-19*s,bw,19*s);
-      g.fillStyle=i%2===0?'#84aeb1':'#a2b8b2';
-      g.fillRect(x-bw*.5+5*s,y-15*s,bw*.27,11*s);
-      g.fillRect(x+bw*.5-bw*.27-5*s,y-15*s,bw*.27,11*s);
-      g.fillStyle='#d5d0bd';
-      g.fillRect(x-2*s,y-17*s,4*s,17*s);
-      // Auvent et enseigne rectangulaire
-      g.fillStyle=i%2===0?'#a94e3d':'#3d6975';
-      g.fillRect(x-bw*.5+3*s,y-24*s,bw-6*s,5*s);
-      g.fillStyle='#f0e5c7';
-      g.font='bold '+Math.max(4,7*s)+'px Arial';
-      g.textAlign='center';
-      g.fillText(i%2===0?'GARAGE':'MOTO SHOP',x,y-20*s);
-      // Porte de garage à lames horizontales
-      if(i%3===1){
-        g.fillStyle='#566064';
-        g.fillRect(x-bw*.5+3*s,y-12*s,bw*.24,11*s);
-        g.strokeStyle='#a5ada7';g.lineWidth=Math.max(.5,s);
-        for(let q=0;q<4;q++){
-          const yy=y-11*s+q*2.5*s;
-          g.beginPath();g.moveTo(x-bw*.5+4*s,yy);g.lineTo(x-bw*.5+bw*.24+1*s,yy);g.stroke();
-        }
-      }
-    }
-  }
-
-  // Points de fuite et chaussée
-  const top=roadPoint(850),bottom=roadPoint(0);
-
-  // Trottoirs de béton, un de chaque côté
-  g.fillStyle='#9c9b8e';
-  g.beginPath();
-  g.moveTo(top.x-top.half,top.y);
-  g.lineTo(top.x-top.half-3,top.y);
-  g.lineTo(bottom.x-bottom.half-20,bottom.y);
-  g.lineTo(bottom.x-bottom.half,bottom.y);
-  g.closePath();g.fill();
-  g.beginPath();
-  g.moveTo(top.x+top.half,top.y);
-  g.lineTo(top.x+top.half+3,top.y);
-  g.lineTo(bottom.x+bottom.half+20,bottom.y);
-  g.lineTo(bottom.x+bottom.half,bottom.y);
-  g.closePath();g.fill();
-
-  // Bordures en béton avec petits segments
-  g.strokeStyle='#d2cbb8';g.lineWidth=3;
-  g.beginPath();
-  g.moveTo(top.x-top.half-3,top.y);g.lineTo(bottom.x-bottom.half-20,bottom.y);
-  g.moveTo(top.x+top.half+3,top.y);g.lineTo(bottom.x+bottom.half+20,bottom.y);
-  g.stroke();
-
-  // Asphalte urbain : nuances, usure et légères traces de pneus
-  const asphalt=g.createLinearGradient(0,top.y,0,bottom.y);
-  asphalt.addColorStop(0,'#555d60');
-  asphalt.addColorStop(.45,'#454e52');
-  asphalt.addColorStop(1,'#343d42');
-  g.fillStyle=asphalt;
-  g.beginPath();
-  g.moveTo(top.x-top.half,top.y);g.lineTo(top.x+top.half,top.y);
-  g.lineTo(bottom.x+bottom.half,bottom.y);g.lineTo(bottom.x-bottom.half,bottom.y);
-  g.closePath();g.fill();
-
-  // Deux traces de pneus très légères pour casser l'aspect uni
-  g.save();
-  g.globalAlpha=.12;
-  for(const k of [-.48,.48]){
-    g.strokeStyle='#151d21';g.lineWidth=5;
-    g.beginPath();
-    g.moveTo(top.x+k*top.half,top.y);
-    g.lineTo(bottom.x+k*bottom.half,bottom.y);
-    g.stroke();
-  }
-  g.restore();
-
-  // Grain discret sur le bitume
-  g.save();g.globalAlpha=.10;
-  for(let i=0;i<60;i++){
-    const z=(i*31+roadOffset*1.3)%850;
-    const p=roadPoint(z);
-    const x=p.x+Math.sin(i*17.3)*p.half*.82;
-    g.fillStyle=i%2?'#dce0d4':'#17262a';
-    g.fillRect(x,p.y,Math.max(.7,p.half*.006),Math.max(1,(1-z/900)*2));
-  }
-  g.restore();
-
-  // Lignes extérieures continues
-  g.strokeStyle='#e8e5d9';g.lineWidth=3.1;
-  g.beginPath();
-  g.moveTo(top.x-top.half+2,top.y);g.lineTo(bottom.x-bottom.half+2,bottom.y);
-  g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);
-  g.stroke();
-
-  // Traits de voie calculés entre deux points de profondeur.
-  // La longueur suit la perspective et les lignes ne se tordent plus.
-  const dashCycle=145,dashPhase=roadOffset%dashCycle;
-  g.lineCap='butt';
-  for(let base=-dashCycle;base<850;base+=dashCycle){
-    const nearZ=base-dashPhase,farZ=nearZ+54;
-    if(farZ<0||nearZ>850)continue;
-    const near=roadPoint(nearZ),far=roadPoint(farZ);
-    const depth=Math.max(0,Math.min(1,1-farZ/850));
-    for(const k of [-1/3,1/3]){
-      g.strokeStyle='#eeeae1';g.lineWidth=Math.max(.65,3.2*depth);
-      g.beginPath();
-      g.moveTo(far.x+k*far.half,far.y);
-      g.lineTo(near.x+k*near.half,near.y);
-      g.stroke();
-    }
-  }
-
-  // Lampadaires droits, panneaux et barrières de sécurité
-  for(let z=90;z<850;z+=205){
-    const zz=(z-roadOffset+850)%850;
-    const p=roadPoint(zz);
-    const t=1-zz/850,s=.12+t*.7;
-    for(const side of [-1,1]){
-      const x=p.x+side*(p.half+8*s);
-      const y=p.y;
-      // Mât rectiligne et bras horizontal
-      g.strokeStyle='#303c40';g.lineWidth=Math.max(1,3*s);
-      g.beginPath();g.moveTo(x,y);g.lineTo(x,y-78*s);g.lineTo(x+side*18*s,y-78*s);g.stroke();
-      g.fillStyle='#f3e7c5';g.fillRect(x+side*12*s,y-81*s,9*s,4*s);
-      g.fillStyle='#4b5656';g.fillRect(x-3*s,y-3*s,6*s,3*s);
-
-      // Panneau de rue rectangulaire sur certains poteaux
-      if(z%410<210){
-        const sx=x-side*10*s,sy=y-49*s;
-        g.fillStyle='#304d55';g.fillRect(sx-13*s,sy-7*s,26*s,12*s);
-        g.fillStyle='#f0e8d1';g.font='bold '+Math.max(4,6*s)+'px Arial';
-        g.textAlign='center';g.fillText(side===-1?'CENTRE':'SORTIE',sx,sy+1*s);
-      }
-
-      // Barrière métallique en segments, sans formes rondes
-      const railY=y-10*s;
-      g.fillStyle='#4a5656';
-      g.fillRect(x+side*4*s,railY,side*27*s,3*s);
-      g.fillRect(x+side*4*s,railY-8*s,side*27*s,2*s);
-      g.fillRect(x+side*25*s,railY-13*s,2*s,16*s);
-    }
-  }
-
-  // Véhicules, caisses, barrières et pièces
-  // Objets : dessin plus riche avec ombres, volumes et détails
-  for(const o of objects){
-    const p=roadPoint(o.z),x=p.x+o.lane*p.half/3,s=.2+(1-o.z/850)*.88;
-    const baseY=p.y;
-
-    if(o.type==='coin'){
-      g.save();g.translate(x,baseY-22*s);
-      g.fillStyle='#243b3d44';g.beginPath();g.ellipse(2*s,17*s,11*s,3*s,0,0,Math.PI*2);g.fill();
-      g.fillStyle='#b87522';g.beginPath();g.ellipse(0,0,11*s,14*s,0,0,Math.PI*2);g.fill();
-      g.fillStyle='#ffd34d';g.beginPath();g.ellipse(-1*s,-1*s,8*s,11*s,0,0,Math.PI*2);g.fill();
-      g.strokeStyle='#fff0a5';g.lineWidth=2*s;g.beginPath();g.ellipse(-1*s,-1*s,4*s,7*s,0,0,Math.PI*2);g.stroke();
-      g.restore();
-    }else if(o.type==='cone'){
-      g.fillStyle='#28363855';g.beginPath();g.ellipse(x,baseY,21*s,5*s,0,0,Math.PI*2);g.fill();
-      g.fillStyle='#e86b35';g.beginPath();g.moveTo(x,baseY-43*s);g.lineTo(x-17*s,baseY-2*s);g.quadraticCurveTo(x,baseY-7*s,x+17*s,baseY-2*s);g.closePath();g.fill();
-      g.fillStyle='#fff0d4';g.beginPath();g.moveTo(x-10*s,baseY-19*s);g.lineTo(x+10*s,baseY-19*s);g.lineTo(x+13*s,baseY-12*s);g.lineTo(x-13*s,baseY-12*s);g.closePath();g.fill();
-      rounded(x-22*s,baseY-5*s,44*s,6*s,2*s,'#bd512e');
-      g.fillStyle='#ffb06c';g.beginPath();g.arc(x-3*s,baseY-34*s,3*s,0,Math.PI*2);g.fill();
-    }else if(o.type==='wood'){
-      g.fillStyle='#28363855';g.beginPath();g.ellipse(x,baseY,34*s,6*s,0,0,Math.PI*2);g.fill();
-      rounded(x-31*s,baseY-45*s,62*s,43*s,4*s,'#85502f');
-      for(let q=0;q<4;q++){
-        const yy=baseY-43*s+q*10*s;
-        g.fillStyle=q%2?'#bd854f':'#c7955c';
-        g.fillRect(x-27*s,yy,54*s,8*s);
-        g.strokeStyle='#70472e';g.lineWidth=1.5*s;
-        g.strokeRect(x-27*s,yy,54*s,8*s);
-        g.fillStyle='#e4b77a';g.fillRect(x-24*s,yy+1*s,42*s,1.5*s);
-      }
-      g.fillStyle='#6a452d';g.fillRect(x-4*s,baseY-44*s,8*s,42*s);
-      g.fillStyle='#e0b174';g.fillRect(x-2*s,baseY-42*s,2*s,38*s);
-    }else if(o.type==='barrier'){
-      g.fillStyle='#28363855';g.beginPath();g.ellipse(x,baseY,34*s,6*s,0,0,Math.PI*2);g.fill();
-      rounded(x-31*s,baseY-39*s,62*s,32*s,4*s,'#eee4c9');
-      g.save();g.beginPath();g.roundRect(x-31*s,baseY-39*s,62*s,32*s,4*s);g.clip();
-      g.fillStyle='#d7543e';
-      for(let k=-2;k<5;k++){
-        g.beginPath();g.moveTo(x+(-34+k*20)*s,baseY-39*s);
-        g.lineTo(x+(-22+k*20)*s,baseY-39*s);
-        g.lineTo(x+(-42+k*20)*s,baseY-7*s);
-        g.lineTo(x+(-54+k*20)*s,baseY-7*s);g.closePath();g.fill();
-      }
-      g.restore();
-      g.fillStyle='#384b4d';g.fillRect(x-24*s,baseY-7*s,8*s,10*s);g.fillRect(x+16*s,baseY-7*s,8*s,10*s);
-    }else{
-      const body=o.type==='oncoming'?'#d75c49':'#3984a0';
-      g.fillStyle='#24394355';g.beginPath();g.ellipse(x,baseY,35*s,7*s,0,0,Math.PI*2);g.fill();
-      rounded(x-30*s,baseY-52*s,60*s,49*s,8*s,body);
-      if(o.type==='oncoming'){
-        rounded(x-20*s,baseY-44*s,40*s,19*s,6*s,'#b9dce0');
-        g.strokeStyle='#ffffffaa';g.lineWidth=1.5*s;g.beginPath();g.moveTo(x,baseY-42*s);g.lineTo(x,baseY-26*s);g.stroke();
-        g.fillStyle='#fff0ad';g.fillRect(x-24*s,baseY-15*s,13*s,7*s);g.fillRect(x+11*s,baseY-15*s,13*s,7*s);
-        g.fillStyle='#202e34';g.fillRect(x-15*s,baseY-8*s,30*s,5*s);
-        g.fillStyle='#151f25';g.fillRect(x-23*s,baseY-3*s,12*s,7*s);g.fillRect(x+11*s,baseY-3*s,12*s,7*s);
-      }else{
-        rounded(x-19*s,baseY-44*s,38*s,18*s,5*s,'#344b55');
-        g.fillStyle='#9fb9be';g.fillRect(x-15*s,baseY-41*s,30*s,11*s);
-        g.fillStyle='#26373e';g.fillRect(x-25*s,baseY-22*s,50*s,7*s);
-        g.fillStyle='#f04e42';g.beginPath();g.roundRect(x-25*s,baseY-18*s,10*s,8*s,2*s);g.roundRect(x+15*s,baseY-18*s,10*s,8*s,2*s);g.fill();
-        g.fillStyle='#f7e6be';g.fillRect(x-8*s,baseY-16*s,16*s,6*s);
-        g.fillStyle='#35464b';g.fillRect(x-7*s,baseY-15*s,14*s,4*s);
-        g.fillStyle='#151f25';g.fillRect(x-23*s,baseY-3*s,12*s,7*s);g.fillRect(x+11*s,baseY-3*s,12*s,7*s);
-      }
-    }
-  }
-
-  // Moto et pilote : caméra fixe, moto droite
-  const bikeRoad=roadPoint(120);
-  const bx=bikeRoad.x+lane*bikeRoad.half/3;
-  const by=H*.84-jump;
-  g.fillStyle='#172c3c55';
-  g.beginPath();g.ellipse(bx,H*.855,31+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();
-  drawBike(bx,by,Math.max(.8,Math.min(1.28,W/560)),frame,currentBike().colors);
 }
-//
 function tick(now){
   // Normalise les mouvements sur 60 images/s : même difficulté sur 60, 120 ou 144 Hz.
   const dt=lastTickTime?Math.min(2.5,Math.max(.25,(now-lastTickTime)/16.6667)):1;
   lastTickTime=now;
   if(active){
     frame+=dt;
-    dist+=speed*.075*dt;
+    dist+=speed*.095*dt;
     const reward=Math.floor(dist/25);
     if(reward>earned){
       bank+=reward-earned;earned=reward;
@@ -534,7 +187,7 @@ function tick(now){
       $('bank').textContent=bank;
     }
     speed=Math.min(12,(6+dist*.003)*currentBike().speed*(1+parts.engine*.018));
-    roadOffset=(roadOffset+speed*.34*dt)%850;
+    roadOffset=(roadOffset+speed*.48*dt)%850;
     lane+=(target-lane)*Math.min(1,Math.min(.48,.25+parts.tires*.035)*dt);
     $('speedHud').textContent=Math.round(115+speed*8)+' km/h';
     if(jump>0||jv>0){
@@ -552,7 +205,7 @@ function tick(now){
     }
     for(let i=objects.length-1;i>=0;i--){
       const o=objects[i];
-      o.z-=speed*.34*dt;
+      o.z-=speed*.48*dt;
       // Le joueur se trouve à z=120 : collision et ramassage alignés sur la moto.
       if(o.z<145&&o.z>95&&Math.abs(o.lane-lane)<.55){
         if(o.type==='coin'){coins++;objects.splice(i,1);continue}
@@ -589,4 +242,4 @@ const joy=$('joy'),knob=$('knob');let dragging=false,lastDir=0;function joyMove(
 joy.onpointerdown=e=>{dragging=true;lastDir=0;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(dragging)joyMove(e)};function joyEnd(){dragging=false;lastDir=0;knob.style.transform='translate(0,0)'}joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
 let sx=0;canvas.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(!active)return;let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)move(dx>0?1:-1)},{passive:true});requestAnimationFrame(tick);loadWorldBest();
 })();
-</script></body></html>
+</script><script type="module" src="./moto-3d.js"></script></body></html>
