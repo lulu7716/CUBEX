@@ -50,7 +50,7 @@ function roadPoint(z){
   const t=Math.max(0,Math.min(1,1-z/850));
   // Perspective stable : axe droit, horizon fixe et route large.
   const y=H*.36+Math.pow(t,1.42)*H*.59;
-  const half=W*(.035+t*.37);
+  const half=W*(.035+t*.33);
   return {y,half,x:W/2};
 }
 function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
@@ -206,7 +206,9 @@ function draw(){
 
       // Ombre projetée au pied du bâtiment
       g.fillStyle='#182a2b35';
-      g.beginPath();g.ellipse(x+side*7*s,y-1*s,bw*.65,5*s,0,0,Math.PI*2);g.fill();
+      g.beginPath();
+      g.moveTo(x-bw*.58,y);g.lineTo(x+side*14*s,y-4*s);
+      g.lineTo(x+bw*.66,y);g.closePath();g.fill();
 
       // Façade latérale sombre pour donner du volume
       const depth=14*s;
@@ -258,14 +260,31 @@ function draw(){
         }
       }
 
-      // Rez-de-chaussée avec vitrines
-      g.fillStyle='#465256';
-      g.fillRect(x-bw*.5,y-17*s,bw,17*s);
-      g.fillStyle='#91b6b8';
-      g.fillRect(x-bw*.5+5*s,y-13*s,bw*.28,9*s);
-      g.fillRect(x+bw*.5-bw*.28-5*s,y-13*s,bw*.28,9*s);
-      g.fillStyle='#dfd0ac';
-      g.fillRect(x-2*s,y-15*s,4*s,15*s);
+      // Rez-de-chaussée : commerces, portes métalliques et vitrines
+      g.fillStyle='#343f43';
+      g.fillRect(x-bw*.5,y-19*s,bw,19*s);
+      g.fillStyle=i%2===0?'#84aeb1':'#a2b8b2';
+      g.fillRect(x-bw*.5+5*s,y-15*s,bw*.27,11*s);
+      g.fillRect(x+bw*.5-bw*.27-5*s,y-15*s,bw*.27,11*s);
+      g.fillStyle='#d5d0bd';
+      g.fillRect(x-2*s,y-17*s,4*s,17*s);
+      // Auvent et enseigne rectangulaire
+      g.fillStyle=i%2===0?'#a94e3d':'#3d6975';
+      g.fillRect(x-bw*.5+3*s,y-24*s,bw-6*s,5*s);
+      g.fillStyle='#f0e5c7';
+      g.font='bold '+Math.max(4,7*s)+'px Arial';
+      g.textAlign='center';
+      g.fillText(i%2===0?'GARAGE':'MOTO SHOP',x,y-20*s);
+      // Porte de garage à lames horizontales
+      if(i%3===1){
+        g.fillStyle='#566064';
+        g.fillRect(x-bw*.5+3*s,y-12*s,bw*.24,11*s);
+        g.strokeStyle='#a5ada7';g.lineWidth=Math.max(.5,s);
+        for(let q=0;q<4;q++){
+          const yy=y-11*s+q*2.5*s;
+          g.beginPath();g.moveTo(x-bw*.5+4*s,yy);g.lineTo(x-bw*.5+bw*.24+1*s,yy);g.stroke();
+        }
+      }
     }
   }
 
@@ -335,16 +354,15 @@ function draw(){
   g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);
   g.stroke();
 
-  // Marquages blancs plus longs et plus espacés.
-  // Leur défilement est ralenti dans la boucle de jeu.
-  for(let z=0;z<850;z+=140){
+  // Marquages blancs de route urbaine : traits réguliers, plus longs et lents.
+  for(let z=0;z<850;z+=158){
     const zz=(z-roadOffset+850)%850;
     const p=roadPoint(zz);
     const t=1-zz/850;
-    const len=Math.max(2,37*t);
+    const len=Math.max(2,43*t);
     for(const k of [-1/3,1/3]){
-      g.strokeStyle='#f0eee4';
-      g.lineWidth=Math.max(.7,3.2*t);
+      g.strokeStyle='#eeeae0';
+      g.lineWidth=Math.max(.7,3.1*t);
       g.beginPath();
       g.moveTo(p.x+k*p.half,p.y);
       g.lineTo(p.x+k*p.half,p.y+len);
@@ -352,7 +370,7 @@ function draw(){
     }
   }
 
-  // Lampadaires sobres au bord des trottoirs
+  // Lampadaires droits, panneaux et barrières de sécurité
   for(let z=90;z<850;z+=205){
     const zz=(z-roadOffset+850)%850;
     const p=roadPoint(zz);
@@ -360,9 +378,26 @@ function draw(){
     for(const side of [-1,1]){
       const x=p.x+side*(p.half+8*s);
       const y=p.y;
-      g.strokeStyle='#344145';g.lineWidth=Math.max(1,3*s);
-      g.beginPath();g.moveTo(x,y);g.lineTo(x,y-78*s);g.lineTo(x+side*17*s,y-83*s);g.stroke();
-      g.fillStyle='#fff0c4';g.beginPath();g.ellipse(x+side*17*s,y-81*s,5*s,2.5*s,0,0,Math.PI*2);g.fill();
+      // Mât rectiligne et bras horizontal
+      g.strokeStyle='#303c40';g.lineWidth=Math.max(1,3*s);
+      g.beginPath();g.moveTo(x,y);g.lineTo(x,y-78*s);g.lineTo(x+side*18*s,y-78*s);g.stroke();
+      g.fillStyle='#f3e7c5';g.fillRect(x+side*12*s,y-81*s,9*s,4*s);
+      g.fillStyle='#4b5656';g.fillRect(x-3*s,y-3*s,6*s,3*s);
+
+      // Panneau de rue rectangulaire sur certains poteaux
+      if(z%410<210){
+        const sx=x-side*10*s,sy=y-49*s;
+        g.fillStyle='#304d55';g.fillRect(sx-13*s,sy-7*s,26*s,12*s);
+        g.fillStyle='#f0e8d1';g.font='bold '+Math.max(4,6*s)+'px Arial';
+        g.textAlign='center';g.fillText(side===-1?'CENTRE':'SORTIE',sx,sy+1*s);
+      }
+
+      // Barrière métallique en segments, sans formes rondes
+      const railY=y-10*s;
+      g.fillStyle='#4a5656';
+      g.fillRect(x+side*4*s,railY,side*27*s,3*s);
+      g.fillRect(x+side*4*s,railY-8*s,side*27*s,2*s);
+      g.fillRect(x+side*25*s,railY-13*s,2*s,16*s);
     }
   }
 
@@ -436,11 +471,11 @@ function draw(){
   const by=H*.84-jump;
   g.fillStyle='#172c3c55';
   g.beginPath();g.ellipse(bx,H*.855,31+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();
-  drawBike(bx,by,Math.max(.7,Math.min(1.15,W/600)));
+  drawBike(bx,by,Math.max(.8,Math.min(1.28,W/560)));
 }
 //
-function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*.78)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(42,66)*(6/speed)}
-for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*1.08;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
+function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*.30)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(48,72)*(6/speed)}
+for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*.62;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
 $('dist').textContent=Math.floor(dist);$('coins').textContent=coins}
 draw();requestAnimationFrame(tick)}
 function finish(){active=false;let n=Math.floor(dist);if(n>best){best=n;localStorage.setItem('motoRushBest',best)}$('result').textContent='Tu as parcouru '+n+' mètres, ramassé '+coins+' pièces et gagné '+Math.floor(n/25)+' pièces de distance. Ton record personnel : '+best+' m.';$('worldStatus').textContent='Envoi du score au classement mondial…';$('over').classList.remove('hidden');if(n>0)submitWorldScore(n).then(data=>{$('worldStatus').textContent=data?'Score envoyé ! Record mondial : '+worldBest.toLocaleString('fr-FR')+' m.':'Classement mondial indisponible pour le moment.'})}
