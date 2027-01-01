@@ -48,14 +48,14 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 function start(){active=true;frame=0;dist=0;coins=0;earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
 function roadPoint(z){
   const t=Math.max(0,Math.min(1,1-z/850));
-  // Horizon plus bas et perspective moins agressive : la route paraît plate,
-  // large et proche d'une vraie route de campagne, pas d'une piste d'aéroport.
-  const y=H*.405+Math.pow(t,1.42)*H*.64;
-  const half=W*(.20+t*.20);
+  // Une vraie ligne de fuite : route étroite au loin, large au premier plan.
+  // Le centre reste fixe : aucun virage ni rotation de caméra.
+  const y=H*.355+Math.pow(t,1.42)*H*.60;
+  const half=W*(.028+t*.415);
   return {y,half,x:W/2};
 }
 function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function drawBike(x,y,scale){g.save();g.translate(x,y);g.scale(scale,scale);g.rotate((target-lane)*.13);
+function drawBike(x,y,scale){g.save();g.translate(x,y);g.scale(scale,scale);
 // Pneus et arrière de la moto
 g.fillStyle='#101c27';g.beginPath();g.ellipse(0,22,14,25,0,0,Math.PI*2);g.fill();
 g.fillStyle='#77858a';g.beginPath();g.ellipse(0,22,5,17,0,0,Math.PI*2);g.fill();
@@ -83,91 +83,117 @@ g.fillStyle='#fff9e6aa';for(let i=0;i<5;i++){let x=((i*247-frame*.18)%(W+180)+W+
 // Montagnes au loin
 g.fillStyle='#a3bfad';g.beginPath();g.moveTo(0,H*.34);for(let x=0;x<=W;x+=28)g.lineTo(x,H*.29+Math.sin(x*.009)*22+Math.sin(x*.023)*9);g.lineTo(W,H*.57);g.lineTo(0,H*.57);g.fill();
 g.fillStyle='#7fa77d';g.beginPath();g.moveTo(0,H*.39);for(let x=0;x<=W;x+=32)g.lineTo(x,H*.34+Math.sin(x*.014+1)*25);g.lineTo(W,H);g.lineTo(0,H);g.fill();
-// Décor de campagne : arbres de tailles et de silhouettes variées
-for(let i=0;i<30;i++){
-  const z=(i*79+frame*1.05)%850,p=roadPoint(z),s=.17+(1-z/850)*.72;
+// Paysage de campagne qui défile droit vers le joueur.
+// Les objets ne bougent jamais de gauche à droite : pas d'effet de virage.
+for(let i=0;i<20;i++){
+  const z=(i*49-frame*1.35+85000)%850;
+  const p=roadPoint(z);
+  const t=1-z/850;
+  const s=.13+t*.88;
+
   for(const side of [-1,1]){
-    const x=p.x+side*(p.half+25*s),y=p.y;
-    g.fillStyle='#234d3b33';g.beginPath();g.ellipse(x,y-2*s,20*s,5*s,0,0,Math.PI*2);g.fill();
-    g.fillStyle='#76563b';g.fillRect(x-3*s,y-29*s,6*s,29*s);
-    if(i%4===0){
-      g.fillStyle=i%8?'#347451':'#2e684a';
-      g.beginPath();g.moveTo(x,y-76*s);g.lineTo(x-21*s,y-40*s);g.lineTo(x-12*s,y-40*s);g.lineTo(x-27*s,y-17*s);g.lineTo(x+27*s,y-17*s);g.lineTo(x+12*s,y-40*s);g.lineTo(x+21*s,y-40*s);g.closePath();g.fill();
-      g.fillStyle='#78ad70';g.beginPath();g.moveTo(x,y-68*s);g.lineTo(x-10*s,y-48*s);g.lineTo(x+8*s,y-48*s);g.closePath();g.fill();
+    const x=p.x+side*(p.half+24+42*s);
+    const y=p.y;
+    if(x < -150 || x > W+150) continue;
+
+    // Maisons colorées espacées le long de la route
+    if(i%6===0){
+      const bw=52*s,bh=43*s;
+      g.fillStyle='#594d43';
+      g.fillRect(x-bw*.5,y-bh*.72,bw,bh*.72);
+      g.fillStyle=i%12===0?'#d98658':'#f0cb83';
+      g.fillRect(x-bw*.5+2*s,y-bh*.72+2*s,bw-4*s,bh*.72-2*s);
+      g.fillStyle='#a94f3d';
+      g.beginPath();
+      g.moveTo(x-bw*.62,y-bh*.68);
+      g.lineTo(x,y-bh*1.28);
+      g.lineTo(x+bw*.62,y-bh*.68);
+      g.closePath();g.fill();
+      g.fillStyle='#d9f0e9';
+      g.fillRect(x-13*s,y-30*s,10*s,10*s);
+      g.fillRect(x+4*s,y-30*s,10*s,10*s);
+      g.fillStyle='#74523c';
+      g.fillRect(x-5*s,y-18*s,10*s,18*s);
     }else{
-      g.fillStyle=i%2?'#347b52':'#4a8d59';
-      g.beginPath();g.arc(x,y-43*s,19*s,0,Math.PI*2);g.arc(x-12*s,y-31*s,13*s,0,Math.PI*2);g.arc(x+13*s,y-31*s,14*s,0,Math.PI*2);g.fill();
-      g.fillStyle='#82b873';g.beginPath();g.arc(x-6*s,y-49*s,7*s,0,Math.PI*2);g.fill();
+      // Tronc droit et feuillage en plusieurs volumes
+      g.fillStyle='#76543a';
+      g.fillRect(x-3*s,y-34*s,6*s,34*s);
+      g.fillStyle=i%3===0?'#2d714b':(i%3===1?'#398354':'#4a925b');
+      g.beginPath();
+      g.arc(x,y-48*s,20*s,0,Math.PI*2);
+      g.arc(x-13*s,y-36*s,14*s,0,Math.PI*2);
+      g.arc(x+14*s,y-36*s,15*s,0,Math.PI*2);
+      g.fill();
+      g.fillStyle='#78b875';
+      g.beginPath();g.arc(x-7*s,y-55*s,7*s,0,Math.PI*2);g.fill();
+      // Petits buissons au pied des arbres
+      g.fillStyle='#2e7048';
+      g.beginPath();g.arc(x+side*13*s,y-5*s,9*s,0,Math.PI*2);g.arc(x+side*23*s,y-4*s,7*s,0,Math.PI*2);g.fill();
     }
   }
 }
-// Route droite à trois voies, avec accotements et détails routiers
+// Chaussée parfaitement droite, avec des bords simples et réguliers
 const top=roadPoint(850),bottom=roadPoint(0);
 
-// Accotements sable/gravier, visibles de chaque côté de la chaussée
-g.fillStyle='#c7b98f';
+// Herbe et terre sur les accotements
+g.fillStyle='#7fa95c';
+g.fillRect(0,top.y,W,H-top.y);
+g.fillStyle='#c9b57d';
 g.beginPath();
-g.moveTo(top.x-top.half-10,top.y);g.lineTo(top.x-top.half+1,top.y);
-g.lineTo(bottom.x-bottom.half+1,bottom.y);g.lineTo(bottom.x-bottom.half-25,bottom.y);g.closePath();g.fill();
+g.moveTo(top.x-top.half-9,top.y);g.lineTo(top.x-top.half,top.y);
+g.lineTo(bottom.x-bottom.half,bottom.y);g.lineTo(bottom.x-bottom.half-24,bottom.y);g.closePath();g.fill();
 g.beginPath();
-g.moveTo(top.x+top.half-1,top.y);g.lineTo(top.x+top.half+10,top.y);
-g.lineTo(bottom.x+bottom.half+25,bottom.y);g.lineTo(bottom.x+bottom.half-1,bottom.y);g.closePath();g.fill();
+g.moveTo(top.x+top.half,top.y);g.lineTo(top.x+top.half+9,top.y);
+g.lineTo(bottom.x+bottom.half+24,bottom.y);g.lineTo(bottom.x+bottom.half,bottom.y);g.closePath();g.fill();
 
-// Asphalte plus nuancé, avec une texture douce
+// Asphalte avec une couleur homogène, sans effet de pente ni de torsion
 const asphalt=g.createLinearGradient(0,top.y,0,bottom.y);
-asphalt.addColorStop(0,'#626b6c');asphalt.addColorStop(.55,'#535d60');asphalt.addColorStop(1,'#424d52');
+asphalt.addColorStop(0,'#626b6c');
+asphalt.addColorStop(1,'#4b5559');
 g.fillStyle=asphalt;
 g.beginPath();
 g.moveTo(top.x-top.half,top.y);g.lineTo(top.x+top.half,top.y);
 g.lineTo(bottom.x+bottom.half,bottom.y);g.lineTo(bottom.x-bottom.half,bottom.y);
 g.closePath();g.fill();
 
-// Quelques zones de lumière très discrètes sur le bitume
-g.fillStyle='#ffffff0a';
-for(let i=0;i<34;i++){
-  const z=(i*41+frame*1.7)%820,p=roadPoint(z);
-  const x=p.x+Math.sin(i*12.3)*p.half*.72;
-  g.fillRect(x,p.y,Math.max(1,p.half*.012),Math.max(1,2*(1-z/900)));
-}
-
-// Lignes de rive continues
-g.strokeStyle='#f6f0dc';g.lineWidth=3.5;g.beginPath();
+// Lignes extérieures droites
+g.strokeStyle='#f5efdc';g.lineWidth=3;
+g.beginPath();
 g.moveTo(top.x-top.half+2,top.y);g.lineTo(bottom.x-bottom.half+2,bottom.y);
-g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);g.stroke();
+g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);
+g.stroke();
 
-// Pointillés fins entre les trois voies
-for(let z=0;z<850;z+=92){
-  const zz=(z+roadOffset)%850,p=roadPoint(zz),len=Math.max(3,25*(1-zz/900));
+// Deux séparations de voies, sans courbe et sans oscillation horizontale
+for(let z=0;z<850;z+=88){
+  const zz=(z-roadOffset+850)%850;
+  const p=roadPoint(zz);
+  const len=Math.max(3,24*(1-zz/900));
   for(const k of [-1/3,1/3]){
-    g.strokeStyle='#f4ecd5';g.lineWidth=Math.max(1,3.2*(1-zz/900));
-    g.beginPath();g.moveTo(p.x+k*p.half,p.y);g.lineTo(p.x+k*p.half,p.y+len);g.stroke();
+    g.strokeStyle='#eee8d5';
+    g.lineWidth=Math.max(.8,2.8*(1-zz/900));
+    g.beginPath();
+    g.moveTo(p.x+k*p.half,p.y);
+    g.lineTo(p.x+k*p.half,p.y+len);
+    g.stroke();
   }
 }
 
-// Balises routières basses : elles renforcent l'impression de vitesse et la profondeur
-for(let z=22;z<850;z+=94){
-  const zz=(z+roadOffset*1.05)%850,p=roadPoint(zz),s=.18+(1-zz/850)*.68;
+// Petites marques d'accotement qui défilent vers le bas, sans bouger latéralement
+for(let z=20;z<850;z+=105){
+  const zz=(z-roadOffset+850)%850;
+  const p=roadPoint(zz);
+  const s=.12+(1-zz/850)*.55;
   for(const side of [-1,1]){
-    const x=p.x+side*(p.half+8*s),y=p.y;
-    g.fillStyle='#273b40';g.fillRect(x-2*s,y-22*s,4*s,22*s);
-    g.fillStyle='#f3e5b7';g.fillRect(x-2*s,y-18*s,4*s,5*s);
-  }
-}
-
-// Petites touches de végétation sur les bords, sans encombrer la route
-for(let z=45;z<850;z+=57){
-  const zz=(z+roadOffset*.8)%850,p=roadPoint(zz),s=.18+(1-zz/850)*.5;
-  for(const side of [-1,1]){
-    const x=p.x+side*(p.half+20*s),y=p.y;
-    g.fillStyle='#d4c96f';g.beginPath();g.arc(x,y-3*s,2.4*s,0,Math.PI*2);g.fill();
-    g.fillStyle='#6d9d59';g.fillRect(x-.7*s,y-7*s,1.4*s,5*s);
+    const x=p.x+side*(p.half+7*s);
+    g.fillStyle='#e8dfc7';
+    g.fillRect(x-1.5*s,p.y-12*s,3*s,12*s);
   }
 }
 // Objets et véhicules
 for(let o of objects){let p=roadPoint(o.z),x=p.x+o.lane*p.half/3,s=.2+(1-o.z/850)*.88;if(o.type==='coin'){g.save();g.translate(x,p.y-22*s);g.rotate(Math.sin(frame*.08+o.z)*.2);g.fillStyle='#ffcf42';g.strokeStyle='#9f681e';g.lineWidth=3*s;g.beginPath();g.ellipse(0,0,10*s,13*s,0,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#fff2ae';g.fillRect(-2*s,-8*s,4*s,12*s);g.restore()}else if(o.type==='cone'){g.fillStyle='#f07836';g.beginPath();g.moveTo(x,p.y-39*s);g.lineTo(x-20*s,p.y);g.lineTo(x+20*s,p.y);g.closePath();g.fill();g.fillStyle='#fff1d4';g.fillRect(x-13*s,p.y-14*s,26*s,5*s);g.fillStyle='#c9502e';g.fillRect(x-23*s,p.y-3*s,46*s,5*s)}else if(o.type==='wood'){rounded(x-30*s,p.y-44*s,60*s,43*s,5*s,'#a96d3d');g.strokeStyle='#67452d';g.lineWidth=3*s;g.strokeRect(x-30*s,p.y-44*s,60*s,43*s);for(let q=1;q<4;q++){g.beginPath();g.moveTo(x-27*s,p.y-44*s+q*10*s);g.lineTo(x+27*s,p.y-44*s+q*10*s);g.stroke()}g.strokeStyle='#e2b37c';g.lineWidth=2*s;g.beginPath();g.moveTo(x-23*s,p.y-39*s);g.lineTo(x+23*s,p.y-6*s);g.stroke()}else if(o.type==='barrier'){rounded(x-30*s,p.y-38*s,60*s,34*s,5*s,'#f2dfb6');g.strokeStyle='#df613c';g.lineWidth=8*s;g.beginPath();g.moveTo(x-26*s,p.y-7*s);g.lineTo(x+25*s,p.y-35*s);g.moveTo(x-9*s,p.y-5*s);g.lineTo(x+28*s,p.y-25*s);g.stroke();g.fillStyle='#263c47';g.fillRect(x-23*s,p.y-4*s,7*s,10*s);g.fillRect(x+16*s,p.y-4*s,7*s,10*s)}else{
 // Voiture vue de face, avec pare-brise, roues et phares
 let body=o.type==='oncoming'?'#d85c47':'#367f9c';rounded(x-29*s,p.y-50*s,58*s,49*s,10*s,body);rounded(x-19*s,p.y-42*s,38*s,19*s,6*s,'#bfe1e6');g.fillStyle='#d9edf0';g.fillRect(x-14*s,p.y-38*s,28*s,2*s);g.fillStyle='#182a35';g.fillRect(x-32*s,p.y-28*s,6*s,17*s);g.fillRect(x+26*s,p.y-28*s,6*s,17*s);rounded(x-22*s,p.y-12*s,12*s,7*s,3,'#ffebae');rounded(x+10*s,p.y-12*s,12*s,7*s,3,'#ffebae');g.fillStyle='#152630';g.fillRect(x-23*s,p.y-3*s,12*s,8*s);g.fillRect(x+11*s,p.y-3*s,12*s,8*s);}}
-const bikeRoad=roadPoint(230);let bx=bikeRoad.x+lane*bikeRoad.half/3,by=H*.82-jump;g.fillStyle='#172c3c33';g.beginPath();g.ellipse(bx,H*.84,26+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();drawBike(bx,by,Math.max(.7,Math.min(1.15,W/600)));
+const bikeRoad=roadPoint(120);let bx=bikeRoad.x+lane*bikeRoad.half/3,by=H*.84-jump;g.fillStyle='#172c3c33';g.beginPath();g.ellipse(bx,H*.84,26+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();drawBike(bx,by,Math.max(.7,Math.min(1.15,W/600)));
 }
 //
 function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*2)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(35,58)*(6/speed)}
