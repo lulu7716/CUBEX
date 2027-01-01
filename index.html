@@ -48,10 +48,9 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 function start(){active=true;frame=0;dist=0;coins=0;earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
 function roadPoint(z){
   const t=Math.max(0,Math.min(1,1-z/850));
-  // Une vraie ligne de fuite : route étroite au loin, large au premier plan.
-  // Le centre reste fixe : aucun virage ni rotation de caméra.
-  const y=H*.355+Math.pow(t,1.42)*H*.60;
-  const half=W*(.028+t*.415);
+  // Perspective stable : axe droit, horizon fixe et route large.
+  const y=H*.36+Math.pow(t,1.42)*H*.59;
+  const half=W*(.035+t*.37);
   return {y,half,x:W/2};
 }
 function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
@@ -131,182 +130,221 @@ function drawBike(x,y,scale){
 function draw(){
   g.clearRect(0,0,W,H);
 
-  // Ciel lumineux avec un vrai dégradé et une lumière douce
+  // Ciel de ville légèrement voilé, avec une lumière de fin d'après-midi
   const sky=g.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#62b6df');
-  sky.addColorStop(.48,'#b9dce0');
-  sky.addColorStop(1,'#e7d9a6');
+  sky.addColorStop(0,'#79b8d5');
+  sky.addColorStop(.52,'#c7d7d3');
+  sky.addColorStop(1,'#d7c6a0');
   g.fillStyle=sky;g.fillRect(0,0,W,H);
 
-  // Soleil et halo
-  const sunX=W*.79,sunY=H*.135;
-  const glow=g.createRadialGradient(sunX,sunY,5,sunX,sunY,Math.max(W,H)*.24);
-  glow.addColorStop(0,'#fff9d8bb');glow.addColorStop(.45,'#fff3c355');glow.addColorStop(1,'#fff3c300');
-  g.fillStyle=glow;g.fillRect(0,0,W,H);
-  g.fillStyle='#fff4c9';
-  g.beginPath();g.arc(sunX,sunY,Math.max(17,W*.018),0,Math.PI*2);g.fill();
+  const sunX=W*.82,sunY=H*.13;
+  const halo=g.createRadialGradient(sunX,sunY,4,sunX,sunY,Math.max(W,H)*.22);
+  halo.addColorStop(0,'#fff5d8aa');halo.addColorStop(.5,'#fff0c233');halo.addColorStop(1,'#fff0c200');
+  g.fillStyle=halo;g.fillRect(0,0,W,H);
 
-  // Nuages en couches, glissant doucement sans aucun mouvement de caméra
-  for(let i=0;i<6;i++){
-    const cw=48+(i%3)*17,ch=13+(i%2)*5;
-    const x=((i*211+frame*.12)%(W+cw*3)+W+cw*3)%(W+cw*3)-cw*2;
-    const y=H*(.105+(i%3)*.075);
-    g.fillStyle='#ffffff88';
-    g.beginPath();
-    g.ellipse(x,y,cw*.65,ch*.72,0,0,Math.PI*2);
-    g.ellipse(x+cw*.42,y-7,cw*.46,ch,0,0,Math.PI*2);
-    g.ellipse(x+cw*.88,y,cw*.58,ch*.78,0,0,Math.PI*2);
+  // Nuages discrets
+  for(let i=0;i<4;i++){
+    const cw=46+(i%2)*18,ch=11+(i%3)*3;
+    const x=((i*271+frame*.055)%(W+cw*3)+W+cw*3)%(W+cw*3)-cw*2;
+    const y=H*(.12+(i%3)*.065);
+    g.fillStyle='#ffffff65';g.beginPath();
+    g.ellipse(x,y,cw*.7,ch,0,0,Math.PI*2);
+    g.ellipse(x+cw*.42,y-6,cw*.48,ch*.9,0,0,Math.PI*2);
+    g.ellipse(x+cw*.9,y,cw*.6,ch*.75,0,0,Math.PI*2);
     g.fill();
-    g.fillStyle='#ffffff35';
-    g.beginPath();g.ellipse(x+cw*.42,y-10,cw*.3,ch*.36,0,0,Math.PI*2);g.fill();
   }
 
-  // Montagnes superposées pour donner de la profondeur
-  function ridge(base,amp,f1,f2,color,phase){
-    g.fillStyle=color;g.beginPath();g.moveTo(0,H);
-    for(let x=0;x<=W+20;x+=18){
-      const y=H*base+Math.sin(x*f1+phase)*amp+Math.sin(x*f2+phase*1.7)*amp*.34;
-      g.lineTo(x,y);
+  // Silhouette urbaine au loin : immeubles de hauteurs différentes
+  const skylineBase=H*.405;
+  for(let i=0;i<25;i++){
+    const bw=W*(.018+(i%4)*.009);
+    const bh=H*(.055+(i*17%9)*.012);
+    const x=(i/25)*W-bw*.12;
+    const y=skylineBase-bh;
+    g.fillStyle=i%3===0?'#687d7e':'#788b88';
+    g.fillRect(x,y,bw,bh);
+    g.fillStyle='#d9d0b344';
+    for(let wx=0;wx<3;wx++)for(let wy=0;wy<4;wy++){
+      g.fillRect(x+4+wx*(bw-8)/3,y+6+wy*bh/5,Math.max(1,bw*.07),Math.max(1,bh*.035));
     }
-    g.lineTo(W,H);g.closePath();g.fill();
-  }
-  ridge(.36,H*.045,.008,.021,'#a9c5ad',.4);
-  ridge(.405,H*.052,.011,.027,'#779d82',1.8);
-  ridge(.455,H*.035,.015,.033,'#5e8a68',.9);
-
-  // Prairie de fond : dégradé et bandes de champs très discrètes
-  const field=g.createLinearGradient(0,H*.39,0,H);
-  field.addColorStop(0,'#9abd70');field.addColorStop(.5,'#7fa95c');field.addColorStop(1,'#68964e');
-  g.fillStyle=field;g.fillRect(0,H*.39,W,H*.61);
-  g.save();
-  g.globalAlpha=.13;
-  for(let i=0;i<10;i++){
-    const y=H*(.47+i*.055);
-    g.fillStyle=i%2?'#d7dc88':'#e5d38d';
-    g.fillRect(0,y,W,Math.max(2,H*.004));
-  }
-  g.restore();
-
-  // Ligne d'horizon avec quelques collines et bosquets très lointains
-  for(let i=0;i<15;i++){
-    const x=(i*103+37)%W;
-    const y=H*(.39+(i%4)*.018);
-    const r=9+(i%3)*5;
-    g.fillStyle=i%2?'#527f5b':'#6a9365';
-    g.beginPath();g.arc(x,y,r,Math.PI,Math.PI*2);g.fill();
+    g.fillStyle='#53686c';
+    g.fillRect(x-2,y,bw+4,3);
   }
 
-  // Petits arbres et maisons qui s'approchent en ligne droite.
-  // La scène ne tourne pas, et les éléments ne dérivent pas latéralement.
-  for(let i=0;i<24;i++){
-    const z=(i*43-frame*1.22+90000)%850;
+  // Sol urbain et arrière-plans
+  const ground=g.createLinearGradient(0,H*.39,0,H);
+  ground.addColorStop(0,'#858d78');ground.addColorStop(.55,'#737d6c');ground.addColorStop(1,'#5d6a5e');
+  g.fillStyle=ground;g.fillRect(0,H*.39,W,H*.61);
+
+  // Bandes de terrain et murs bas sur les côtés
+  for(let i=0;i<8;i++){
+    const y=H*(.45+i*.07);
+    g.fillStyle=i%2?'#ffffff08':'#34483b0b';
+    g.fillRect(0,y,W,Math.max(2,H*.012));
+  }
+
+  // Bâtiments de chaque côté, construits en perspective.
+  // Ils grossissent en s'approchant, sans glissement latéral ni rotation.
+  const city=[];
+  for(let i=0;i<12;i++){
+    const z=(i*76-roadOffset+85000)%850;
+    city.push({z,i});
+  }
+  city.sort((a,b)=>b.z-a.z);
+
+  for(const item of city){
+    const {z,i}=item;
     const p=roadPoint(z);
     const t=1-z/850;
-    const s=.11+t*.86;
+    const s=.12+t*.9;
     for(const side of [-1,1]){
-      const x=p.x+side*(p.half+15+35*s);
+      const bw=(67+(i%3)*9)*s;
+      const bh=(116+(i%4)*22)*s;
+      const sidewalk=18*(.18+t);
+      const x=p.x+side*(p.half+sidewalk+bw*.5+3*s);
       const y=p.y;
-      if(x < -180 || x > W+180) continue;
 
-      // Ombre au pied des éléments
-      g.fillStyle='#263e2930';
-      g.beginPath();g.ellipse(x,y-1*s,23*s,5*s,0,0,Math.PI*2);g.fill();
+      // Ombre projetée au pied du bâtiment
+      g.fillStyle='#182a2b35';
+      g.beginPath();g.ellipse(x+side*7*s,y-1*s,bw*.65,5*s,0,0,Math.PI*2);g.fill();
 
-      if(i%8===0){
-        // Petite maison de campagne
-        const bw=54*s,bh=42*s;
-        g.fillStyle='#6b5340';
-        g.fillRect(x-bw*.5,y-bh*.72,bw,bh*.72);
-        const wall=i%16===0?'#e7b66f':'#e8d29b';
-        g.fillStyle=wall;
-        g.fillRect(x-bw*.5+2*s,y-bh*.72+2*s,bw-4*s,bh*.72-2*s);
-        g.fillStyle='#9e5140';
-        g.beginPath();
-        g.moveTo(x-bw*.64,y-bh*.68);g.lineTo(x,y-bh*1.28);g.lineTo(x+bw*.64,y-bh*.68);
-        g.closePath();g.fill();
-        g.fillStyle='#b9e0de';
-        g.fillRect(x-15*s,y-30*s,10*s,10*s);g.fillRect(x+5*s,y-30*s,10*s,10*s);
-        g.fillStyle='#73503a';g.fillRect(x-5*s,y-18*s,10*s,18*s);
-        g.fillStyle='#fff0c4';g.fillRect(x-14*s,y-29*s,2*s,8*s);
-      }else{
-        // Tronc et feuillage en plusieurs nuances
-        g.fillStyle='#73543a';g.fillRect(x-3*s,y-34*s,6*s,34*s);
-        g.fillStyle=i%3===0?'#286b49':(i%3===1?'#347b4e':'#478d56');
-        g.beginPath();
-        g.arc(x,y-49*s,21*s,0,Math.PI*2);
-        g.arc(x-13*s,y-37*s,15*s,0,Math.PI*2);
-        g.arc(x+14*s,y-36*s,15*s,0,Math.PI*2);
-        g.fill();
-        g.fillStyle='#82b96e';
-        g.beginPath();g.arc(x-7*s,y-56*s,7*s,0,Math.PI*2);g.fill();
-        g.fillStyle='#a5ca78';
-        g.beginPath();g.arc(x+8*s,y-47*s,4*s,0,Math.PI*2);g.fill();
+      // Façade latérale sombre pour donner du volume
+      const depth=14*s;
+      g.fillStyle='#3e4c4e';
+      g.beginPath();
+      g.moveTo(x+side*bw*.5,y);
+      g.lineTo(x+side*(bw*.5+depth),y-6*s);
+      g.lineTo(x+side*(bw*.5+depth),y-bh+5*s);
+      g.lineTo(x+side*bw*.5,y-bh);
+      g.closePath();g.fill();
+
+      // Façade principale : béton, brique ou crépi
+      const wallColors=['#a9a69a','#8e9692','#b4a58e','#777f80','#b7b2a1'];
+      g.fillStyle=wallColors[(i+(side===1?2:0))%wallColors.length];
+      g.fillRect(x-bw*.5,y-bh,bw,bh);
+
+      // Ombre sous le toit et bande de corniche
+      g.fillStyle='#3c4849';
+      g.fillRect(x-bw*.5-2*s,y-bh-4*s,bw+4*s,5*s);
+      g.fillStyle='#d2c8ad';
+      g.fillRect(x-bw*.5,y-bh+bh*.12,bw,2*s);
+
+      // Rangées de fenêtres
+      const cols= i%2===0 ? 3 : 2;
+      const rows=Math.max(2,Math.floor(bh/(19*s)));
+      const winW=7.5*s,winH=9*s;
+      for(let row=0;row<rows;row++){
+        for(let col=0;col<cols;col++){
+          const wx=x-bw*.5+(col+.55)*(bw/cols)-winW*.5;
+          const wy=y-bh+13*s+row*18*s;
+          if(wy+winH>y-7*s)continue;
+          g.fillStyle=(i+row+col)%7===0?'#e4bd77':'#334b58';
+          g.fillRect(wx,wy,winW,winH);
+          g.fillStyle='#d7e4df';
+          g.fillRect(wx+1*s,wy+1*s,Math.max(1,winW*.18),winH-2*s);
+          g.strokeStyle='#4f5b5b';g.lineWidth=.8*s;
+          g.strokeRect(wx,wy,winW,winH);
+        }
       }
+
+      // Balcon ou bandeau sur quelques immeubles
+      if(i%3===0){
+        g.fillStyle='#4d5b5d';
+        for(let row=0;row<Math.min(3,rows);row++){
+          const yy=y-bh+25*s+row*36*s;
+          g.fillRect(x-bw*.5-2*s,yy,bw+4*s,2*s);
+          g.fillRect(x-bw*.5-2*s,yy,2*s,7*s);
+          g.fillRect(x+bw*.5,yy,2*s,7*s);
+        }
+      }
+
+      // Rez-de-chaussée avec vitrines
+      g.fillStyle='#465256';
+      g.fillRect(x-bw*.5,y-17*s,bw,17*s);
+      g.fillStyle='#91b6b8';
+      g.fillRect(x-bw*.5+5*s,y-13*s,bw*.28,9*s);
+      g.fillRect(x+bw*.5-bw*.28-5*s,y-13*s,bw*.28,9*s);
+      g.fillStyle='#dfd0ac';
+      g.fillRect(x-2*s,y-15*s,4*s,15*s);
     }
   }
 
-  // Herbe et accotements de la route
+  // Points de fuite et chaussée
   const top=roadPoint(850),bottom=roadPoint(0);
-  g.fillStyle='#c2b17b';
+
+  // Trottoirs de béton, un de chaque côté
+  g.fillStyle='#9c9b8e';
   g.beginPath();
-  g.moveTo(top.x-top.half-9,top.y);g.lineTo(top.x-top.half,top.y);
-  g.lineTo(bottom.x-bottom.half,bottom.y);g.lineTo(bottom.x-bottom.half-25,bottom.y);
+  g.moveTo(top.x-top.half,top.y);
+  g.lineTo(top.x-top.half-3,top.y);
+  g.lineTo(bottom.x-bottom.half-20,bottom.y);
+  g.lineTo(bottom.x-bottom.half,bottom.y);
   g.closePath();g.fill();
   g.beginPath();
-  g.moveTo(top.x+top.half,top.y);g.lineTo(top.x+top.half+9,top.y);
-  g.lineTo(bottom.x+bottom.half+25,bottom.y);g.lineTo(bottom.x+bottom.half,bottom.y);
+  g.moveTo(top.x+top.half,top.y);
+  g.lineTo(top.x+top.half+3,top.y);
+  g.lineTo(bottom.x+bottom.half+20,bottom.y);
+  g.lineTo(bottom.x+bottom.half,bottom.y);
   g.closePath();g.fill();
 
-  // Petits bas-côtés herbeux en bord de bitume
-  g.strokeStyle='#e2d4a0';g.lineWidth=2;
+  // Bordures en béton avec petits segments
+  g.strokeStyle='#d2cbb8';g.lineWidth=3;
   g.beginPath();
-  g.moveTo(top.x-top.half-7,top.y);g.lineTo(bottom.x-bottom.half-22,bottom.y);
-  g.moveTo(top.x+top.half+7,top.y);g.lineTo(bottom.x+bottom.half+22,bottom.y);
+  g.moveTo(top.x-top.half-3,top.y);g.lineTo(bottom.x-bottom.half-20,bottom.y);
+  g.moveTo(top.x+top.half+3,top.y);g.lineTo(bottom.x+bottom.half+20,bottom.y);
   g.stroke();
 
-  // Bitume avec dégradé, grain subtil et traces d'usure
+  // Asphalte urbain : nuances, usure et légères traces de pneus
   const asphalt=g.createLinearGradient(0,top.y,0,bottom.y);
-  asphalt.addColorStop(0,'#626b6c');asphalt.addColorStop(.38,'#596366');asphalt.addColorStop(1,'#424e53');
+  asphalt.addColorStop(0,'#555d60');
+  asphalt.addColorStop(.45,'#454e52');
+  asphalt.addColorStop(1,'#343d42');
   g.fillStyle=asphalt;
   g.beginPath();
   g.moveTo(top.x-top.half,top.y);g.lineTo(top.x+top.half,top.y);
   g.lineTo(bottom.x+bottom.half,bottom.y);g.lineTo(bottom.x-bottom.half,bottom.y);
   g.closePath();g.fill();
 
-  // Grain léger de l'asphalte
+  // Deux traces de pneus très légères pour casser l'aspect uni
   g.save();
   g.globalAlpha=.12;
-  for(let i=0;i<75;i++){
-    const z=(i*29+frame*1.45)%840,p=roadPoint(z);
-    const x=p.x+Math.sin(i*17.3)*p.half*.83;
-    const w=Math.max(.6,p.half*.006);
-    g.fillStyle=i%2?'#dce0d4':'#17262a';
-    g.fillRect(x,p.y,w,Math.max(1,(1-z/900)*2.5));
+  for(const k of [-.48,.48]){
+    g.strokeStyle='#151d21';g.lineWidth=5;
+    g.beginPath();
+    g.moveTo(top.x+k*top.half,top.y);
+    g.lineTo(bottom.x+k*bottom.half,bottom.y);
+    g.stroke();
   }
   g.restore();
 
-  // Ombres discrètes des bords de chaussée
-  g.strokeStyle='#29383c88';g.lineWidth=5;
-  g.beginPath();
-  g.moveTo(top.x-top.half,top.y);g.lineTo(bottom.x-bottom.half,bottom.y);
-  g.moveTo(top.x+top.half,top.y);g.lineTo(bottom.x+bottom.half,bottom.y);
-  g.stroke();
+  // Grain discret sur le bitume
+  g.save();g.globalAlpha=.10;
+  for(let i=0;i<60;i++){
+    const z=(i*31+roadOffset*1.3)%850;
+    const p=roadPoint(z);
+    const x=p.x+Math.sin(i*17.3)*p.half*.82;
+    g.fillStyle=i%2?'#dce0d4':'#17262a';
+    g.fillRect(x,p.y,Math.max(.7,p.half*.006),Math.max(1,(1-z/900)*2));
+  }
+  g.restore();
 
-  // Lignes extérieures claires
-  g.strokeStyle='#f8f2dc';g.lineWidth=3.2;
+  // Lignes extérieures continues
+  g.strokeStyle='#e8e5d9';g.lineWidth=3.1;
   g.beginPath();
   g.moveTo(top.x-top.half+2,top.y);g.lineTo(bottom.x-bottom.half+2,bottom.y);
   g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);
   g.stroke();
 
-  // Séparations des trois voies
-  for(let z=0;z<850;z+=88){
+  // Marquages blancs plus longs et plus espacés.
+  // Leur défilement est ralenti dans la boucle de jeu.
+  for(let z=0;z<850;z+=140){
     const zz=(z-roadOffset+850)%850;
     const p=roadPoint(zz);
-    const len=Math.max(3,25*(1-zz/900));
+    const t=1-zz/850;
+    const len=Math.max(2,37*t);
     for(const k of [-1/3,1/3]){
-      g.strokeStyle='#f2ecd8';
-      g.lineWidth=Math.max(.8,3*(1-zz/900));
+      g.strokeStyle='#f0eee4';
+      g.lineWidth=Math.max(.7,3.2*t);
       g.beginPath();
       g.moveTo(p.x+k*p.half,p.y);
       g.lineTo(p.x+k*p.half,p.y+len);
@@ -314,17 +352,21 @@ function draw(){
     }
   }
 
-  // Balises réfléchissantes sur les bas-côtés
-  for(let z=32;z<850;z+=110){
-    const zz=(z-roadOffset+850)%850,p=roadPoint(zz);
-    const s=.12+(1-zz/850)*.55;
+  // Lampadaires sobres au bord des trottoirs
+  for(let z=90;z<850;z+=205){
+    const zz=(z-roadOffset+850)%850;
+    const p=roadPoint(zz);
+    const t=1-zz/850,s=.12+t*.7;
     for(const side of [-1,1]){
-      const x=p.x+side*(p.half+7*s);
-      g.fillStyle='#354a43';g.fillRect(x-1.6*s,p.y-13*s,3.2*s,13*s);
-      g.fillStyle='#fff0c4';g.fillRect(x-1.5*s,p.y-12*s,3*s,4*s);
+      const x=p.x+side*(p.half+8*s);
+      const y=p.y;
+      g.strokeStyle='#344145';g.lineWidth=Math.max(1,3*s);
+      g.beginPath();g.moveTo(x,y);g.lineTo(x,y-78*s);g.lineTo(x+side*17*s,y-83*s);g.stroke();
+      g.fillStyle='#fff0c4';g.beginPath();g.ellipse(x+side*17*s,y-81*s,5*s,2.5*s,0,0,Math.PI*2);g.fill();
     }
   }
 
+  // Véhicules, caisses, barrières et pièces
   // Objets : dessin plus riche avec ombres, volumes et détails
   for(const o of objects){
     const p=roadPoint(o.z),x=p.x+o.lane*p.half/3,s=.2+(1-o.z/850)*.88;
@@ -388,16 +430,17 @@ function draw(){
     }
   }
 
-  // Moto et pilote : toujours droits, avec ombre au sol et reflets
+  // Moto et pilote : caméra fixe, moto droite
   const bikeRoad=roadPoint(120);
   const bx=bikeRoad.x+lane*bikeRoad.half/3;
   const by=H*.84-jump;
-  g.fillStyle='#172c3c45';g.beginPath();g.ellipse(bx,H*.855,31+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#172c3c55';
+  g.beginPath();g.ellipse(bx,H*.855,31+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();
   drawBike(bx,by,Math.max(.7,Math.min(1.15,W/600)));
 }
 //
-function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*2)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(35,58)*(6/speed)}
-for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*1.65;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
+function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*.78)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(42,66)*(6/speed)}
+for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*1.08;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
 $('dist').textContent=Math.floor(dist);$('coins').textContent=coins}
 draw();requestAnimationFrame(tick)}
 function finish(){active=false;let n=Math.floor(dist);if(n>best){best=n;localStorage.setItem('motoRushBest',best)}$('result').textContent='Tu as parcouru '+n+' mètres, ramassé '+coins+' pièces et gagné '+Math.floor(n/25)+' pièces de distance. Ton record personnel : '+best+' m.';$('worldStatus').textContent='Envoi du score au classement mondial…';$('over').classList.remove('hidden');if(n>0)submitWorldScore(n).then(data=>{$('worldStatus').textContent=data?'Score envoyé ! Record mondial : '+worldBest.toLocaleString('fr-FR')+' m.':'Classement mondial indisponible pour le moment.'})}
