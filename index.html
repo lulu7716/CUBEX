@@ -33,18 +33,57 @@
  .bottom{bottom:145px;font-size:9px;padding:6px 9px}
  .panel{padding:25px 19px}
 }
+.garage-panel{width:min(920px,calc(100% - 28px));max-height:min(86vh,760px);overflow:auto;padding:22px;border:1px solid #ffffff99;border-radius:22px;background:linear-gradient(145deg,#222e33,#111a20);color:#f4f1e8;box-shadow:0 24px 70px #0009;pointer-events:auto}
+.garage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.garage-head h2{margin:0;font-size:clamp(22px,4vw,32px);letter-spacing:1px;color:#ffd276}
+.garage-balance{padding:9px 13px;background:#354348;border:1px solid #718083;border-radius:12px;font-weight:900;color:#ffdc82}
+.garage-section{margin-top:20px}.garage-section h3{margin:0 0 10px;font-size:17px;color:#e8e4d7}
+.garage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.garage-card{padding:13px;border:1px solid #59676a;border-radius:14px;background:linear-gradient(155deg,#354348,#263238);min-width:0}.garage-card.selected{border:2px solid #e8bd68;background:linear-gradient(155deg,#44504b,#293b3a)}
+.garage-bike-art{height:66px;display:grid;place-items:center;margin-bottom:8px;background:linear-gradient(180deg,#657679,#2c3a3e);border-radius:10px;overflow:hidden}.garage-bike-art span{font-size:38px;filter:drop-shadow(0 5px 3px #0008)}
+.garage-card h4{margin:3px 0 4px;font-size:15px;color:#fff}.garage-card p{min-height:34px;margin:0 0 8px;font-size:11px;line-height:1.35;color:#c7d0cd}.garage-price{display:block;margin:7px 0;color:#ffdb83;font-size:12px;font-weight:900}
+.garage-btn{width:100%;border:0;border-radius:9px;padding:9px 8px;background:linear-gradient(180deg,#f6cf79,#d99b3e);color:#222d31;font-weight:1000;font-size:11px;cursor:pointer}.garage-btn:disabled{background:#65716f;color:#d4d9d4;cursor:default}
+.parts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.parts-card{padding:14px;border:1px solid #526165;border-radius:14px;background:#2c393e}.parts-card h4{margin:0 0 5px;color:#f5d28a}.parts-card p{margin:0 0 9px;color:#c8d0ca;font-size:12px;line-height:1.4;min-height:34px}.parts-level{display:block;margin-bottom:9px;font-size:12px;font-weight:900;color:#fff}
+.garage-close{border:1px solid #748184;border-radius:10px;padding:9px 13px;background:#39474c;color:#fff;font-weight:900;cursor:pointer}.garage-note{margin-top:13px;color:#aab8b6;font-size:11px;line-height:1.4}.garage-entry{display:block;margin:15px auto 0;border:1px solid #ba8a42;border-radius:11px;padding:11px 22px;background:#31434a;color:#fff1cf;font-size:14px;font-weight:1000;cursor:pointer}.garage-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media(max-width:760px){.garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.parts-grid{grid-template-columns:1fr}.garage-panel{padding:15px;max-height:88vh}.garage-card p{min-height:0}}
 </style></head>
-<body><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>RECORD MONDIAL</small><b id="best">—</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div></div></div>
-<div id="menu" class="center"><div class="panel"><div class="tag">ACCROCHE TON CASQUE !</div><h1>MOTO<br>RUSH</h1><p>Enfourche ta moto, fonce sur la route et slalome entre les voitures, les cônes et les barrières. Combien de mètres peux-tu parcourir ?</p><button class="cta" id="start">DÉMARRER</button><div class="hint">Ordinateur : ← → pour changer de voie · ESPACE pour sauter<br>Mobile : joystick pour tourner · bouton SAUT</div></div></div>
-<div id="over" class="center hidden"><div class="panel"><div class="tag">FIN DE LA COURSE</div><h1>OUPS !</h1><p id="result">Distance : 0 m</p><div id="worldStatus" class="world-status">Classement mondial : prêt</div><button class="cta" id="again">RECOMMENCER</button></div></div>
+<body><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>RECORD MONDIAL</small><b id="best">—</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div><div class="pill"><small>VITESSE</small><b id="speedHud">—</b></div></div></div>
+<div id="menu" class="center"><div class="panel"><div class="tag">ACCROCHE TON CASQUE !</div><h1>MOTO<br>RUSH</h1><p>Enfourche ta moto, fonce sur la route et slalome entre les voitures, les cônes et les barrières. Combien de mètres peux-tu parcourir ?</p><button class="cta" id="start">DÉMARRER</button><button class="garage-entry" id="garageOpen">GARAGE · MOTOS & PIÈCES</button><div class="hint">Ordinateur : ← → pour changer de voie · ESPACE pour sauter<br>Mobile : joystick pour tourner · bouton SAUT</div></div></div>
+<div id="over" class="center hidden"><div class="panel"><div class="tag">FIN DE LA COURSE</div><h1>OUPS !</h1><p id="result">Distance : 0 m</p><div id="worldStatus" class="world-status">Classement mondial : prêt</div><div class="garage-actions"><button class="cta" id="again">RECOMMENCER</button><button class="garage-entry" id="garageFromOver">OUVRIR LE GARAGE</button></div></div></div>
+<div id="garage" class="center hidden"><div class="garage-panel"><div class="garage-head"><h2>GARAGE MOTO RUSH</h2><button class="garage-close" id="garageClose">RETOUR</button></div><div class="garage-balance">BANQUE : <span id="garageBalance">0</span> pièces</div><div id="garageBody"></div><div class="garage-note">Les motos et améliorations achetées sont sauvegardées sur cet appareil. Les pièces gagnées en course sont ajoutées à ta banque.</div></div></div>
 <div class="touch"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button class="jump" id="jump">SAUT</button></div><div class="bottom">3 voies · Évite les obstacles · Ramasse les pièces</div></div>
 <script>
-(()=>{const canvas=document.getElementById('game'),g=canvas.getContext('2d'),$=id=>document.getElementById(id);const SUPABASE_URL='https://mgwjxamhyzobztompirl.supabase.co',SUPABASE_KEY='sb_publishable_6l9eCaoDyu3uEDaTtSvHVw_DFg1ohds';let W,H,dpr,active=false,frame=0,dist=0,coins=0,best=+(localStorage.getItem('motoRushBest')||0),bank=Math.max(0,Number.parseInt(localStorage.getItem('motoRushBank')||'0',10)||0),earned=0,worldBest=0,nickname=localStorage.getItem('motoRushNickname')||('Rider-'+Math.floor(1000+Math.random()*9000)),lane=0,target=0,jump=0,jv=0,objects=[],spawn=25,roadOffset=0,speed=6;localStorage.setItem('motoRushNickname',nickname);$('best').textContent='—';$('bank').textContent=bank.toLocaleString('fr-FR');
+(()=>{const canvas=document.getElementById('game'),g=canvas.getContext('2d'),$=id=>document.getElementById(id);const SUPABASE_URL='https://mgwjxamhyzobztompirl.supabase.co',SUPABASE_KEY='sb_publishable_6l9eCaoDyu3uEDaTtSvHVw_DFg1ohds';let W,H,dpr,active=false,frame=0,dist=0,coins=0,best=+(localStorage.getItem('motoRushBest')||0),bank=Math.max(0,Number.parseInt(localStorage.getItem('motoRushBank')||'0',10)||0),earned=0,worldBest=0,nickname=localStorage.getItem('motoRushNickname')||('Rider-'+Math.floor(1000+Math.random()*9000)),lane=0,target=0,jump=0,jv=0,objects=[],spawn=25,roadOffset=0,speed=6;localStorage.setItem('motoRushNickname',nickname);$('best').textContent='—';$('bank').textContent=bank.toLocaleString('fr-FR');$('speedHud').textContent='0 km/h';
 
 async function loadWorldBest(){try{const r=await fetch(SUPABASE_URL+'/rest/v1/moto_rush_leaderboard?select=distance&order=distance.desc&limit=1',{headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw new Error('leaderboard');const rows=await r.json();worldBest=rows.length?Number(rows[0].distance):0;$('best').textContent=worldBest?worldBest.toLocaleString('fr-FR'):'0'}catch{$('best').textContent='—'}}
 async function submitWorldScore(distance){try{const r=await fetch(SUPABASE_URL+'/functions/v1/submit-moto-rush-score',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({nickname,distance})});const data=await r.json();if(!r.ok)throw new Error(data.error||'submit');worldBest=Math.max(worldBest,Number(data.worldRecord)||0);$('best').textContent=worldBest.toLocaleString('fr-FR');return data}catch{return null}}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const rand=(a,b)=>a+Math.random()*(b-a);
+const MOTORBIKES=[
+{id:'street',name:'Street 125',price:0,speed:1,colors:['#ff9861','#e75a3f','#9b3030'],desc:'Ta première moto, équilibrée et facile à piloter.'},
+{id:'roadster',name:'Roadster X',price:150,speed:1.06,colors:['#e8e9e5','#aeb8b8','#46545a'],desc:'Un roadster nerveux avec une meilleure vitesse de pointe.'},
+{id:'sport',name:'Sport R',price:360,speed:1.12,colors:['#82b9e8','#2773ad','#123d69'],desc:'Carénage sportif et accélération plus franche.'},
+{id:'racer',name:'Racer GT',price:750,speed:1.19,colors:['#f6d36e','#e79a29','#8b4b1f'],desc:'La moto de course haut de gamme.'}
+];
+let ownedBikes=[];try{ownedBikes=JSON.parse(localStorage.getItem('motoRushOwnedBikes')||'["street"]')}catch{ownedBikes=['street']}
+if(!Array.isArray(ownedBikes))ownedBikes=['street'];if(!ownedBikes.includes('street'))ownedBikes.push('street');
+let selectedBike=localStorage.getItem('motoRushSelectedBike')||'street';if(!ownedBikes.includes(selectedBike))selectedBike='street';
+let parts={engine:0,tires:0,suspension:0};try{const saved=JSON.parse(localStorage.getItem('motoRushParts')||'{}');for(const key of Object.keys(parts))parts[key]=Math.max(0,Math.min(5,Number(saved[key])||0))}catch{}
+const currentBike=()=>MOTORBIKES.find(b=>b.id===selectedBike)||MOTORBIKES[0];
+function saveGarage(){localStorage.setItem('motoRushOwnedBikes',JSON.stringify(ownedBikes));localStorage.setItem('motoRushSelectedBike',selectedBike);localStorage.setItem('motoRushParts',JSON.stringify(parts))}
+function updateBank(){localStorage.setItem('motoRushBank',String(bank));$('bank').textContent=bank.toLocaleString('fr-FR');$('garageBalance').textContent=bank.toLocaleString('fr-FR')}
+function upgradeCost(part){const level=parts[part];return part==='engine'?110+level*85:part==='tires'?85+level*65:90+level*70}
+function renderGarage(){
+updateBank();
+$('garageBody').innerHTML='<section class="garage-section"><h3>CHOISIS TA MOTO</h3><div class="garage-grid">'+MOTORBIKES.map(b=>{
+const owned=ownedBikes.includes(b.id),selected=selectedBike===b.id,action=owned?'select-bike':'buy-bike';
+return '<article class="garage-card '+(selected?'selected':'')+'"><div class="garage-bike-art"><span>🏍️</span></div><h4>'+b.name+'</h4><p>'+b.desc+'</p><strong class="garage-price">'+(owned?'DÉJÀ ACHETÉE':b.price.toLocaleString('fr-FR')+' PIÈCES')+'</strong><button class="garage-btn" data-action="'+action+'" data-id="'+b.id+'" '+(selected?'disabled':'')+'>'+(selected?'ÉQUIPÉE':owned?'SÉLECTIONNER':'ACHETER · '+b.price)+'</button></article>';
+}).join('')+'</div></section><section class="garage-section"><h3>AMÉLIORER LES PIÈCES</h3><div class="parts-grid">'+[
+{id:'engine',name:'MOTEUR',desc:'Accélération et vitesse de pointe améliorées.'},
+{id:'tires',name:'PNEUS',desc:'Meilleure réponse lorsque tu changes de voie.'},
+{id:'suspension',name:'SUSPENSIONS',desc:'Sauts plus efficaces pour franchir les obstacles.'}
+].map(p=>{const level=parts[p.id],max=level>=5,cost=upgradeCost(p.id);return '<article class="parts-card"><h4>'+p.name+'</h4><p>'+p.desc+'</p><span class="parts-level">NIVEAU '+level+' / 5</span><button class="garage-btn" data-action="upgrade" data-id="'+p.id+'" '+(max?'disabled':'')+'>'+(max?'NIVEAU MAX':'AMÉLIORER · '+cost+' PIÈCES')+'</button></article>'}).join('')+'</div></section>';
+}
+function openGarage(){$('garage').classList.remove('hidden');renderGarage()}
+function closeGarage(){$('garage').classList.add('hidden')}
 function start(){active=true;frame=0;dist=0;coins=0;earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
 function roadPoint(z){
   const t=Math.max(0,Math.min(1,1-z/850));
@@ -54,7 +93,7 @@ function roadPoint(z){
   return {y,half,x:W/2};
 }
 function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function drawBike(x,y,scale){
+function drawBike(x,y,scale,spin=0,paint=['#ff9861','#e75a3f','#9b3030']){
   g.save();g.translate(x,y);g.scale(scale,scale);
 
   // Roue arrière et pneu : épaisseur, jante et rayons
@@ -64,7 +103,7 @@ function drawBike(x,y,scale){
   g.beginPath();g.ellipse(0,20,7,20,0,0,Math.PI*2);g.fill();
   g.strokeStyle='#c2cacc';g.lineWidth=1.5;
   for(let a=0;a<8;a++){
-    const ang=a*Math.PI/4;
+    const ang=a*Math.PI/4+spin*.34;
     g.beginPath();g.moveTo(0,20);g.lineTo(Math.cos(ang)*6,20+Math.sin(ang)*18);g.stroke();
   }
   g.fillStyle='#24343c';g.beginPath();g.arc(0,20,4,0,Math.PI*2);g.fill();
@@ -76,7 +115,7 @@ function drawBike(x,y,scale){
 
   // Carénage principal avec dégradé et volumes
   const body=g.createLinearGradient(-24,-35,24,8);
-  body.addColorStop(0,'#ff9861');body.addColorStop(.42,'#e75a3f');body.addColorStop(1,'#9b3030');
+  body.addColorStop(0,paint[0]);body.addColorStop(.42,paint[1]);body.addColorStop(1,paint[2]);
   g.fillStyle='#1b2b35';
   g.beginPath();g.moveTo(-18,10);g.lineTo(-25,-8);g.lineTo(-18,-32);g.lineTo(18,-32);g.lineTo(25,-8);g.lineTo(18,10);g.closePath();g.fill();
   g.fillStyle=body;
@@ -354,18 +393,20 @@ function draw(){
   g.moveTo(top.x+top.half-2,top.y);g.lineTo(bottom.x+bottom.half-2,bottom.y);
   g.stroke();
 
-  // Marquages blancs de route urbaine : traits réguliers, plus longs et lents.
-  for(let z=0;z<850;z+=158){
-    const zz=(z-roadOffset+850)%850;
-    const p=roadPoint(zz);
-    const t=1-zz/850;
-    const len=Math.max(2,43*t);
+  // Traits de voie calculés entre deux points de profondeur.
+  // La longueur suit la perspective et les lignes ne se tordent plus.
+  const dashCycle=145,dashPhase=roadOffset%dashCycle;
+  g.lineCap='butt';
+  for(let base=-dashCycle;base<850;base+=dashCycle){
+    const nearZ=base-dashPhase,farZ=nearZ+54;
+    if(farZ<0||nearZ>850)continue;
+    const near=roadPoint(nearZ),far=roadPoint(farZ);
+    const depth=Math.max(0,Math.min(1,1-farZ/850));
     for(const k of [-1/3,1/3]){
-      g.strokeStyle='#eeeae0';
-      g.lineWidth=Math.max(.7,3.1*t);
+      g.strokeStyle='#eeeae1';g.lineWidth=Math.max(.65,3.2*depth);
       g.beginPath();
-      g.moveTo(p.x+k*p.half,p.y);
-      g.lineTo(p.x+k*p.half,p.y+len);
+      g.moveTo(far.x+k*far.half,far.y);
+      g.lineTo(near.x+k*near.half,near.y);
       g.stroke();
     }
   }
@@ -447,21 +488,25 @@ function draw(){
       g.restore();
       g.fillStyle='#384b4d';g.fillRect(x-24*s,baseY-7*s,8*s,10*s);g.fillRect(x+16*s,baseY-7*s,8*s,10*s);
     }else{
-      // Voiture compacte vue de face, avec pare-brise, calandre et phares
       const body=o.type==='oncoming'?'#d75c49':'#3984a0';
       g.fillStyle='#24394355';g.beginPath();g.ellipse(x,baseY,35*s,7*s,0,0,Math.PI*2);g.fill();
-      rounded(x-29*s,baseY-51*s,58*s,48*s,10*s,body);
-      // Reflet sur le capot
-      g.fillStyle='#ffffff30';g.beginPath();g.moveTo(x-21*s,baseY-12*s);g.lineTo(x-13*s,baseY-21*s);g.lineTo(x+13*s,baseY-21*s);g.lineTo(x+22*s,baseY-12*s);g.closePath();g.fill();
-      rounded(x-20*s,baseY-43*s,40*s,19*s,6*s,'#b9dce0');
-      g.strokeStyle='#ffffffaa';g.lineWidth=1.5*s;g.beginPath();g.moveTo(x,baseY-41*s);g.lineTo(x,baseY-25*s);g.stroke();
-      g.fillStyle='#1d3039';g.fillRect(x-32*s,baseY-30*s,7*s,18*s);g.fillRect(x+25*s,baseY-30*s,7*s,18*s);
-      rounded(x-23*s,baseY-13*s,13*s,7*s,3*s,'#fff0ad');
-      rounded(x+10*s,baseY-13*s,13*s,7*s,3*s,'#fff0ad');
-      g.fillStyle='#263a42';g.fillRect(x-16*s,baseY-7*s,32*s,4*s);
-      g.fillStyle='#d5e0dc';g.fillRect(x-7*s,baseY-6*s,14*s,2*s);
-      g.fillStyle='#152630';g.fillRect(x-23*s,baseY-3*s,12*s,7*s);g.fillRect(x+11*s,baseY-3*s,12*s,7*s);
-      g.fillStyle='#ffffff77';g.fillRect(x-17*s,baseY-48*s,34*s,2*s);
+      rounded(x-30*s,baseY-52*s,60*s,49*s,8*s,body);
+      if(o.type==='oncoming'){
+        rounded(x-20*s,baseY-44*s,40*s,19*s,6*s,'#b9dce0');
+        g.strokeStyle='#ffffffaa';g.lineWidth=1.5*s;g.beginPath();g.moveTo(x,baseY-42*s);g.lineTo(x,baseY-26*s);g.stroke();
+        g.fillStyle='#fff0ad';g.fillRect(x-24*s,baseY-15*s,13*s,7*s);g.fillRect(x+11*s,baseY-15*s,13*s,7*s);
+        g.fillStyle='#202e34';g.fillRect(x-15*s,baseY-8*s,30*s,5*s);
+        g.fillStyle='#151f25';g.fillRect(x-23*s,baseY-3*s,12*s,7*s);g.fillRect(x+11*s,baseY-3*s,12*s,7*s);
+      }else{
+        rounded(x-19*s,baseY-44*s,38*s,18*s,5*s,'#344b55');
+        g.fillStyle='#9fb9be';g.fillRect(x-15*s,baseY-41*s,30*s,11*s);
+        g.fillStyle='#26373e';g.fillRect(x-25*s,baseY-22*s,50*s,7*s);
+        g.fillStyle='#f04e42';g.beginPath();g.roundRect(x-25*s,baseY-18*s,10*s,8*s,2*s);g.roundRect(x+15*s,baseY-18*s,10*s,8*s,2*s);g.fill();
+        g.fillStyle='#f7e6be';g.fillRect(x-8*s,baseY-16*s,16*s,6*s);
+        g.fillStyle='#35464b';g.fillRect(x-7*s,baseY-15*s,14*s,4*s);
+        g.fillStyle='#151f25';g.fillRect(x-23*s,baseY-3*s,12*s,7*s);g.fillRect(x+11*s,baseY-3*s,12*s,7*s);
+      }
+    }
     }
   }
 
@@ -471,18 +516,31 @@ function draw(){
   const by=H*.84-jump;
   g.fillStyle='#172c3c55';
   g.beginPath();g.ellipse(bx,H*.855,31+Math.max(0,jump)*.12,8,0,0,Math.PI*2);g.fill();
-  drawBike(bx,by,Math.max(.8,Math.min(1.28,W/560)));
+  drawBike(bx,by,Math.max(.8,Math.min(1.28,W/560)),frame,currentBike().colors);
 }
 //
-function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,6+dist*.003);roadOffset=(roadOffset+speed*.30)%850;lane+=(target-lane)*.25;if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(48,72)*(6/speed)}
-for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*.62;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
+function tick(){if(active){frame++;dist+=speed*.075;let reward=Math.floor(dist/25);if(reward>earned){bank+=reward-earned;earned=reward;localStorage.setItem('motoRushBank',bank);$('bank').textContent=bank}speed=Math.min(12,(6+dist*.003)*currentBike().speed*(1+parts.engine*.018));roadOffset=(roadOffset+speed*.34)%850;lane+=(target-lane)*Math.min(.48,.25+parts.tires*.035);$('speedHud').textContent=Math.round(115+speed*8)+' km/h';if(jump>0||jv>0){jump+=jv;jv-=.85;if(jump<0){jump=0;jv=0}}spawn--;if(spawn<=0){let l=[-1,0,1][Math.floor(Math.random()*3)];let roll=Math.random();let type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';objects.push({z:820,lane:l,type});spawn=rand(48,70)*(6/speed)}
+for(let i=objects.length-1;i>=0;i--){let o=objects[i];o.z-=speed*.34;if(o.z<45&&o.z>-10&&Math.abs(o.lane-lane)<.55){if(o.type==='coin'){coins++;objects.splice(i,1);continue}if(jump>25){objects.splice(i,1);continue}finish();break}if(o.z< -40)objects.splice(i,1)}
 $('dist').textContent=Math.floor(dist);$('coins').textContent=coins}
 draw();requestAnimationFrame(tick)}
 function finish(){active=false;let n=Math.floor(dist);if(n>best){best=n;localStorage.setItem('motoRushBest',best)}$('result').textContent='Tu as parcouru '+n+' mètres, ramassé '+coins+' pièces et gagné '+Math.floor(n/25)+' pièces de distance. Ton record personnel : '+best+' m.';$('worldStatus').textContent='Envoi du score au classement mondial…';$('over').classList.remove('hidden');if(n>0)submitWorldScore(n).then(data=>{$('worldStatus').textContent=data?'Score envoyé ! Record mondial : '+worldBest.toLocaleString('fr-FR')+' m.':'Classement mondial indisponible pour le moment.'})}
 function move(d){if(active)target=Math.max(-1,Math.min(1,target+d))}
-function doJump(){if(active&&jump===0&&jv===0)jv=14}
+function doJump(){if(active&&jump===0&&jv===0)jv=14+parts.suspension*.75}
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.code==='Space'||e.key==='ArrowUp')doJump()});
-$('start').onclick=start;$('again').onclick=start;$('jump').onpointerdown=e=>{e.preventDefault();doJump()};
+$('start').onclick=start;$('again').onclick=start;$('garageOpen').onclick=openGarage;$('garageFromOver').onclick=openGarage;$('garageClose').onclick=closeGarage;$('jump').onpointerdown=e=>{e.preventDefault();doJump()};
+$('garageBody').addEventListener('click',e=>{
+  const button=e.target.closest('[data-action]');if(!button)return;
+  const action=button.dataset.action,id=button.dataset.id;
+  if(action==='buy-bike'){
+    const bike=MOTORBIKES.find(b=>b.id===id);if(!bike||ownedBikes.includes(id)||bank<bike.price)return;
+    bank-=bike.price;ownedBikes.push(id);selectedBike=id;saveGarage();updateBank();renderGarage();
+  }else if(action==='select-bike'){
+    if(!ownedBikes.includes(id))return;selectedBike=id;saveGarage();renderGarage();
+  }else if(action==='upgrade'){
+    if(!(id in parts)||parts[id]>=5)return;const cost=upgradeCost(id);if(bank<cost)return;
+    bank-=cost;parts[id]++;saveGarage();updateBank();renderGarage();
+  }
+});
 const joy=$('joy'),knob=$('knob');let dragging=false,lastDir=0;function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=34,len=Math.hypot(dx,dy)||1;dx*=Math.min(1,lim/len);dy*=Math.min(1,lim/len);knob.style.transform='translate('+dx+'px,'+dy+'px)';let dir=Math.abs(dx)>17?(dx>0?1:-1):0;if(dir&&dir!==lastDir)move(dir);lastDir=dir}
 joy.onpointerdown=e=>{dragging=true;lastDir=0;joy.setPointerCapture(e.pointerId);joyMove(e)};joy.onpointermove=e=>{if(dragging)joyMove(e)};function joyEnd(){dragging=false;lastDir=0;knob.style.transform='translate(0,0)'}joy.onpointerup=joyEnd;joy.onpointercancel=joyEnd;
 let sx=0;canvas.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(!active)return;let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>35)move(dx>0?1:-1)},{passive:true});requestAnimationFrame(tick);loadWorldBest();
