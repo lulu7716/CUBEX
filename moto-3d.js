@@ -107,7 +107,7 @@ if (canvas) {
   function makeCrate(){const g=new THREE.Group(),wood=mat(0x95633a,.92),edge=mat(0x5d3b25);const b=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.35,1.35),wood);b.position.y=.68;b.castShadow=true;g.add(b);for(let y=.12;y<1.3;y+=.38){const slat=new THREE.Mesh(new THREE.BoxGeometry(1.48,.08,1.39),edge);slat.position.y=y;g.add(slat);}scene.add(g);return g;}
   function makeCone(){const g=new THREE.Group(),orange=mat(0xf07836),ivory=mat(0xf0e6d3);const base=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.8),orange);base.position.y=.06;g.add(base);const cone=new THREE.Mesh(new THREE.CylinderGeometry(.08,.32,.78,12),orange);cone.position.y=.5;g.add(cone);const band=new THREE.Mesh(new THREE.CylinderGeometry(.18,.23,.13,12),ivory);band.position.y=.48;g.add(band);scene.add(g);return g;}
   const obstacleModels=new Map();
-  function modelFor(o){let m=obstacleModels.get(o);if(m)return m;if(o==='coin'){m=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,24),mat(0xffc928,.22,.65));c.rotation.x=Math.PI/2;m.add(c);scene.add(m);}else if(o==='wood')m=makeCrate();else if(o==='cone'||o==='barrier')m=makeCone();else m=makeCar(o==='oncoming'?0xb64c3e:0x47798a,o==='oncoming');obstacleModels.set(o,m);return m;}
+  function modelFor(o,key){let m=obstacleModels.get(key);if(m)return m;if(o==='coin'){m=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,24),mat(0xffc928,.22,.65));c.rotation.x=Math.PI/2;m.add(c);scene.add(m);}else if(o==='wood')m=makeCrate();else if(o==='cone'||o==='barrier')m=makeCone();else m=makeCar(o==='oncoming'?0xb64c3e:0x47798a,o==='oncoming');obstacleModels.set(key,m);return m;}
 
   let latest=null, clock=0;
   window.renderMoto3D=(state)=>{latest=state;};
@@ -126,8 +126,8 @@ if (canvas) {
     // Recycle city blocks to maintain a continuous urban avenue
     for(const b of city){b.group.position.z+=fast*.58;if(b.group.position.z>12)b.group.position.z-=260;}
     const live=st.objects||[], seen=new Set();
-    live.forEach((o,i)=>{const key=i+':'+o.type;seen.add(key);const m=modelFor(o.type);m.visible=true;const z=2.3-(o.z-120)*.075;m.position.set((o.lane||0)*2.5,0,z);if(o.type==='coin'){m.position.y=1.1;m.rotation.y=clock*2.5;}else if(o.type==='oncoming')m.rotation.y=Math.PI;});
-    for(const [type,m] of obstacleModels){if(!live.some(o=>o.type===type))m.visible=false;}
+    live.forEach((o,i)=>{const key=i+':'+o.type;seen.add(key);const m=modelFor(o.type,key);m.visible=true;const z=2.3-(o.z-120)*.075;m.position.set((o.lane||0)*2.5,0,z);if(o.type==='coin'){m.position.y=1.1;m.rotation.y=clock*2.5;}else if(o.type==='oncoming')m.rotation.y=Math.PI;});
+    for(const [key,m] of obstacleModels){if(!seen.has(key))m.visible=false;}
     // Camera gently follows lateral movement, keeping the horizon stable.
     camera.position.x=THREE.MathUtils.lerp(camera.position.x,(st.lane||0)*.55,.055);
     camera.lookAt((st.lane||0)*.22,1.15,-11);
