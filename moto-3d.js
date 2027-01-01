@@ -26,7 +26,7 @@ if (canvas) {
   scene.add(sun);
 
   const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const asphalt=mat(0x30383d,.98), concrete=mat(0x85877f), white=mat(0xe9e5d8), dark=mat(0x10171c,.72), rubber=mat(0x090d11), chrome=mat(0x9da9ad,.28,.8);
+  const roadTexCanvas=document.createElement('canvas');roadTexCanvas.width=512;roadTexCanvas.height=512;const roadTexCtx=roadTexCanvas.getContext('2d');roadTexCtx.fillStyle='#343b40';roadTexCtx.fillRect(0,0,512,512);for(let i=0;i<9500;i++){const v=70+Math.random()*65;roadTexCtx.fillStyle='rgba('+v+','+v+','+(v+3)+','+(Math.random()*.16)+')';roadTexCtx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2);}const roadTexture=new THREE.CanvasTexture(roadTexCanvas);roadTexture.wrapS=roadTexture.wrapT=THREE.RepeatWrapping;roadTexture.repeat.set(2,24);roadTexture.colorSpace=THREE.SRGBColorSpace;const asphalt=new THREE.MeshStandardMaterial({color:0xffffff,map:roadTexture,roughness:.98}), concrete=mat(0x85877f), white=mat(0xe9e5d8), dark=mat(0x10171c,.72), rubber=mat(0x090d11), chrome=mat(0x9da9ad,.28,.8);
   const road=new THREE.Mesh(new THREE.PlaneGeometry(15,260),asphalt); road.rotation.x=-Math.PI/2; road.position.set(0,-.08,-85); road.receiveShadow=true; scene.add(road);
   const shoulderL=new THREE.Mesh(new THREE.PlaneGeometry(5,260),concrete); shoulderL.rotation.x=-Math.PI/2; shoulderL.position.set(-10,-.1,-85); scene.add(shoulderL);
   const shoulderR=shoulderL.clone(); shoulderR.position.x=10; scene.add(shoulderR);
@@ -50,7 +50,7 @@ if (canvas) {
     const base=new THREE.Mesh(new THREE.BoxGeometry(w+.1,1.1,d+.1),mat(0x454b4b));base.position.y=.55;base.position.z=.01;group.add(base);
     scene.add(group);city.push({group,z});
   }
-  for(let i=0;i<26;i++){const z=-18-i*10;building(-12-(i%3)*1.5,z,4+(i%3),8+(i*7%12),5,i);building(12+(i%2)*1.7,z-4,4.5+(i%3),9+(i*5%13),5,i+2);}
+  for(let i=0;i<18;i++){const z=-18-i*10;building(-12-(i%3)*1.5,z,4+(i%3),8+(i*7%12),5,i);building(12+(i%2)*1.7,z-4,4.5+(i%3),9+(i*5%13),5,i+2);}
   // Sidewalk barriers, lamp posts and road furniture
   const roadside=[];
   for(let i=0;i<24;i++) for(const side of [-1,1]){
@@ -107,7 +107,7 @@ if (canvas) {
   function makeCrate(){const g=new THREE.Group(),wood=mat(0x95633a,.92),edge=mat(0x5d3b25);const b=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.35,1.35),wood);b.position.y=.68;b.castShadow=true;g.add(b);for(let y=.12;y<1.3;y+=.38){const slat=new THREE.Mesh(new THREE.BoxGeometry(1.48,.08,1.39),edge);slat.position.y=y;g.add(slat);}scene.add(g);return g;}
   function makeCone(){const g=new THREE.Group(),orange=mat(0xf07836),ivory=mat(0xf0e6d3);const base=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.8),orange);base.position.y=.06;g.add(base);const cone=new THREE.Mesh(new THREE.CylinderGeometry(.08,.32,.78,12),orange);cone.position.y=.5;g.add(cone);const band=new THREE.Mesh(new THREE.CylinderGeometry(.18,.23,.13,12),ivory);band.position.y=.48;g.add(band);scene.add(g);return g;}
   const obstacleModels=new Map();
-  function modelFor(o,key){let m=obstacleModels.get(key);if(m)return m;if(o==='coin'){m=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,24),mat(0xffc928,.22,.65));c.rotation.x=Math.PI/2;m.add(c);scene.add(m);}else if(o==='wood')m=makeCrate();else if(o==='cone'||o==='barrier')m=makeCone();else m=makeCar(o==='oncoming'?0xb64c3e:0x47798a,o==='oncoming');obstacleModels.set(key,m);return m;}
+  function modelFor(o,key){let m=obstacleModels.get(key);if(m)return m;if(o==='coin'){m=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.1,24),mat(0xffc928,.22,.65));c.rotation.x=Math.PI/2;m.add(c);scene.add(m);}else if(o==='wood')m=makeCrate();else if(o==='cone')m=makeCone();else if(o==='barrier'){m=new THREE.Group();const beam=new THREE.Mesh(new THREE.BoxGeometry(2.1,.38,.35),mat(0xe9e1d1));beam.position.y=.82;m.add(beam);for(let k=-2;k<=2;k++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.27,.4,.37),mat(0xc94d3b));stripe.position.set(k*.4,.82,0);stripe.rotation.z=-.42;m.add(stripe);}for(const x of [-.8,.8]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.75,.22),mat(0x465357));leg.position.set(x,.38,0);m.add(leg);}scene.add(m);}else m=makeCar(o==='oncoming'?0xb64c3e:0x47798a,o==='oncoming');obstacleModels.set(key,m);return m;}
 
   let latest=null, clock=0;
   window.renderMoto3D=(state)=>{latest=state;};
