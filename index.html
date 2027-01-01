@@ -75,12 +75,12 @@ function renderGarage(){
 updateBank();
 $('garageBody').innerHTML='<section class="garage-section"><h3>CHOISIS TA MOTO</h3><div class="garage-grid">'+MOTORBIKES.map(b=>{
 const owned=ownedBikes.includes(b.id),selected=selectedBike===b.id,action=owned?'select-bike':'buy-bike';
-return '<article class="garage-card '+(selected?'selected':'')+'"><div class="garage-bike-art"><span>🏍️</span></div><h4>'+b.name+'</h4><p>'+b.desc+'</p><strong class="garage-price">'+(owned?'DÉJÀ ACHETÉE':b.price.toLocaleString('fr-FR')+' PIÈCES')+'</strong><button class="garage-btn" data-action="'+action+'" data-id="'+b.id+'" '+(selected?'disabled':'')+'>'+(selected?'ÉQUIPÉE':owned?'SÉLECTIONNER':'ACHETER · '+b.price)+'</button></article>';
+return '<article class="garage-card '+(selected?'selected':'')+'"><div class="garage-bike-art"><svg viewBox="0 0 160 76" role="img" aria-label="Silhouette de moto"><ellipse cx="80" cy="67" rx="57" ry="5" fill="#172126" opacity=".45"/><circle cx="34" cy="53" r="16" fill="#101820" stroke="#aab5b7" stroke-width="3"/><circle cx="126" cy="53" r="16" fill="#101820" stroke="#aab5b7" stroke-width="3"/><circle cx="34" cy="53" r="6" fill="#89979a"/><circle cx="126" cy="53" r="6" fill="#89979a"/><path d="M34 53 L56 35 L91 39 L126 53 M56 35 L73 53 L99 53" fill="none" stroke="#c3cdca" stroke-width="5" stroke-linecap="round"/><path d="M53 39 Q61 22 86 23 L107 36 L99 46 L62 46 Z" fill="'+b.colors[1]+'"/><path d="M62 44 L97 44 L111 52 L66 52 Z" fill="'+b.colors[2]+'"/><path d="M77 23 Q81 9 94 13 L103 25 L91 30 Z" fill="#263e4d"/><path d="M88 13 Q99 7 105 18 L100 24 L89 21 Z" fill="#eab85c"/><path d="M101 27 L119 18 L126 22" fill="none" stroke="#c9d4d1" stroke-width="3" stroke-linecap="round"/></svg></div><h4>'+b.name+'</h4><p>'+b.desc+'</p><strong class="garage-price">'+(owned?'DÉJÀ ACHETÉE':b.price.toLocaleString('fr-FR')+' PIÈCES')+'</strong><button class="garage-btn" data-action="'+action+'" data-id="'+b.id+'" '+(selected||(!owned&&bank<b.price)?'disabled':'')+'>'+(selected?'ÉQUIPÉE':owned?'SÉLECTIONNER':'ACHETER · '+b.price)+'</button></article>';
 }).join('')+'</div></section><section class="garage-section"><h3>AMÉLIORER LES PIÈCES</h3><div class="parts-grid">'+[
 {id:'engine',name:'MOTEUR',desc:'Accélération et vitesse de pointe améliorées.'},
 {id:'tires',name:'PNEUS',desc:'Meilleure réponse lorsque tu changes de voie.'},
 {id:'suspension',name:'SUSPENSIONS',desc:'Sauts plus efficaces pour franchir les obstacles.'}
-].map(p=>{const level=parts[p.id],max=level>=5,cost=upgradeCost(p.id);return '<article class="parts-card"><h4>'+p.name+'</h4><p>'+p.desc+'</p><span class="parts-level">NIVEAU '+level+' / 5</span><button class="garage-btn" data-action="upgrade" data-id="'+p.id+'" '+(max?'disabled':'')+'>'+(max?'NIVEAU MAX':'AMÉLIORER · '+cost+' PIÈCES')+'</button></article>'}).join('')+'</div></section>';
+].map(p=>{const level=parts[p.id],max=level>=5,cost=upgradeCost(p.id);return '<article class="parts-card"><h4>'+p.name+'</h4><p>'+p.desc+'</p><span class="parts-level">NIVEAU '+level+' / 5</span><button class="garage-btn" data-action="upgrade" data-id="'+p.id+'" '+(max||bank<cost?'disabled':'')+'>'+(max?'NIVEAU MAX':'AMÉLIORER · '+cost+' PIÈCES')+'</button></article>'}).join('')+'</div></section>';
 }
 function openGarage(){$('garage').classList.remove('hidden');renderGarage()}
 function closeGarage(){$('garage').classList.add('hidden')}
@@ -506,7 +506,6 @@ function draw(){
         g.fillStyle='#35464b';g.fillRect(x-7*s,baseY-15*s,14*s,4*s);
         g.fillStyle='#151f25';g.fillRect(x-23*s,baseY-3*s,12*s,7*s);g.fillRect(x+11*s,baseY-3*s,12*s,7*s);
       }
-    }
     }
   }
 
