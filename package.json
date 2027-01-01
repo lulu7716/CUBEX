@@ -1,9 +1,0 @@
-{
-  "name": "cubex-arena",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "check": "node --check src/main.js && node scripts/check-project.mjs"
-  }
-}
