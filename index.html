@@ -1,18 +1,8 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080a19"><meta name="description" content="NEON RUSH — un jeu d'arcade de sauts et d'obstacles.">
-<title>NEON RUSH</title><link rel="stylesheet" href="./style.css">
-</head>
-<body>
-<main class="shell">
-<canvas id="game" aria-label="NEON RUSH, jeu de plateforme"></canvas>
-<div class="shade"></div>
-<header class="topbar"><a class="brand" href="#"><span class="logo">N</span><span>NEON<span class="brand-accent">RUSH</span><small>ARCADE RHYTHMIQUE</small></span></a><div class="level-chip"><i></i><span id="levelLabel">NIVEAU 01</span></div><button id="soundBtn" class="sound" aria-label="Couper le son">♫</button></header>
-<section class="hud"><div><span id="levelTitle">FIRST LIGHT</span><b id="progressText">0%</b></div><div class="progress"><i id="progressFill"></i></div></section>
-<section class="panel" id="startPanel"><div class="eyebrow"><i></i> LE RYTHME EST ENTRE TES MAINS</div><h1>NEON <em>RUSH</em></h1><p>Saute au bon moment. Évite les obstacles.<br>Ne perds pas le rythme.</p><button class="primary" id="startBtn">JOUER <span>▶</span></button><div class="hint"><kbd>ESPACE</kbd><span>ou</span><kbd>CLIC / TOUCHER</kbd><span>pour sauter</span></div><div class="levels"><button class="level selected" data-level="0"><b>01</b><span>FIRST LIGHT</span><small>FACILE</small></button><button class="level" data-level="1"><b>02</b><span>VIOLET WAVE</span><small>MOYEN</small></button><button class="level" data-level="2"><b>03</b><span>CYBER STORM</span><small>PLUS VIF</small></button></div></section>
-<section class="result panel hidden" id="resultPanel"><div class="eyebrow" id="resultEyebrow">NIVEAU TERMINÉ</div><h2 id="resultTitle">BIEN JOUÉ !</h2><p id="resultText">Tu as traversé le niveau.</p><button class="primary" id="nextBtn">CONTINUER <span>▶</span></button><button class="secondary" id="retryBtn">RECOMMENCER ↻</button></section>
-<div class="bottom"><span>◆</span> UN SAUT À LA FOIS <span class="bottom-right">NEON RUSH · 2026</span></div>
-</main><script type="module" src="./src/main.js"></script>
-</body></html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080a19"><meta name="description" content="HOOK RUSH — grimpe avec ton grappin et bats ton record."><title>HOOK RUSH</title><link rel="stylesheet" href="./style.css"></head>
+<body><main class="shell"><canvas id="game" aria-label="HOOK RUSH, jeu d'arcade au grappin"></canvas><div class="shade"></div>
+<header class="topbar"><a class="brand" href="#"><span class="logo">H</span><span>HOOK<span class="brand-accent">RUSH</span><small>GRAPPLING ARCADE</small></span></a><div class="level-chip"><i></i><span id="levelLabel">ZONE 01</span></div><button id="soundBtn" class="sound" aria-label="Couper le son">♫</button></header>
+<section class="hud"><div><span id="levelTitle">SKYLINE</span><b id="progressText">0 m</b></div><div class="progress"><i id="progressFill"></i></div></section>
+<section class="panel" id="startPanel"><div class="eyebrow"><i></i> ACCROCHE-TOI ET PRENDS DE LA HAUTEUR</div><h1>HOOK <em>RUSH</em></h1><p>Balance-toi avec ton grappin.<br>Évite les murs et grimpe toujours plus haut.</p><button class="primary" id="startBtn">JOUER <span>▶</span></button><div class="hint"><kbd>ESPACE</kbd><span>ou</span><kbd>CLIC / TOUCHER</kbd><span>pour lancer / lâcher le grappin</span></div><div class="levels"><button class="level selected" data-level="0"><b>01</b><span>SKYLINE</span><small>CALME</small></button><button class="level" data-level="1"><b>02</b><span>VIOLET HEIGHTS</span><small>RAPIDE</small></button><button class="level" data-level="2"><b>03</b><span>NEON SUMMIT</span><small>EXPERT</small></button></div></section>
+<section class="result panel hidden" id="resultPanel"><div class="eyebrow" id="resultEyebrow">ASCENSION TERMINÉE</div><h2 id="resultTitle">TU ES TOMBÉ !</h2><p id="resultText">Essaie encore.</p><button class="primary" id="nextBtn">REJOUER ▶</button><button class="secondary" id="retryBtn">RECOMMENCER ↻</button></section>
+<div class="bottom"><span>◆</span> ACCROCHE-TOI. MONTE. RECOMMENCE. <span class="bottom-right">HOOK RUSH · 2027</span></div></main><script type="module" src="./src/main.js"></script></body></html>
