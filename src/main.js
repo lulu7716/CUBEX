@@ -30,16 +30,14 @@ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.atan2(player.vy,play
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;if(p.life<=0){particles.splice(i,1);continue}ctx.globalAlpha=p.life/p.max;ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.fillRect(p.x,p.y,p.r,p.r)}ctx.globalAlpha=1;ctx.shadowBlur=0;
 if(toast>0){toast--;ctx.globalAlpha=Math.min(1,toast/12);ctx.fillStyle=a;ctx.font='700 12px Space Grotesk, sans-serif';ctx.textAlign='center';ctx.fillText('+'+combo+' ACCROCHE'+(combo>1?'S':'')+' !',W/2,H*.19);ctx.globalAlpha=1}
 ctx.restore()}
-function update(dt){if(state!=='playing')return;const side=W*.105;worldSpeed=Math.min(4.4,2.15+score*.0012+level*.38);
-if(hooked&&anchor){const dx=player.x-anchor.x,dy=player.y-anchor.y,len=Math.hypot(dx,dy)||1;const nx=dx/len,ny=dy/len;player.vy+=.19*dt;player.vx*=Math.pow(.999,dt);player.vy*=Math.pow(.999,dt);player.x+=player.vx*dt;player.y+=player.vy*dt;const rx=player.x-anchor.x,ry=player.y-anchor.y,rl=Math.hypot(rx,ry)||1;const correction=(rl-ropeLength);player.x-=rx/rl*correction;player.y-=ry/rl*correction;const radial=(player.vx*rx+player.vy*ry)/(rl*rl);player.vx-=radial*rx;player.vy-=radial*ry;player.vy-=worldSpeed*.22*dt;if(Math.hypot(player.x-anchor.x,player.y-anchor.y)>ropeLength+5){} }
-else{player.vy+=.23*dt;player.vx*=Math.pow(.995,dt);player.y+=player.vy*dt;player.x+=player.vx*dt;player.y-=worldSpeed*.22*dt}
-if(hooked){player.x+=player.vx*dt;player.y+=player.vy*dt;player.y-=worldSpeed*.22*dt}
-if(player.x<side+player.r||player.x>W-side-player.r){shake=9;burst(player.x,player.y,'#ff648f',16);endGame();return}
+function update(dt){if(state!=='playing')return;worldSpeed=Math.min(4.4,2.15+score*.0012+level*.38);
+if(hooked&&anchor){player.vy+=.19*dt;player.vx*=Math.pow(.999,dt);player.vy*=Math.pow(.999,dt)}else{player.vy+=.23*dt;player.vx*=Math.pow(.995,dt)}
+player.x+=player.vx*dt;player.y+=(player.vy-worldSpeed*.22)*dt;
+if(hooked&&anchor){const dx=player.x-anchor.x,dy=player.y-anchor.y,len=Math.hypot(dx,dy)||1;player.x=anchor.x+dx/len*ropeLength;player.y=anchor.y+dy/len*ropeLength;const radial=(player.vx*dx+player.vy*dy)/(len*len);player.vx-=radial*dx;player.vy-=radial*dy}
+const side=W*.105;if(player.x<side+player.r||player.x>W-side-player.r){shake=9;burst(player.x,player.y,'#ff648f',16);endGame();return}
 if(player.y<H*.43){const lift=H*.43-player.y;player.y=H*.43;score+=lift*.085;for(const an of anchors)an.y+=lift;spawnY+=lift;while(spawnY> -80){makeAnchor(spawnY);spawnY-=rand(130,190)}updateHud()}
 for(let i=anchors.length-1;i>=0;i--)if(anchors[i].y>H+65)anchors.splice(i,1);
-if(player.y>H+35){endGame();return}
-player.trail.push({x:player.x,y:player.y});if(player.trail.length>10)player.trail.shift();
-}
+if(player.y>H+35){endGame();return}player.trail.push({x:player.x,y:player.y});if(player.trail.length>10)player.trail.shift()}
 function frame(t){const dt=Math.min(2.2,(t-last)/16.67||1);last=t;draw(t);update(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 function input(e){if(e)e.preventDefault();toggleHook()}
 canvas.addEventListener('pointerdown',input);addEventListener('keydown',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)toggleHook()}if(e.code==='KeyP'||e.code==='Escape')pause()});
