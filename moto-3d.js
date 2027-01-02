@@ -65,6 +65,44 @@ if (canvas) {
     roadside.push({items:[pole,arm,lamp],z});
   }
 
+  // Ligne d'arrivée en damier, placée au loin puis rapprochée pendant le niveau.
+  const finishGate=new THREE.Group();
+  const finishDark=mat(0x17232a),finishLight=mat(0xf4eee0),finishFrame=mat(0xd5a64e,.45,.35);
+  const finishPostL=new THREE.Mesh(new THREE.BoxGeometry(.22,4.4,.22),finishFrame);finishPostL.position.set(-7,2.2,0);finishGate.add(finishPostL);
+  const finishPostR=finishPostL.clone();finishPostR.position.x=7;finishGate.add(finishPostR);
+  const finishTop=new THREE.Mesh(new THREE.BoxGeometry(14,.25,.25),finishFrame);finishTop.position.y=4.4;finishGate.add(finishTop);
+  for(let x=-6.3;x<6.4;x+=.9)for(let y=0;y<2.8;y+=.7){const tile=new THREE.Mesh(new THREE.BoxGeometry(.9,.7,.08),((Math.round((x+6.3)/.9)+Math.round(y/.7))%2)?finishDark:finishLight);tile.position.set(x,y+.12,0);finishGate.add(tile);}
+  const finishSign=new THREE.Mesh(new THREE.BoxGeometry(3.2,.65,.16),finishFrame);finishSign.position.set(0,3.8,0);finishGate.add(finishSign);
+  scene.add(finishGate);
+  // Décors propres aux environnements : glissières, arbres et reliefs.
+  const highwayDecor=new THREE.Group(),forestDecor=new THREE.Group(),mountainDecor=new THREE.Group();
+  const railMat=mat(0x9aa9ad,.4,.65),treeMat=mat(0x315d43),trunkMat=mat(0x76513a),rockMat=mat(0x777e7c);
+  for(const side of [-1,1]){
+    for(let i=0;i<18;i++){
+      const z=-i*14-8,x=side*8.6;
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,14),railMat);rail.position.set(x,.85,z);highwayDecor.add(rail);
+      const post=new THREE.Mesh(new THREE.BoxGeometry(.18,.95,.18),railMat);post.position.set(x,.48,z);highwayDecor.add(post);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.8,7),trunkMat);trunk.position.set(side*(10.5+(i%2)),.9,z-2);forestDecor.add(trunk);
+      const crown=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.7,7),treeMat);crown.position.set(trunk.position.x,2.7,z-2);forestDecor.add(crown);
+      const peak=new THREE.Mesh(new THREE.ConeGeometry(5+(i%3),10+(i%4)*2,5),rockMat);peak.position.set(side*(15+(i%3)*2),4,z-6);mountainDecor.add(peak);
+    }
+  }
+  scene.add(highwayDecor,forestDecor,mountainDecor);
+  const levelThemes=[
+    {sky:0x9dbdca,fog:0x9dbdca,night:false,city:true,highway:false,forest:false,mountain:false},
+    {sky:0xb8c9cd,fog:0xb8c9cd,night:false,city:false,highway:true,forest:false,mountain:false},
+    {sky:0xb5c9a9,fog:0xb5c9a9,night:false,city:false,highway:false,forest:true,mountain:false},
+    {sky:0x91aab8,fog:0x91aab8,night:false,city:false,highway:false,forest:false,mountain:true},
+    {sky:0x101b31,fog:0x101b31,night:true,city:true,highway:true,forest:false,mountain:false}
+  ];
+  let visualLevel=-1;
+  function setLevelTheme(level){
+    const idx=(Math.max(1,level)-1)%levelThemes.length;if(idx===visualLevel)return;visualLevel=idx;
+    const t=levelThemes[idx];scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);
+    sun.intensity=t.night?.55:3.1;sun.color.setHex(t.night?0x829acb:0xffe1b5);
+    city.forEach(item=>item.group.visible=t.city);highwayDecor.visible=t.highway;forestDecor.visible=t.forest;mountainDecor.visible=t.mountain;
+    roadside.forEach(item=>item.items.forEach((obj,i)=>obj.visible=!t.night&&idx===0));
+  }
   function wheel(parent,x,y,z,r=.43){
     const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.22,24),rubber);w.rotation.z=Math.PI/2;w.position.set(x,y,z);w.castShadow=true;parent.add(w);
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,.235,20),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);parent.add(hub);
@@ -121,9 +159,9 @@ if (canvas) {
   addEventListener('resize',resize);resize();
   function animate(){
     requestAnimationFrame(animate);
-    const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false};
+    const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false,level:1,levelProgress:0};
     const dt=Math.min(.05,renderer.info?1/60:1/60);clock+=dt;
-    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));
+    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);finishGate.visible=!!st.active;finishGate.position.z=2.3-Math.max(0,500-(st.levelProgress||0))*.12;
     if(bike.userData.paintMaterial&&Number.isFinite(st.paintColor))bike.userData.paintMaterial.color.setHex(st.paintColor);
     bike.position.set((st.lane||0)*2.5,Math.max(0,(st.jump||0)*.055),2.3);
     bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-(st.lane||0)*.09,.12);
