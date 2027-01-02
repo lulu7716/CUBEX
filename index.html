@@ -170,7 +170,7 @@ function drawBike(x,y,scale,spin=0,paint=['#ff9861','#e75a3f','#9b3030']){
 }
 function draw(){
   if(window.renderMoto3D){
-    window.renderMoto3D({frame,lane,jump,speed,roadOffset,active,objects:objects.map(o=>({z:o.z,lane:o.lane,type:o.type}))});
+    window.renderMoto3D({frame,lane,jump,speed,roadOffset,active,objects:objects.map(o=>({z:o.z,lane:o.lane,type:o.type})),paintColor:parseInt(currentBike().colors[1].slice(1),16)});
   }
 }
 function tick(now){
@@ -208,7 +208,7 @@ function tick(now){
       o.z-=speed*.48*dt;
       // Le joueur se trouve à z=120 : collision et ramassage alignés sur la moto.
       if(o.z<145&&o.z>95&&Math.abs(o.lane-lane)<.55){
-        if(o.type==='coin'){coins++;objects.splice(i,1);continue}
+        if(o.type==='coin'){coins++;bank++;localStorage.setItem('motoRushBank',String(bank));$('bank').textContent=bank.toLocaleString('fr-FR');objects.splice(i,1);continue}
         if(jump>25){objects.splice(i,1);continue}
         finish();break;
       }
