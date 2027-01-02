@@ -161,7 +161,7 @@ if (canvas) {
     requestAnimationFrame(animate);
     const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false,level:1,levelProgress:0};
     const dt=Math.min(.05,renderer.info?1/60:1/60);clock+=dt;
-    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);const remaining=Math.max(0,2000-(st.levelProgress||0));finishGate.visible=!!st.active&&remaining<=1200;finishGate.position.z=-remaining*.14;
+    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);const progress=Math.max(0,st.levelProgress||0);finishGate.visible=!!st.active;finishGate.position.z=-700+progress*.14;
     if(bike.userData.paintMaterial&&Number.isFinite(st.paintColor))bike.userData.paintMaterial.color.setHex(st.paintColor);
     bike.position.set((st.lane||0)*2.5,Math.max(0,(st.jump||0)*.055),2.3);
     bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-(st.lane||0)*.09,.12);
