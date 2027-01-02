@@ -116,7 +116,20 @@ if (canvas) {
     const chassis=new THREE.Mesh(new THREE.BoxGeometry(.34,.35,1.35),frame);chassis.position.set(0,.92,.05);chassis.castShadow=true;root.add(chassis);
     const engine=new THREE.Mesh(new THREE.BoxGeometry(.62,.55,.62),mat(0x596267,.38,.8));engine.position.set(0,.78,.08);engine.castShadow=true;root.add(engine);
     const tank=new THREE.Mesh(new THREE.SphereGeometry(.48,24,16),paint);tank.scale.set(.72,.68,1.05);tank.position.set(0,1.28,-.05);tank.castShadow=true;root.add(tank);
-    const tail=new THREE.Mesh(new THREE.BoxGeometry(.5,.23,.7),paint);tail.position.set(0,1.17,.72);root.add(tail);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(.5,.23,.7),paint);tail.position.set(0,1.17,.72);tail.castShadow=true;root.add(tail);
+    // Carénages latéraux fins : davantage de relief sans changer la silhouette générale.
+    for(const side of [-1,1]){
+      const fairing=new THREE.Mesh(new THREE.SphereGeometry(.34,20,14),paint);
+      fairing.scale.set(.34,.82,1.18);fairing.position.set(side*.27,1.02,-.02);fairing.castShadow=true;root.add(fairing);
+      const vent=new THREE.Mesh(new THREE.BoxGeometry(.025,.19,.34),mat(0x303a40,.55,.35));
+      vent.position.set(side*.385,1.03,-.08);vent.rotation.x=-.18;root.add(vent);
+      const indicator=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,.12),mat(0xffc15b,.35));
+      indicator.position.set(side*.34,1.08,-.72);root.add(indicator);
+    }
+    const frontFender=new THREE.Mesh(new THREE.SphereGeometry(.34,20,12),paint);
+    frontFender.scale.set(.55,.18,1.05);frontFender.position.set(0,.84,-.73);root.add(frontFender);
+    const rearLight=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.07),mat(0xe94b3f,.3));
+    rearLight.position.set(0,1.24,1.09);root.add(rearLight);
     const seatMesh=new THREE.Mesh(new THREE.BoxGeometry(.52,.17,.75),seat);seatMesh.position.set(0,1.42,.43);root.add(seatMesh);
     const fork=new THREE.Mesh(new THREE.CylinderGeometry(.065,.08,.9,12),chrome);fork.position.set(0,.91,-.65);fork.rotation.x=-.17;root.add(fork);
     const handle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.0,12),chrome);handle.rotation.z=Math.PI/2;handle.position.set(0,1.55,-.65);root.add(handle);
@@ -136,7 +149,7 @@ if (canvas) {
   }
   const bike=makeBike();
   // La peinture suit la moto équipée dans le garage.
-  bike.userData.paintMaterial=bike.children.find(m=>m.material&&m.material.color&&m.material.color.getHex()===0xe75a3f)?.material||null;
+  bike.userData.paintMaterials=bike.children.filter(m=>m.material&&m.material.color&&m.material.color.getHex()===0xe75a3f).map(m=>m.material);
 
   function makeCar(color=0x47798a, reverse=false){
     const group=new THREE.Group(), bodyMat=mat(color,.34,.45), windowMat=mat(0x263e49,.2,.5);
@@ -162,7 +175,7 @@ if (canvas) {
     const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false,level:1,levelProgress:0};
     const dt=Math.min(.05,renderer.info?1/60:1/60);clock+=dt;
     const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);const progress=Math.max(0,st.levelProgress||0);finishGate.visible=(!!st.active&&progress>=4300)||progress>=5050;finishGate.position.z=-700+progress*(702.3/5000);
-    if(bike.userData.paintMaterial&&Number.isFinite(st.paintColor))bike.userData.paintMaterial.color.setHex(st.paintColor);
+    if(bike.userData.paintMaterials&&Number.isFinite(st.paintColor))bike.userData.paintMaterials.forEach(material=>material.color.setHex(st.paintColor));
     bike.position.set((st.lane||0)*2.5,Math.max(0,(st.jump||0)*.055),2.3);
     bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-(st.lane||0)*.09,.12);
     bike.rotation.y=Math.sin(clock*10)*.012*fast;
