@@ -43,6 +43,16 @@
 .garage-btn{width:100%;border:0;border-radius:9px;padding:9px 8px;background:linear-gradient(180deg,#f6cf79,#d99b3e);color:#222d31;font-weight:1000;font-size:11px;cursor:pointer}.garage-btn:disabled{background:#65716f;color:#d4d9d4;cursor:default}
 .parts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.parts-card{padding:14px;border:1px solid #526165;border-radius:14px;background:#2c393e}.parts-card h4{margin:0 0 5px;color:#f5d28a}.parts-card p{margin:0 0 9px;color:#c8d0ca;font-size:12px;line-height:1.4;min-height:34px}.parts-level{display:block;margin-bottom:9px;font-size:12px;font-weight:900;color:#fff}
 .garage-close{border:1px solid #748184;border-radius:10px;padding:9px 13px;background:#39474c;color:#fff;font-weight:900;cursor:pointer}.garage-note{margin-top:13px;color:#aab8b6;font-size:11px;line-height:1.4}.garage-entry{display:block;margin:15px auto 0;border:1px solid #ba8a42;border-radius:11px;padding:11px 22px;background:#31434a;color:#fff1cf;font-size:14px;font-weight:1000;cursor:pointer}.garage-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+ .levels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+ .level-card{position:relative;text-align:left;border:1px solid #617176;border-radius:13px;padding:12px;background:linear-gradient(145deg,#34464a,#202d32);color:#fff;cursor:pointer;min-height:112px}
+ .level-card strong{display:block;color:#ffdc91;font-size:13px;margin:6px 0}
+ .level-card small{color:#c6d1cf;font-size:10px}.level-card:disabled{opacity:.42;cursor:not-allowed}
+ .level-road{height:27px;border-radius:6px;margin-bottom:8px;background:linear-gradient(90deg,#697b7d 0 12%,#303b3f 12% 88%,#697b7d 88%);position:relative;overflow:hidden}
+ .level-road:after{content:"";position:absolute;left:15%;right:15%;top:12px;border-top:2px dashed #f5e8bd}
+ .level-card.current{outline:2px solid #ffd276}
+ .level-card.done:before{content:"✓";position:absolute;right:10px;top:8px;color:#8ce0a7;font-weight:1000}
+ .finish-panel h2{color:#e95d36;font-size:clamp(28px,6vw,42px);margin:14px 0 8px}
+
 @media(max-width:760px){.garage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.parts-grid{grid-template-columns:1fr}.garage-panel{padding:15px;max-height:88vh}.garage-card p{min-height:0}}
 /* Les fenêtres de menu et de garage restent au-dessus des contrôles tactiles. */
 .center{z-index:30}.top{z-index:20}.touch{z-index:15}
@@ -50,10 +60,10 @@
 <body><canvas id="world3d" aria-label="MOTO RUSH en 3D"></canvas><canvas id="game"></canvas><div id="ui"><div class="top"><div class="logo">MOTO RUSH</div><div class="stats"><div class="pill"><small>DISTANCE</small><b id="dist">0</b></div><div class="pill"><small>PIÈCES</small><b id="coins">0</b></div><div class="pill"><small>RECORD MONDIAL</small><b id="best">—</b></div><div class="pill"><small>BANQUE</small><b id="bank">0</b></div><div class="pill"><small>NIVEAU</small><b id="levelHud">1</b></div><div class="pill"><small>VITESSE</small><b id="speedHud">—</b></div></div></div>
 <div id="menu" class="center"><div class="panel"><div class="tag">ACCROCHE TON CASQUE !</div><h1>MOTO<br>RUSH</h1><p>Enfourche ta moto, fonce sur la route et slalome entre les voitures, les cônes et les barrières. Combien de mètres peux-tu parcourir ?</p><button class="cta" id="start">DÉMARRER</button><button class="garage-entry" id="garageOpen">GARAGE · MOTOS & PIÈCES</button><div class="hint">Ordinateur : ← → pour changer de voie · ESPACE pour sauter<br>Mobile : joystick pour tourner · bouton SAUT</div></div></div>
 <div id="over" class="center hidden"><div class="panel"><div class="tag">FIN DE LA COURSE</div><h1>OUPS !</h1><p id="result">Distance : 0 m</p><div id="worldStatus" class="world-status">Classement mondial : prêt</div><div class="garage-actions"><button class="cta" id="again">RECOMMENCER</button><button class="garage-entry" id="garageFromOver">OUVRIR LE GARAGE</button></div></div></div>
-<div id="garage" class="center hidden"><div class="garage-panel"><div class="garage-head"><h2>GARAGE MOTO RUSH</h2><button class="garage-close" id="garageClose">RETOUR</button></div><div class="garage-balance">BANQUE : <span id="garageBalance">0</span> pièces</div><div id="garageBody"></div><div class="garage-note">Les motos et améliorations achetées sont sauvegardées sur cet appareil. Les pièces gagnées en course sont ajoutées à ta banque.</div></div></div>
-<div id="levelToast" class="level-toast">NIVEAU 1 · CENTRE-VILLE</div><div class="touch"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button class="jump" id="jump">SAUT</button></div><div class="bottom">3 voies · Évite les obstacles · Ramasse les pièces</div></div>
+<div id="garage" class="center hidden"><div class="garage-panel"><div class="garage-head"><h2>GARAGE MOTO RUSH</h2><button class="garage-close" id="garageClose">RETOUR</button></div><div class="garage-balance">BANQUE : <span id="garageBalance">0</span> pièces</div><div class="garage-section"><h3>CHOISIR UN NIVEAU</h3><div id="levelsGrid" class="levels-grid"></div></div><div id="garageBody"></div><div class="garage-note">Les motos et améliorations achetées sont sauvegardées sur cet appareil. Les pièces gagnées en course sont ajoutées à ta banque.</div></div></div>
+<div id="levelComplete" class="center hidden"><div class="panel finish-panel"><div class="tag">LIGNE D’ARRIVÉE FRANCHIE</div><h2 id="finishTitle">NIVEAU TERMINÉ !</h2><p id="finishText">Bravo, tu as terminé ce parcours.</p><div class="garage-actions"><button class="cta" id="nextLevel">NIVEAU SUIVANT</button><button class="garage-entry" id="finishGarage">ALLER AU GARAGE</button></div></div></div><div id="levelToast" class="level-toast">NIVEAU 1 · CENTRE-VILLE</div><div class="touch"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><button class="jump" id="jump">SAUT</button></div><div class="bottom">3 voies · Évite les obstacles · Ramasse les pièces</div></div>
 <script>
-(()=>{const canvas=document.getElementById('game'),g=canvas.getContext('2d'),$=id=>document.getElementById(id);const SUPABASE_URL='https://mgwjxamhyzobztompirl.supabase.co',SUPABASE_KEY='sb_publishable_6l9eCaoDyu3uEDaTtSvHVw_DFg1ohds';let W,H,dpr,active=false,frame=0,lastTickTime=0,dist=0,coins=0,currentLevel=1,best=+(localStorage.getItem('motoRushBest')||0),bank=Math.max(0,Number.parseInt(localStorage.getItem('motoRushBank')||'0',10)||0),earned=0,worldBest=0,nickname=localStorage.getItem('motoRushNickname')||('Rider-'+Math.floor(1000+Math.random()*9000)),lane=0,target=0,jump=0,jv=0,objects=[],spawn=25,roadOffset=0,speed=6;localStorage.setItem('motoRushNickname',nickname);$('best').textContent='—';$('bank').textContent=bank.toLocaleString('fr-FR');$('speedHud').textContent='0 km/h';
+(()=>{const canvas=document.getElementById('game'),g=canvas.getContext('2d'),$=id=>document.getElementById(id);const SUPABASE_URL='https://mgwjxamhyzobztompirl.supabase.co',SUPABASE_KEY='sb_publishable_6l9eCaoDyu3uEDaTtSvHVw_DFg1ohds';let W,H,dpr,active=false,frame=0,lastTickTime=0,dist=0,coins=0,currentLevel=1,selectedLevel=Math.max(1,Number(localStorage.getItem('motoRushSelectedLevel')||1)),unlockedLevel=Math.max(1,Number(localStorage.getItem('motoRushUnlockedLevel')||1)),best=+(localStorage.getItem('motoRushBest')||0),bank=Math.max(0,Number.parseInt(localStorage.getItem('motoRushBank')||'0',10)||0),earned=0,worldBest=0,nickname=localStorage.getItem('motoRushNickname')||('Rider-'+Math.floor(1000+Math.random()*9000)),lane=0,target=0,jump=0,jv=0,objects=[],spawn=25,roadOffset=0,speed=6;localStorage.setItem('motoRushNickname',nickname);$('best').textContent='—';$('bank').textContent=bank.toLocaleString('fr-FR');$('speedHud').textContent='0 km/h';
 
 async function loadWorldBest(){try{const r=await fetch(SUPABASE_URL+'/rest/v1/moto_rush_leaderboard?select=distance&order=distance.desc&limit=1',{headers:{apikey:SUPABASE_KEY}});if(!r.ok)throw new Error('leaderboard');const rows=await r.json();worldBest=rows.length?Number(rows[0].distance):0;$('best').textContent=worldBest?worldBest.toLocaleString('fr-FR'):'0'}catch{$('best').textContent='—'}}
 async function submitWorldScore(distance){try{const r=await fetch(SUPABASE_URL+'/functions/v1/submit-moto-rush-score',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({nickname,distance})});const data=await r.json();if(!r.ok)throw new Error(data.error||'submit');worldBest=Math.max(worldBest,Number(data.worldRecord)||0);$('best').textContent=worldBest.toLocaleString('fr-FR');return data}catch{return null}}
@@ -84,11 +94,12 @@ return '<article class="garage-card '+(selected?'selected':'')+'"><div class="ga
 {id:'suspension',name:'SUSPENSIONS',desc:'Sauts plus efficaces pour franchir les obstacles.'}
 ].map(p=>{const level=parts[p.id],max=level>=5,cost=upgradeCost(p.id);return '<article class="parts-card"><h4>'+p.name+'</h4><p>'+p.desc+'</p><span class="parts-level">NIVEAU '+level+' / 5</span><button class="garage-btn" data-action="upgrade" data-id="'+p.id+'" '+(max||bank<cost?'disabled':'')+'>'+(max?'NIVEAU MAX':'AMÉLIORER · '+cost+' PIÈCES')+'</button></article>'}).join('')+'</div></section>';
 }
+function renderLevels(){ $('levelsGrid').innerHTML=LEVEL_NAMES.map((name,i)=>{const n=i+1,locked=n>unlockedLevel,done=n<unlockedLevel;return '<button class="level-card '+(n===selectedLevel?'current ':'')+(done?'done':'')+'" data-level="'+n+'" '+(locked?'disabled':'')+'><div class="level-road"></div><strong>NIVEAU '+n+' · '+name+'</strong><small>'+(done?'TERMINÉ':n===selectedLevel?'SÉLECTIONNÉ':locked?'À DÉBLOQUER':'DISPONIBLE')+'</small></button>'}).join('');}
 function openGarage(){$('garage').classList.remove('hidden');renderGarage()}
 function closeGarage(){$('garage').classList.add('hidden')}
 const LEVEL_NAMES=['CENTRE-VILLE','PÉRIPHÉRIQUE','ROUTE RAPIDE','COL DE MONTAGNE','AUTOROUTE DE NUIT'];
 function updateLevel(){const next=1+Math.floor(dist/500);if(next!==currentLevel){currentLevel=next;$('levelHud').textContent=currentLevel;$('levelToast').textContent='NIVEAU '+currentLevel+' · '+LEVEL_NAMES[(currentLevel-1)%LEVEL_NAMES.length];$('levelToast').classList.add('show');clearTimeout(updateLevel.toastTimer);updateLevel.toastTimer=setTimeout(()=>$('levelToast').classList.remove('show'),2400);}else $('levelHud').textContent=currentLevel;}
-function start(){active=true;frame=0;lastTickTime=0;dist=0;coins=0;currentLevel=1;$('levelHud').textContent='1';$('levelToast').classList.remove('show');earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
+function start(level=selectedLevel){selectedLevel=Math.max(1,Math.min(unlockedLevel,level));localStorage.setItem('motoRushSelectedLevel',String(selectedLevel));active=true;frame=0;lastTickTime=0;dist=0;coins=0;currentLevel=selectedLevel;$('levelHud').textContent=String(currentLevel);$('levelToast').classList.remove('show');earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
 function roadPoint(z){
   const t=Math.max(0,Math.min(1,1-z/850));
   // Perspective stable : axe droit, horizon fixe et route large.
@@ -172,7 +183,7 @@ function drawBike(x,y,scale,spin=0,paint=['#ff9861','#e75a3f','#9b3030']){
 }
 function draw(){
   if(window.renderMoto3D){
-    window.renderMoto3D({frame,lane,jump,speed,roadOffset,active,objects:objects.map(o=>({z:o.z,lane:o.lane,type:o.type})),paintColor:parseInt(currentBike().colors[1].slice(1),16)});
+    window.renderMoto3D({frame,lane,jump,speed,roadOffset,active,level:currentLevel,levelProgress:dist,objects:objects.map(o=>({z:o.z,lane:o.lane,type:o.type})),paintColor:parseInt(currentBike().colors[1].slice(1),16)});
   }
 }
 function tick(now){
@@ -182,7 +193,8 @@ function tick(now){
   if(active){
     frame+=dt;
     dist+=speed*.095*dt;
-    updateLevel();
+    if(dist>=500){dist=500;completeLevel();}
+    if(!active){draw();requestAnimationFrame(tick);return;}
     const reward=Math.floor(dist/25);
     if(reward>earned){
       bank+=reward-earned;earned=reward;
@@ -237,11 +249,13 @@ function tick(now){
   draw();
   requestAnimationFrame(tick);
 }
+function completeLevel(){if(!active)return;active=false;unlockedLevel=Math.max(unlockedLevel,selectedLevel+1);localStorage.setItem('motoRushUnlockedLevel',String(unlockedLevel));$('levelComplete').classList.remove('hidden');$('finishTitle').textContent='NIVEAU '+selectedLevel+' TERMINÉ !';$('finishText').textContent='Tu as franchi la ligne d’arrivée du '+LEVEL_NAMES[(selectedLevel-1)%LEVEL_NAMES.length]+'. Le niveau suivant est maintenant débloqué.';$('nextLevel').textContent=selectedLevel<5?'PASSER AU NIVEAU '+(selectedLevel+1):'REJOUER LE NIVEAU';$('nextLevel').onclick=()=>{$('levelComplete').classList.add('hidden');if(selectedLevel<5){selectedLevel++;unlockedLevel=Math.max(unlockedLevel,selectedLevel);localStorage.setItem('motoRushUnlockedLevel',String(unlockedLevel));}start(selectedLevel)};$('finishGarage').onclick=()=>{$('levelComplete').classList.add('hidden');openGarage()};renderLevels();}
 function finish(){active=false;let n=Math.floor(dist);if(n>best){best=n;localStorage.setItem('motoRushBest',best)}$('result').textContent='Tu as parcouru '+n+' mètres, ramassé '+coins+' pièces et gagné '+Math.floor(n/25)+' pièces de distance. Ton record personnel : '+best+' m.';$('worldStatus').textContent='Envoi du score au classement mondial…';$('over').classList.remove('hidden');if(n>0)submitWorldScore(n).then(data=>{$('worldStatus').textContent=data?'Score envoyé ! Record mondial : '+worldBest.toLocaleString('fr-FR')+' m.':'Classement mondial indisponible pour le moment.'})}
 function move(d){if(active)target=Math.max(-1,Math.min(1,target+d))}
 function doJump(){if(active&&jump===0&&jv===0)jv=14+parts.suspension*.75}
 addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','d','A','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.code==='Space'||e.key==='ArrowUp')doJump()});
-$('start').onclick=start;$('again').onclick=start;$('garageOpen').onclick=openGarage;$('garageFromOver').onclick=openGarage;$('garageClose').onclick=closeGarage;$('jump').onpointerdown=e=>{e.preventDefault();doJump()};
+$('start').onclick=()=>start(selectedLevel);$('again').onclick=()=>start(selectedLevel);$('garageOpen').onclick=openGarage;$('garageFromOver').onclick=openGarage;$('garageClose').onclick=closeGarage;$('jump').onpointerdown=e=>{e.preventDefault();doJump()};
+$('levelsGrid').addEventListener('click',e=>{const card=e.target.closest('[data-level]');if(!card)return;const n=Number(card.dataset.level);if(n>unlockedLevel)return;selectedLevel=n;localStorage.setItem('motoRushSelectedLevel',String(n));closeGarage();$('menu').classList.add('hidden');start(n)});
 $('garageBody').addEventListener('click',e=>{
   const button=e.target.closest('[data-action]');if(!button)return;
   const action=button.dataset.action,id=button.dataset.id;
