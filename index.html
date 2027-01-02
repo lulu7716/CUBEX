@@ -96,7 +96,7 @@ return '<article class="garage-card '+(selected?'selected':'')+'"><div class="ga
 }
 function openGarage(){$('garage').classList.remove('hidden');renderGarage()}
 function closeGarage(){$('garage').classList.add('hidden')}
-const LEVEL_NAMES=['CENTRE-VILLE','PÉRIPHÉRIQUE','ROUTE RAPIDE','COL DE MONTAGNE','AUTOROUTE DE NUIT'];const LEVEL_DISTANCE=2000;const levelName=n=>LEVEL_NAMES[(n-1)%LEVEL_NAMES.length];
+const LEVEL_NAMES=['CENTRE-VILLE','PÉRIPHÉRIQUE','ROUTE RAPIDE','COL DE MONTAGNE','AUTOROUTE DE NUIT'];const LEVEL_DISTANCE=5000;const levelName=n=>LEVEL_NAMES[(n-1)%LEVEL_NAMES.length];
 function updateLevel(){const next=selectedLevel;if(next!==currentLevel){currentLevel=next;$('levelHud').textContent=currentLevel;$('levelToast').textContent='NIVEAU '+currentLevel+' · '+LEVEL_NAMES[(currentLevel-1)%LEVEL_NAMES.length];$('levelToast').classList.add('show');clearTimeout(updateLevel.toastTimer);updateLevel.toastTimer=setTimeout(()=>$('levelToast').classList.remove('show'),2400);}else $('levelHud').textContent=currentLevel;}
 function start(level=selectedLevel){selectedLevel=Math.max(1,level);localStorage.setItem('motoRushSelectedLevel',String(selectedLevel));active=true;frame=0;lastTickTime=0;dist=0;coins=0;currentLevel=selectedLevel;$('levelHud').textContent=String(currentLevel);$('levelToast').classList.remove('show');earned=0;lane=0;target=0;jump=0;jv=0;objects=[];spawn=28;speed=6;$('dist').textContent='0';$('coins').textContent='0';$('menu').classList.add('hidden');$('over').classList.add('hidden')}
 function roadPoint(z){
