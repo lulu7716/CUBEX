@@ -32,6 +32,10 @@ if (canvas) {
   const shoulderR=shoulderL.clone(); shoulderR.position.x=10; scene.add(shoulderR);
   for (const x of [-7.48,7.48]) { const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,260),white); line.position.set(x,.01,-85); scene.add(line); }
   const laneMarks=[];
+  // Filets lumineux latéraux : accentuent la sensation de vitesse sans gêner la visibilité.
+  const speedStreaks=[];const streakMat=new THREE.MeshBasicMaterial({color:0xc9dce0,transparent:true,opacity:.32});
+  for(let i=0;i<22;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,randLen(i)),streakMat);s.position.set(i%2?7.1:-7.1,.08,-(i*11+4));scene.add(s);speedStreaks.push(s);}
+  function randLen(i){return 1.8+(i%4)*.65;}
   for(const x of [-2.5,2.5]) for(let i=0;i<32;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,2.8),white);m.position.set(x,.02,-i*8);scene.add(m);laneMarks.push(m);}
 
   const city=[];
@@ -93,6 +97,8 @@ if (canvas) {
     root.scale.setScalar(1.05);scene.add(root);return root;
   }
   const bike=makeBike();
+  // La peinture suit la moto équipée dans le garage.
+  bike.userData.paintMaterial=bike.children.find(m=>m.material&&m.material.color&&m.material.color.getHex()===0xe75a3f)?.material||null;
 
   function makeCar(color=0x47798a, reverse=false){
     const group=new THREE.Group(), bodyMat=mat(color,.34,.45), windowMat=mat(0x263e49,.2,.5);
@@ -118,10 +124,12 @@ if (canvas) {
     const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false};
     const dt=Math.min(.05,renderer.info?1/60:1/60);clock+=dt;
     const fast=Math.max(0,Math.min(1,(st.speed||6)/12));
+    if(bike.userData.paintMaterial&&Number.isFinite(st.paintColor))bike.userData.paintMaterial.color.setHex(st.paintColor);
     bike.position.set((st.lane||0)*2.5,Math.max(0,(st.jump||0)*.055),2.3);
     bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-(st.lane||0)*.09,.12);
     bike.rotation.y=Math.sin(clock*10)*.012*fast;
     for(const m of laneMarks){m.position.z+=fast*1.15;if(m.position.z>5)m.position.z-=256;}
+    for(const s of speedStreaks){s.position.z+=fast*(1.7+Math.max(0,(st.speed||6)-6)*.18);if(s.position.z>5)s.position.z-=250;s.material.opacity=.16+fast*.28;}
     for(const item of roadside){for(const obj of item.items)obj.position.z+=fast*.72;if(item.items[0].position.z>8){for(const obj of item.items)obj.position.z-=288;}}
     // Recycle city blocks to maintain a continuous urban avenue
     for(const b of city){b.group.position.z+=fast*.58;if(b.group.position.z>12)b.group.position.z-=260;}
