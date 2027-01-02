@@ -203,9 +203,22 @@ function tick(now){
     if(spawn<=0){
       const l=[-1,0,1][Math.floor(Math.random()*3)];
       const roll=Math.random();
-      const type=roll<.20?'coin':roll<.43?'wood':roll<.65?'cone':roll<.83?'barrier':roll<.94?'car':'oncoming';
+      // Départ accueillant : les véhicules dangereux arrivent seulement après les premiers niveaux.
+      let type;
+      if(currentLevel===1){
+        type=roll<.28?'coin':roll<.66?'wood':'cone';
+      }else if(currentLevel===2){
+        type=roll<.25?'coin':roll<.58?'wood':roll<.85?'cone':'barrier';
+      }else if(currentLevel===3){
+        type=roll<.22?'coin':roll<.50?'wood':roll<.72?'cone':roll<.87?'barrier':roll<.97?'car':'oncoming';
+      }else{
+        const danger=Math.min(.13,(currentLevel-3)*.025);
+        type=roll<.20?'coin':roll<.45?'wood':roll<.65?'cone':roll<.80?'barrier':roll<.94-danger?'car':'oncoming';
+      }
       objects.push({z:820,lane:l,type});
-      spawn=rand(48,70)*(6/speed)*Math.max(.62,1-(currentLevel-1)*.035);
+      // Les intervalles raccourcissent doucement : niveau 1 très accessible, puis montée en puissance.
+      const gap=currentLevel===1?rand(105,135):currentLevel===2?rand(90,118):currentLevel===3?rand(78,105):currentLevel===4?rand(68,92):rand(58,82);
+      spawn=gap*(6/speed);
     }
     for(let i=objects.length-1;i>=0;i--){
       const o=objects[i];
