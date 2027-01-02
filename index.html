@@ -200,8 +200,9 @@ function tick(now){
       localStorage.setItem('motoRushBank',bank);
       $('bank').textContent=bank;
     }
-    const levelSpeedLimit=12+Math.min(4,(currentLevel-1)*.45);
-    speed=Math.min(levelSpeedLimit,(6+dist*.003+Math.min(2.2,(currentLevel-1)*.22))*currentBike().speed*(1+parts.engine*.018));
+    const levelSpeedLimit=19.2+Math.min(6.4,(currentLevel-1)*.72);
+    // Accélération générale x1,6 : progression, obstacles et décor 3D restent synchronisés.
+    speed=Math.min(levelSpeedLimit,(9.6+dist*.0048+Math.min(3.52,(currentLevel-1)*.352))*currentBike().speed*(1+parts.engine*.018));
     roadOffset=(roadOffset+speed*.48*dt)%850;
     lane+=(target-lane)*Math.min(1,Math.min(.48,.25+parts.tires*.035)*dt);
     $('speedHud').textContent=Math.round(115+speed*8)+' km/h';
