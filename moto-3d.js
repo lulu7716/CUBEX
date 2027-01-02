@@ -99,7 +99,7 @@ if (canvas) {
   function setLevelTheme(level){
     const idx=(Math.max(1,level)-1)%levelThemes.length;if(idx===visualLevel)return;visualLevel=idx;
     const t=levelThemes[idx];scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);
-    sun.intensity=t.night?.55:3.1;sun.color.setHex(t.night?0x829acb:0xffe1b5);
+    sun.intensity=t.night ? .55 : 3.1;sun.color.setHex(t.night?0x829acb:0xffe1b5);
     city.forEach(item=>item.group.visible=t.city);highwayDecor.visible=t.highway;forestDecor.visible=t.forest;mountainDecor.visible=t.mountain;
     roadside.forEach(item=>item.items.forEach((obj,i)=>obj.visible=!t.night&&idx===0));
   }
@@ -161,7 +161,7 @@ if (canvas) {
     requestAnimationFrame(animate);
     const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false,level:1,levelProgress:0};
     const dt=Math.min(.05,renderer.info?1/60:1/60);clock+=dt;
-    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);finishGate.visible=!!st.active;finishGate.position.z=2.3-Math.max(0,500-(st.levelProgress||0))*.12;
+    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);finishGate.visible=!!st.active||(st.levelProgress||0)>=480;finishGate.position.z=2.3-Math.max(0,500-(st.levelProgress||0))*.12;
     if(bike.userData.paintMaterial&&Number.isFinite(st.paintColor))bike.userData.paintMaterial.color.setHex(st.paintColor);
     bike.position.set((st.lane||0)*2.5,Math.max(0,(st.jump||0)*.055),2.3);
     bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-(st.lane||0)*.09,.12);
