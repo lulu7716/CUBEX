@@ -161,16 +161,23 @@ if (canvas) {
     requestAnimationFrame(animate);
     const st=latest||{frame:0,lane:0,jump:0,speed:6,roadOffset:0,objects:[],active:false,level:1,levelProgress:0};
     const dt=Math.min(.05,renderer.info?1/60:1/60);clock+=dt;
-    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);const progress=Math.max(0,st.levelProgress||0);finishGate.visible=(!!st.active&&progress>=4300)||progress>=5050;finishGate.position.z=-700+progress*(702.3/5000);
+    const fast=Math.max(0,Math.min(1,(st.speed||6)/12));setLevelTheme(st.level||1);const progress=Math.max(0,st.levelProgress||0);finishGate.visible=!!st.active&&progress>=4300;finishGate.position.z=-700+progress*(702.3/5000);
     if(bike.userData.paintMaterial&&Number.isFinite(st.paintColor))bike.userData.paintMaterial.color.setHex(st.paintColor);
     bike.position.set((st.lane||0)*2.5,Math.max(0,(st.jump||0)*.055),2.3);
     bike.rotation.z=THREE.MathUtils.lerp(bike.rotation.z,-(st.lane||0)*.09,.12);
     bike.rotation.y=Math.sin(clock*10)*.012*fast;
-    for(const m of laneMarks){m.position.z+=fast*1.15;if(m.position.z>5)m.position.z-=256;}
-    for(const s of speedStreaks){s.position.z+=fast*(1.7+Math.max(0,(st.speed||6)-6)*.18);if(s.position.z>5)s.position.z-=250;s.material.opacity=.16+fast*.28;}
-    for(const item of roadside){for(const obj of item.items)obj.position.z+=fast*.72;if(item.items[0].position.z>8){for(const obj of item.items)obj.position.z-=288;}}
-    // Recycle city blocks to maintain a continuous urban avenue
-    for(const b of city){b.group.position.z+=fast*.58;if(b.group.position.z>12)b.group.position.z-=260;}
+    // Tout le décor avance dans le même sens, à la même vitesse que la ligne d'arrivée.
+    // La moto reste au premier plan : la route défile sous elle comme un tapis roulant.
+    const worldFlow=Math.max(0,(st.speed||6))*.01334;
+    roadTexture.offset.y=(roadTexture.offset.y-worldFlow*.018)%1;
+    for(const m of laneMarks){m.position.z+=worldFlow;if(m.position.z>5)m.position.z-=256;}
+    for(const s of speedStreaks){s.position.z+=worldFlow*1.12;if(s.position.z>5)s.position.z-=250;s.material.opacity=.16+fast*.28;}
+    for(const item of roadside){for(const obj of item.items)obj.position.z+=worldFlow;if(item.items[0].position.z>8){for(const obj of item.items)obj.position.z-=288;}}
+    // Recycle every environment set, including the level-2 highway rails and trees.
+    for(const b of city){b.group.position.z+=worldFlow;if(b.group.position.z>12)b.group.position.z-=260;}
+    for(const decor of [highwayDecor,forestDecor,mountainDecor]){
+      for(const obj of decor.children){obj.position.z+=worldFlow;if(obj.position.z>12)obj.position.z-=260;}
+    }
     const live=st.objects||[], seen=new Set();
     live.forEach((o,i)=>{const key=i+':'+o.type;seen.add(key);const m=modelFor(o.type,key);m.visible=true;const z=2.3-(o.z-120)*.075;m.position.set((o.lane||0)*2.5,0,z);if(o.type==='coin'){m.position.y=1.1;m.rotation.y=clock*2.5;}else if(o.type==='oncoming')m.rotation.y=Math.PI;});
     for(const [key,m] of obstacleModels){if(!seen.has(key))m.visible=false;}
